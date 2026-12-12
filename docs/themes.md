@@ -59,8 +59,9 @@ closes); `-DDEMO_LOOK=1` starts in Classic:
 
 | Role                                  | Editor (default) | Classic (as `simpler`) |
 |---------------------------------------|------------------|------------------------|
-| Desktop, bars and windows             | `KairosEditor`   | `Gray`                 |
-| Tabs inside the Tabs window           | `KairosNight`    | `Abstractica`          |
+| Bars and windows                      | `KairosEditor`   | `Gray`                 |
+| Desktop tabs                          | `Sky`            | `Sky`                  |
+| Tabs window and its tabs              | `Red`            | `Red`                  |
 | Scroll window (blue, behind)          | `KairosSky`      | `Sky`                  |
 | Front window in the Windows menu      | `KairosSky`      | `Green`                |
 | ImKairos intro                        | `KairosPurple`   | `KairosPurple`         |
@@ -72,6 +73,10 @@ the editor, `Abstractica` for the dark players, `Green` for what is selected.
 |-|-------|-----------------|
 | Editor | ![](images/themes/look-editor-start.png) | ![](images/themes/look-editor-real.png) |
 | Classic | ![](images/themes/look-classic-start.png) | ![](images/themes/look-classic-real.png) |
+
+The Red Tabs window in front, over the Sky desktop tabs (Editor):
+
+![](images/themes/look-editor-tabs.png)
 
 ## Before and after
 

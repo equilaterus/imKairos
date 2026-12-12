@@ -75,17 +75,17 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// The demo's looks, switched from the Themes window: the base of the desktop,
-// bars and windows; the dark of the tabs inside Tabs; the blue of the Scroll
-// window (behind the others); the highlight of the front window in the
-// Windows menu. The logo's purple is only on the ImKairos intro.
+// The demo's looks, switched from the Themes window: the base of the bars
+// and windows; the blue of the Scroll window (behind the others); the
+// highlight of the front window in the Windows menu. In every look: Sky
+// desktop tabs, a Red Tabs window, the logo's purple only on the intro.
 typedef struct {
     const char      *name;
-    EGUI_ThemeColor base, dark, blue, highlight;
+    EGUI_ThemeColor base, blue, highlight;
 } DemoLook;
 static const DemoLook demo_looks[] = {
-    { "Editor",  EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosNight, EGUI_ThemeColor_KairosSky, EGUI_ThemeColor_KairosSky },
-    { "Classic", EGUI_ThemeColor_Gray,         EGUI_ThemeColor_Abstractica, EGUI_ThemeColor_Sky,       EGUI_ThemeColor_Green },
+    { "Editor",  EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky, EGUI_ThemeColor_KairosSky },
+    { "Classic", EGUI_ThemeColor_Gray,         EGUI_ThemeColor_Sky,       EGUI_ThemeColor_Green },
 };
 #ifndef DEMO_LOOK
  #define DEMO_LOOK 0
@@ -337,8 +337,8 @@ static bool themes_checked[EGUI_ThemeColor_Count];
 // Recolors the open windows after the look changes
 static void ApplyLook(void)
 {
-    int base_ids[] = { INPUTS_WINDOW_ID, BUTTONS_WINDOW_ID, TABS_WINDOW_ID, THEMES_WINDOW_ID };
-    for (int i = 0; i < 4; i++) {
+    int base_ids[] = { INPUTS_WINDOW_ID, BUTTONS_WINDOW_ID, THEMES_WINDOW_ID };
+    for (int i = 0; i < 3; i++) {
         GUI_Window *window = GUI_GetWindow(base_ids[i]);
         if (window) window->colors = LOOK.base;
     }
@@ -379,14 +379,14 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), LOOK.dark), &win_tabs);
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Red), &win_tabs);
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(TABS_WINDOW_ID, TabsWindowContents);
     opt.title           = "Tabs";
-    opt.colors          = LOOK.base;
+    opt.colors          = EGUI_ThemeColor_Red;     // In every look (user feedback)
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, 110, 360, 260 };
     return opt;
@@ -456,7 +456,7 @@ int main(void)
             // everything
             // The demo's look (LOOK): Editor or Classic
             GUI_ResetStyleDefaults();
-            GUI_TabView(GUI_MakeBoxColor(desktop, LOOK.base), &desktop_tabs);
+            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_Sky), &desktop_tabs);   // In every look (user feedback)
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
             Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);

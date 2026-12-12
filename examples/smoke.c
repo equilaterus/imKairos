@@ -112,7 +112,7 @@ static void WindowsMenuContents(void)
         for (int z = 0; z < GUI_CountWindows(); z++) {
             GUI_Window *window  = GUI_GetWindowByZindex(z);
             GUI_Opt item_opt    = opt;
-            if (z == 0 && !window->minimized) item_opt.colors = EGUI_ThemeColor_Green;
+            if (z == 0 && !window->minimized) item_opt.colors = EGUI_ThemeColor_KairosPurple;
             const char *label   = TextFormat("%d  %s%s", z + 1, window->title, window->minimized ? " (minimized)" : "");
             if (GUI_Button(GUI_MakeBoxEx(GUI_GridNextY(), item_opt), label, NULL))
                 GUI_RestoreWindow(window->id);
@@ -171,6 +171,7 @@ static GUI_WindowOpt InputsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
     opt.title           = "Inputs";
+    opt.colors          = EGUI_ThemeColor_KairosShip;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
     return opt;
@@ -180,6 +181,7 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(BUTTONS_WINDOW_ID, ButtonsWindowContents);
     opt.title           = "Buttons";
+    opt.colors          = EGUI_ThemeColor_KairosOrange;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 300, 120, 340, 240 };
     return opt;
@@ -292,13 +294,20 @@ static const GUI_Tab theme_tab_list[] = {
     { "One", NULL, ThemeTabContents }, { "Two", NULL, ThemeTabContents }, { "Three", NULL, ThemeTabContents },
 };
 
+static const char *theme_names[] = {
+    "Gray", "Red", "Green", "Abstractica", "Purple (pastel)", "Orange (pastel)", "Sky (pastel)",
+    "KairosGray", "KairosRed", "KairosGreen", "KairosNight", "KairosPurple", "KairosOrange", "KairosSky", "KairosShip",
+};
+
 static void WinTabThemes(void)
 {
-    GUI_GridForY(130);
+    StaticAssert(sizeof(theme_names) / sizeof(theme_names[0]) == EGUI_ThemeColor_Count, name_every_theme);
+    GUI_GridForY(30);
     for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), theme_names[i]);
         if (theme_tabs[i].tabs == NULL)
             theme_tabs[i] = (GUI_Tabs){ &theme_selected[i], 3, theme_tab_list, 0, 0 };
-        GUI_TabView(GUI_MakeBoxColor(AddRect(GUI_GridNextY(), 0, 0, 0, -10), (EGUI_ThemeColor)i), &theme_tabs[i]);
+        GUI_TabView(GUI_MakeBoxColor(AddRect(GUI_GridNextYn(4), 0, 0, 0, -10), (EGUI_ThemeColor)i), &theme_tabs[i]);
     }
 }
 
@@ -309,13 +318,14 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Abstractica), &win_tabs);
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_KairosNight), &win_tabs);
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(TABS_WINDOW_ID, TabsWindowContents);
     opt.title           = "Tabs";
+    opt.colors          = EGUI_ThemeColor_KairosSky;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, 110, 360, 260 };
     return opt;
@@ -359,11 +369,11 @@ int main(void)
     win_tab_list[7]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
     GUI_OpenWindowOpt(TabsWindowOpt());
     GUI_OpenWindowOpt(InputsWindowOpt());
-    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
+    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_KairosGreen, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     // Opened last, so it is in front
-    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Purple, NULL, true, SplashContents);
+    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_KairosPurple, NULL, true, SplashContents);
     splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
     bool splash_closing = false;
 
@@ -382,8 +392,10 @@ int main(void)
             // then the windows, then the controls outside them (drawn over the
             // windows), then GUI_EndDraw draws the overlay they opened over
             // everything
+            // The demo mixes the themes: the night sky as the desktop, the
+            // monitor's gray on the bars, a Kairos theme on each window
             GUI_ResetStyleDefaults();
-            GUI_TabView(GUI_MakeBox(desktop), &desktop_tabs);
+            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_KairosNight), &desktop_tabs);
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
             Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);
@@ -395,6 +407,7 @@ int main(void)
                 GUI_RemoveWindow(SPLASH_WINDOW_ID);
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
+            GUI_SetThemeColors(EGUI_ThemeColor_KairosGray);
             // Top bar
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
             GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);

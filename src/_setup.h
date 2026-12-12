@@ -330,44 +330,65 @@ float GUI_CalcDefaultHeightScaled(EGUI_Font font)
 }
 
 // > THEME
-// Palettes taken from the ImKairos art (art/broky/ai/imkairos.png): cream
-// text on dark panels, a saturated focus color, as the editor on its monitor.
+// Gray, Red, Green and Abstractica are the original palettes. The pastel
+// ones are generated from a hue; the Kairos ones are taken from the ImKairos
+// art (art/broky/ai/imkairos.png), see docs/themes.md.
 // Order: text, dim text, light border, panel, control (darker than the panel,
 // also the dark border), focus.
 GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
 {
-    StaticAssert(EGUI_ThemeColor_Count == 7, update_theme_colors_here);
+    StaticAssert(EGUI_ThemeColor_Count == 15, update_theme_colors_here);
 
     switch (color) {
-    case EGUI_ThemeColor_Red:           // The mushroom cap
+    case EGUI_ThemeColor_Red:
+        return GUI_GenerateThemeColors(3.0f);
+    case EGUI_ThemeColor_Green:
+        return GUI_GenerateThemeColors(97.0f);
+    case EGUI_ThemeColor_Abstractica:
         return GUI_MakeThemeColors(
-            MakeColor(243, 226, 207), MakeColor(194, 154, 134),
-            MakeColor(184, 92, 70), MakeColor(92, 40, 36), MakeColor(60, 26, 24), MakeColor(140, 40, 30));
-    case EGUI_ThemeColor_Green:         // The foliage
-        return GUI_MakeThemeColors(
-            MakeColor(236, 234, 204), MakeColor(168, 174, 126),
-            MakeColor(128, 146, 66), MakeColor(56, 68, 36), MakeColor(36, 44, 22), MakeColor(76, 96, 30));
-    case EGUI_ThemeColor_Abstractica:   // The night sky
-        return GUI_MakeThemeColors(
-            MakeColor(220, 218, 232), MakeColor(142, 137, 166),
-            MakeColor(84, 88, 124), MakeColor(40, 42, 64), MakeColor(24, 25, 40), MakeColor(46, 50, 92));
-    case EGUI_ThemeColor_Purple:        // The logo and the editor on the monitor
-        return GUI_MakeThemeColors(
-            MakeColor(237, 230, 250), MakeColor(180, 163, 214),
-            MakeColor(150, 116, 214), MakeColor(74, 56, 104), MakeColor(48, 36, 70), MakeColor(66, 36, 120));
-    case EGUI_ThemeColor_Orange:        // The canyon and the lantern
-        return GUI_MakeThemeColors(
-            MakeColor(255, 240, 214), MakeColor(217, 180, 138),
-            MakeColor(214, 138, 62), MakeColor(104, 60, 30), MakeColor(70, 40, 20), MakeColor(156, 76, 24));
-    case EGUI_ThemeColor_Blue:          // The day sky and the planet
-        return GUI_MakeThemeColors(
-            MakeColor(230, 236, 247), MakeColor(157, 176, 207),
-            MakeColor(110, 140, 192), MakeColor(52, 70, 108), MakeColor(32, 44, 70), MakeColor(50, 80, 146));
-    case EGUI_ThemeColor_Gray:          // The monitor and the keyboard
-    default:
+            MakeColor(153, 155, 163), MakeColor(150, 149, 150),
+            MakeColor(65,67,72), MakeColor(43,45,48), MakeColor(25,26,28), MakeColor(29,25,30));
+    case EGUI_ThemeColor_Purple:
+        return GUI_GenerateThemeColors(270.0f);
+    case EGUI_ThemeColor_Orange:
+        return GUI_GenerateThemeColors(28.0f);
+    case EGUI_ThemeColor_Sky:
+        return GUI_GenerateThemeColors(205.0f);
+    case EGUI_ThemeColor_KairosGray:    // The monitor and the keyboard
         return GUI_MakeThemeColors(
             MakeColor(238, 230, 214), MakeColor(168, 159, 146),
             MakeColor(140, 132, 120), MakeColor(84, 78, 72), MakeColor(56, 52, 48), MakeColor(74, 62, 52));
+    case EGUI_ThemeColor_KairosRed:     // The mushroom cap
+        return GUI_MakeThemeColors(
+            MakeColor(243, 226, 207), MakeColor(194, 154, 134),
+            MakeColor(184, 92, 70), MakeColor(92, 40, 36), MakeColor(60, 26, 24), MakeColor(140, 40, 30));
+    case EGUI_ThemeColor_KairosGreen:   // The foliage
+        return GUI_MakeThemeColors(
+            MakeColor(236, 234, 204), MakeColor(168, 174, 126),
+            MakeColor(128, 146, 66), MakeColor(56, 68, 36), MakeColor(36, 44, 22), MakeColor(76, 96, 30));
+    case EGUI_ThemeColor_KairosNight:   // The night sky
+        return GUI_MakeThemeColors(
+            MakeColor(220, 218, 232), MakeColor(142, 137, 166),
+            MakeColor(84, 88, 124), MakeColor(40, 42, 64), MakeColor(24, 25, 40), MakeColor(46, 50, 92));
+    case EGUI_ThemeColor_KairosPurple:  // The logo and the editor on the monitor
+        return GUI_MakeThemeColors(
+            MakeColor(237, 230, 250), MakeColor(180, 163, 214),
+            MakeColor(150, 116, 214), MakeColor(74, 56, 104), MakeColor(48, 36, 70), MakeColor(66, 36, 120));
+    case EGUI_ThemeColor_KairosOrange:  // The skin and the jacket
+        return GUI_MakeThemeColors(
+            MakeColor(255, 240, 214), MakeColor(217, 180, 138),
+            MakeColor(226, 150, 100), MakeColor(112, 62, 38), MakeColor(76, 42, 26), MakeColor(156, 80, 44));
+    case EGUI_ThemeColor_KairosSky:     // The day sky
+        return GUI_MakeThemeColors(
+            MakeColor(230, 238, 248), MakeColor(160, 184, 214),
+            MakeColor(130, 170, 220), MakeColor(58, 86, 128), MakeColor(38, 58, 90), MakeColor(60, 104, 170));
+    case EGUI_ThemeColor_KairosShip:    // The white hull of the ship, dark text
+        return GUI_MakeThemeColors(
+            MakeColor(36, 34, 40), MakeColor(96, 92, 100),
+            MakeColor(250, 248, 244), MakeColor(214, 210, 202), MakeColor(186, 182, 174), MakeColor(150, 164, 190));
+    case EGUI_ThemeColor_Gray:
+    default:
+        return GUI_GenerateThemeColors(180.0f);
     }
 }
 

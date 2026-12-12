@@ -1,6 +1,7 @@
-// The built-in palettes follow the ImKairos art: every theme, the new ones
-// (Purple, Orange, Blue) included, has readable text on its panel, control and
-// focus colors, and a button drawn in a theme fills with its control color.
+// The original palettes (Gray, Red, Green, Abstractica) keep their colors; the
+// pastel ones come from the hue generator; every Kairos palette (from the
+// ImKairos art) has readable text on its panel, control and focus colors, and
+// a button drawn in a theme fills with its control color.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -12,6 +13,8 @@
 static GUI_State    gui_state;
 static GUI_Temp     gui_temp;
 static Rectangle    button_shape    = { 40, 40, 300, 40 };
+
+static bool SameColor(Color a, Color b) { return a.r == b.r && a.g == b.g && a.b == b.b; }
 
 static float Channel(unsigned char c)
 {
@@ -58,9 +61,28 @@ int main(void)
     gui_temp            = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
-    TEST_Expect("seven themes", EGUI_ThemeColor_Count == 7);
+    TEST_Expect("fifteen themes", EGUI_ThemeColor_Count == 15);
 
-    for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+    // Originals and pastel: generated from a hue, Abstractica by hand
+    struct { EGUI_ThemeColor theme; float hue; } generated[] = {
+        { EGUI_ThemeColor_Gray, 180.0f }, { EGUI_ThemeColor_Red, 3.0f }, { EGUI_ThemeColor_Green, 97.0f },
+        { EGUI_ThemeColor_Purple, 270.0f }, { EGUI_ThemeColor_Orange, 28.0f }, { EGUI_ThemeColor_Sky, 205.0f },
+    };
+    for (int i = 0; i < 6; i++) {
+        GUI_ThemeColors c = GUI_GetThemeColors(generated[i].theme);
+        GUI_ThemeColors g = GUI_GenerateThemeColors(generated[i].hue);
+        char name[64];
+        snprintf(name, sizeof(name), "theme %d: generated from its hue", generated[i].theme);
+        TEST_Expect(name, memcmp(&c, &g, sizeof(c)) == 0);
+    }
+    GUI_ThemeColors abstractica = GUI_GetThemeColors(EGUI_ThemeColor_Abstractica);
+    TEST_Expect("abstractica unchanged",
+        SameColor(abstractica.tx_color_0, (Color){ 153, 155, 163, 255 }) && SameColor(abstractica.tx_color_1, (Color){ 150, 149, 150, 255 }) &&
+        SameColor(abstractica.bg_color_0, (Color){ 65, 67, 72, 255 }) && SameColor(abstractica.bg_color_1, (Color){ 43, 45, 48, 255 }) &&
+        SameColor(abstractica.bg_color_2, (Color){ 25, 26, 28, 255 }) && SameColor(abstractica.bg_color_3, (Color){ 29, 25, 30, 255 }));
+
+    // Kairos: readable text, bevels in the order the controls draw them
+    for (int i = EGUI_ThemeColor_KairosGray; i < EGUI_ThemeColor_Count; i++) {
         GUI_ThemeColors c = GUI_GetThemeColors((EGUI_ThemeColor)i);
         char name[64];
         snprintf(name, sizeof(name), "theme %d: text on panel", i);
@@ -75,14 +97,14 @@ int main(void)
         TEST_Expect(name, Luminance(c.bg_color_2) < Luminance(c.bg_color_1));
     }
 
-    // A Purple button fills with the Purple control color (render textures
+    // A KairosPurple button fills with its control color (render textures
     // are stored upside down)
-    Frame(EGUI_ThemeColor_Purple);
+    Frame(EGUI_ThemeColor_KairosPurple);
     Image image     = LoadImageFromTexture(gui_state.buffer.texture);
     Color fill      = GetImageColor(image, 190, image.height - 1 - 60);
-    Color expected  = GUI_GetThemeColors(EGUI_ThemeColor_Purple).bg_color_2;
+    Color expected  = GUI_GetThemeColors(EGUI_ThemeColor_KairosPurple).bg_color_2;
     UnloadImage(image);
-    TEST_Expect("purple button fill",
+    TEST_Expect("kairos purple button fill",
         fill.r == expected.r && fill.g == expected.g && fill.b == expected.b);
 
     GUI_UnloadSetup(&gui_setup);

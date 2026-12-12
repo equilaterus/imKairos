@@ -3,9 +3,10 @@
 Status: pending
 
 Added at the user's request: two complete themes built with task
-[09](09-theme-construction.md). The palettes Gray, Red, Green and
-Abstractica were redrawn from the ImKairos art, and Purple, Orange and Blue
-added, at the user's request before task 09 (see [`docs/themes.md`](../themes.md)).
+[09](09-theme-construction.md). The current palettes (Gray, Red, Green,
+Abstractica) stay as they are. Pastel (Purple, Orange, Sky) and Kairos
+palettes (from the ImKairos art) were added at the user's request before task
+09 (see [`docs/themes.md`](../themes.md)).
 
 ---
 

@@ -93,9 +93,19 @@ typedef enum {
     EGUI_ThemeColor_Red,
     EGUI_ThemeColor_Green,
     EGUI_ThemeColor_Abstractica,
+    // Pastel, generated from one hue as Gray, Red and Green
     EGUI_ThemeColor_Purple,
     EGUI_ThemeColor_Orange,
-    EGUI_ThemeColor_Blue,
+    EGUI_ThemeColor_Sky,
+    // Dark as Abstractica, from the ImKairos art (docs/themes.md)
+    EGUI_ThemeColor_KairosGray,
+    EGUI_ThemeColor_KairosRed,
+    EGUI_ThemeColor_KairosGreen,
+    EGUI_ThemeColor_KairosNight,
+    EGUI_ThemeColor_KairosPurple,
+    EGUI_ThemeColor_KairosOrange,
+    EGUI_ThemeColor_KairosSky,
+    EGUI_ThemeColor_KairosShip,
     EGUI_ThemeColor_Count
 } EGUI_ThemeColor;
 

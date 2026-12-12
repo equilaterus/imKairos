@@ -44,6 +44,7 @@ void            GUI_UnmaximizeWindow(int id);
 
 Rectangle       GUI_GetWindowTitle(Rectangle shape);
 Rectangle       GUI_GetWindowPanel(Rectangle shape);
+Rectangle       GUI_GetWindowButton(Rectangle shape, int i);
 Rectangle       GUI_GetWindowBottom(Rectangle shape);
 void            GUI_WindowUpdateShapeForContent(GUI_Window *window);
 
@@ -110,32 +111,22 @@ static void GUI_WindowPanelMenu(void)
 
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
 {
-    GUI_Icons *icons            = GUI_GetIcons();
-    GUI_FontSetup *font_setup   = GUI_GetFontSetup(font);
-
-    float border                = font_setup->border;
-    float scale                 = GUI_CTX.state->scale;
-    float icon_sm_width         = GUI_GetIconSmallWidth();
-
-    Rectangle shape_panel       = GUI_GetWindowPanel(window->shape);
-    Vector2 position_button     = (Vector2) { shape_panel.x + border * scale, shape_panel.y };
-
-    // Close on top; under it the arrow opens the window menu
-    Vector2 position_menu       = AddVector2(position_button, 0, icon_sm_width + border * scale);
+    // Side by side on the right of the title: "..." opens the window menu,
+    // "X" closes it
+    GUI_Opt opt                 = { window->colors, font };
+    Rectangle shape_menu        = GUI_GetWindowButton(window->shape, 0);
     bool is_open                = GUI_OverlayOpenedBy(window);
-    if (GUI_IconButton(&icons->CloseSmall, GUI_MakePin(position_button, icon_sm_width), WHITE)) {
-        GUI_RemoveWindow(window->id);
-        return;
-    }
-    bool just_clicked = GUI_IconButton(&icons->MinimizeSmall, GUI_MakePin(position_menu, icon_sm_width), WHITE);
+    bool just_clicked           = GUI_Button(GUI_MakeBoxEx(shape_menu, opt), "...", NULL);
     if (just_clicked) {
         if (is_open)    GUI_OverlayClose();
         else            GUI_OverlayOpenFor(window);
     }
     if (GUI_OverlayOpenedBy(window)) {
         GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
-        GUI_OverlaySetOwnerShape(RectFromVector2(position_menu, icon_sm_width, icon_sm_width));
+        GUI_OverlaySetOwnerShape(shape_menu);
     }
+    if (GUI_Button(GUI_MakeBoxEx(GUI_GetWindowButton(window->shape, 1), opt), "X", NULL))
+        GUI_RemoveWindow(window->id);
 }
 
 void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font)
@@ -194,11 +185,11 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     }
 
     bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
-    float icon_w = reserve_icon_space ? GUI_GetIconWidth() : 0;
+    float icon_w = reserve_icon_space ? shape_title.height - border * scale * 2 : 0;
 
     GUI_BeginInnerControlScissor(shape_title, border, scale);
         GUI_DrawAdjustedTextEx(window->title,
-            (Vector2) { shape_title.x + icon_w + (border) * scale, shape_title.y + (border) * scale },
+            (Vector2) { shape_title.x + icon_w + (border) * scale * 2, GUI_TextCenterY(shape_title, GUI_CTX.setup->font) },
             colors.tx_color_0, scale, GUI_CTX.setup->font);
     EndScissorMode();
 
@@ -731,32 +722,38 @@ Rectangle GUI_GetWindowTitle(Rectangle shape)
     float border    = GUI_GetFontSetup(GUI_CTX.setup->font)->border;
     float scale     = GUI_CTX.state->scale;
 
+    // As tall as a line of text and a thin margin
     Rectangle shape_title = {
         shape.x + border * scale,
         shape.y + border * scale,
         shape.width - (border * scale * 2),
-        GUI_CalcDefaultHeightScaled(GUI_CTX.setup->font)
+        SnapFloat(GUI_TextLineHeight(GUI_CTX.setup->font) + border * scale * 6)
     };
     return shape_title;
 }
 
+// Window button `i` on the right of the title: 0 the menu ("..."), 1 close
+// ("X"); each as wide as its text and a margin
+Rectangle GUI_GetWindowButton(Rectangle shape, int i)
+{
+    EGUI_Font font          = GUI_CTX.setup->font;
+    Rectangle shape_title   = GUI_GetWindowTitle(shape);
+    float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+    float w_close           = SnapFloat(GUI_MeasureAdjustedText("X", font).x + border * 4);
+    float w_menu            = SnapFloat(GUI_MeasureAdjustedText("...", font).x + border * 4);
+    Rectangle close         = { shape_title.x + shape_title.width - border - w_close, shape_title.y + border,
+                                w_close, shape_title.height - border * 2 };
+    if (i == 1) return close;
+    return (Rectangle){ close.x - border - w_menu, close.y, w_menu, close.height };
+}
+
 Rectangle GUI_GetWindowPanel(Rectangle shape)
 {
-    Rectangle shape_title = GUI_GetWindowTitle(shape);
-
-    float border            = GUI_GetFontSetup(GUI_CTX.setup->font)->border;
-    float scale             = GUI_CTX.state->scale;
-    float icon_sm_width     = GUI_GetIconSmallWidth();
-
-    Vector2 close_position      = {
-        shape_title.x + shape_title.width - icon_sm_width - border * scale,
-        shape_title.y
-    };
-    Rectangle panel_position    = RectFromVector2(close_position, icon_sm_width + border * scale * 2, shape_title.height);
-    panel_position              = AddRect(panel_position, - border * scale, 0.f, 0.f, 0.f);
-
-    // Review last pixels right
-    return panel_position;
+    // The title's right end, under its buttons: not a handle to move it
+    Rectangle shape_title   = GUI_GetWindowTitle(shape);
+    Rectangle menu          = GUI_GetWindowButton(shape, 0);
+    float x                 = menu.x - GUI_GetFontSetup(GUI_CTX.setup->font)->border * GUI_CTX.state->scale;
+    return (Rectangle){ x, shape_title.y, shape_title.x + shape_title.width - x, shape_title.height };
 }
 
 Rectangle GUI_GetWindowBottom(Rectangle shape)

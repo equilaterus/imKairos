@@ -115,6 +115,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         Rectangle visible = RectIntersection(shape, clip);
         if (visible.width <= 0 || visible.height <= 0) continue;
         GUI_BASE_CONTROL_ACTIVATED(visible);
+        if (is_cursor_over) GUI_InspectHover(visible, "Tab", tabs->tabs[i].label, box.opt);
         if (is_active) *tabs->selected = i;
         if (is_active) tabs->clicked = i;
         if (is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) tabs->right_clicked = i;
@@ -149,6 +150,9 @@ bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
         GUI_TabBorders(panel, colors.bg_color_0, colors.bg_color_2, border);
         DrawRectangleRec((Rectangle){ panel.x, panel.y, border, border }, colors.bg_color_0);   // Under the tabs: not a corner
     EndScissorMode();
+    // The inspected element on the panel, until its contents replace it
+    if (GUI_CheckCollisionCursorControlWin(panel))
+        GUI_InspectHover(panel, "Tab panel", tabs->tabs[*tabs->selected].label, box.opt);
     GUI_TabStrip((GUI_Box){ { box.shape.x, box.shape.y, box.shape.width, strip_h }, box.opt }, tabs);
 
     bool changed = *tabs->selected != tabs->shown;

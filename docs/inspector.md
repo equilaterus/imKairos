@@ -42,8 +42,8 @@ make it yellow
 ```
 
 `Element` is `Button`, `Text`, `Input` (the label is its text), `Check`,
-`Window` (the label is its title) or `Control` (any other control: tabs, icon
-buttons, floats). `Window` names the window the element is drawn in.
+`Tab`, `Tab panel` (the label is its selected tab), `Window` (the label is
+its title) or `Control` (any other control: icon buttons, floats). `Window` names the window the element is drawn in.
 `Status` is updated by the agent: `done (#PR)` or `not done (reason)`.
 
 ## In an application

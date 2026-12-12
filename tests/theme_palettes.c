@@ -61,7 +61,7 @@ int main(void)
     gui_temp            = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
-    TEST_Expect("fifteen themes", EGUI_ThemeColor_Count == 15);
+    TEST_Expect("sixteen themes", EGUI_ThemeColor_Count == 16);
 
     // Originals and pastel: generated from a hue, Abstractica by hand
     struct { EGUI_ThemeColor theme; float hue; } generated[] = {

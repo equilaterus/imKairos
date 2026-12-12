@@ -337,7 +337,7 @@ float GUI_CalcDefaultHeightScaled(EGUI_Font font)
 // also the dark border), focus.
 GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
 {
-    StaticAssert(EGUI_ThemeColor_Count == 15, update_theme_colors_here);
+    StaticAssert(EGUI_ThemeColor_Count == 16, update_theme_colors_here);
 
     switch (color) {
     case EGUI_ThemeColor_Red:
@@ -369,7 +369,7 @@ GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
     case EGUI_ThemeColor_KairosNight:   // The night sky
         return GUI_MakeThemeColors(
             MakeColor(220, 218, 232), MakeColor(142, 137, 166),
-            MakeColor(84, 88, 124), MakeColor(40, 42, 64), MakeColor(24, 25, 40), MakeColor(46, 50, 92));
+            MakeColor(70, 86, 124), MakeColor(30, 38, 62), MakeColor(20, 26, 44), MakeColor(44, 62, 110));
     case EGUI_ThemeColor_KairosPurple:  // The logo and the editor on the monitor
         return GUI_MakeThemeColors(
             MakeColor(237, 230, 250), MakeColor(180, 163, 214),
@@ -386,6 +386,10 @@ GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
         return GUI_MakeThemeColors(
             MakeColor(36, 34, 40), MakeColor(96, 92, 100),
             MakeColor(250, 248, 244), MakeColor(214, 210, 202), MakeColor(186, 182, 174), MakeColor(150, 164, 190));
+    case EGUI_ThemeColor_KairosEditor:  // The editor: flat charcoal, the day sky to focus
+        return GUI_MakeThemeColors(
+            MakeColor(212, 212, 212), MakeColor(150, 150, 150),
+            MakeColor(66, 68, 74), MakeColor(37, 37, 40), MakeColor(28, 28, 30), MakeColor(28, 84, 140));
     case EGUI_ThemeColor_Gray:
     default:
         return GUI_GenerateThemeColors(180.0f);

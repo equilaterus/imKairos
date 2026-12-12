@@ -106,6 +106,7 @@ typedef enum {
     EGUI_ThemeColor_KairosOrange,
     EGUI_ThemeColor_KairosSky,
     EGUI_ThemeColor_KairosShip,
+    EGUI_ThemeColor_KairosEditor,
     EGUI_ThemeColor_Count
 } EGUI_ThemeColor;
 

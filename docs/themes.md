@@ -31,6 +31,7 @@ New values are appended to the enum, so the existing ones keep their numbers.
 | `KairosOrange` | Kairos   | the skin and the jacket                |
 | `KairosSky`    | Kairos   | the day sky                            |
 | `KairosShip`   | Kairos   | the white hull of the ship (dark text) |
+| `KairosEditor` | Kairos   | the editor: flat charcoal, the day sky to focus (as a code editor's dark theme) |
 
 ## Palette slots
 
@@ -52,11 +53,12 @@ border lighter than the panel and a control darker than the panel.
 
 ## Smoke demo
 
-The demo mixes the themes: `KairosNight` for the desktop tabs (the sky behind
-the windows), `KairosGray` for the top and bottom bars, and one Kairos theme
-per window: ImKairos `KairosPurple`, Inputs `KairosShip`, Tabs `KairosSky`
-with `KairosNight` tabs, Buttons `KairosOrange`, Scroll `KairosGreen`. The
-Themes tab of the Tabs window shows every theme, with its name.
+The demo keeps to a few related themes: `KairosEditor` (charcoal, sky blue
+focus) for the desktop tabs, the bars and the Inputs and Buttons windows;
+`KairosSky` for the Tabs window and the front window in the Windows menu;
+`KairosNight` for the Scroll window and the tabs inside Tabs; `KairosPurple`,
+the logo's color, only for the ImKairos splash. The Themes tab of the Tabs
+window shows every theme, with its name.
 
 ## Before and after
 
@@ -67,7 +69,7 @@ Before (the four originals):
 
 ![Palettes before](images/themes/before-palettes.png)
 
-After (originals and pastel on the first row, Kairos on the second):
+After (originals and pastel on the first row, Kairos on the second and third):
 
 ![Palettes after](images/themes/after-palettes.png)
 

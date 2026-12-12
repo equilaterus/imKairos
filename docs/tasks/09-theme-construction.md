@@ -10,7 +10,7 @@ themes (task [10](10-themes.md)). Today a theme is fixed at compile time:
   `GUI_Theme.colors` an array of `EGUI_ThemeColor_Count` palettes
   (`__core.h`).
 - `GUI_LoadThemeColorsDefault` is a `switch` guarded by
-  `StaticAssert(EGUI_ThemeColor_Count == 15, ...)` (`_setup.h`); a palette is
+  `StaticAssert(EGUI_ThemeColor_Count == 16, ...)` (`_setup.h`); a palette is
   six colors, either generated from one hue (`GUI_GenerateThemeColors`) or
   written by hand (`GUI_MakeThemeColors`). Slot roles:
   [`docs/themes.md`](../themes.md).
@@ -38,10 +38,10 @@ Status: pending
 - Depends on: 09-A.
 - Scope: one function that builds a full palette from a few inputs (base
   hue or colors, light/dark, contrast), replacing the hand-written `switch`
-  as the way to add a palette. The existing fifteen palettes are rebuilt through
+  as the way to add a palette. The existing sixteen palettes are rebuilt through
   it with the same colors.
 - Accept: adding a palette is one description, no `StaticAssert` to update.
-- Verify: the fifteen existing palettes compare equal, color by color.
+- Verify: the sixteen existing palettes compare equal, color by color.
 
 ## Subtask 09-C — Register themes at runtime
 

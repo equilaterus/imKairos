@@ -92,7 +92,9 @@ In order of priority (the task number):
 - [08 — Demo, verification and documentation](08-demo-verification-docs.md)
 - [09 — Theme construction](09-theme-construction.md): palettes from a
   description, runtime themes and style values.
-- [10 — Modern dark and retro themes](10-themes.md): after 09.
+- [10 — Modern dark and retro themes](10-themes.md): after 09. The
+  built-in palettes follow the ImKairos art since the user asked for it
+  before 05 ([`docs/themes.md`](../themes.md)).
 - [11 — Font rendering](11-font-rendering.md): one glyph path, sharp text at
   any scale, kerning and wider coverage. 11-D (pixel fonts) done before 05 at
   the user's request; 11-E (gamma) and 11-F (FreeType) are optional.

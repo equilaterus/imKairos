@@ -93,6 +93,9 @@ typedef enum {
     EGUI_ThemeColor_Red,
     EGUI_ThemeColor_Green,
     EGUI_ThemeColor_Abstractica,
+    EGUI_ThemeColor_Purple,
+    EGUI_ThemeColor_Orange,
+    EGUI_ThemeColor_Blue,
     EGUI_ThemeColor_Count
 } EGUI_ThemeColor;
 

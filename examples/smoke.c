@@ -363,7 +363,7 @@ int main(void)
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     // Opened last, so it is in front
-    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
+    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Purple, NULL, true, SplashContents);
     splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
     bool splash_closing = false;
 

@@ -73,6 +73,8 @@ void GUI_DrawTab(GUI_Box box, const GUI_Tab *tab, bool active, bool hover, Recta
     BeginScissorModeRect(RectIntersection(AddRect(shape, border, border, -border * 2, -border * 2), clip));
         if (icon_w > 0)     // As GUI_DrawIcon, without its scissor (it would end this one)
             DrawTextureEx(*tab->icon, Vector2Add(pos, GUI_CTX.setup->icons.icon_delta), 0, icon_w / (float)tab->icon->height, tint);
+        if (icon_w > 0 && tab->icon == &GUI_GetIcons()->Face)   // The face has its eyes, as in a window title
+            GUI_DrawFaceEyes((Rectangle){ pos.x, pos.y, icon_w, icon_w }, icon_w / (float)tab->icon->height);
         if (tab->label != NULL)
             GUI_DrawAdjustedTextEx(tab->label, (Vector2){ pos.x + icon_w + (icon_w > 0 ? border : 0), GUI_TextCenterY(shape, box.opt.font) },
                 ColorAlpha(active ? colors.tx_color_0 : ColorBrightness(colors.tx_color_0, -0.2f), tint.a / 255.0f), scale, box.opt.font);

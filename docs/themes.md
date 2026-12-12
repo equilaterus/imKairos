@@ -53,12 +53,14 @@ border lighter than the panel and a control darker than the panel.
 
 ## Smoke demo
 
-The demo keeps to a few related themes: `KairosEditor` (charcoal, sky blue
-focus) for the desktop tabs, the bars and the Inputs and Buttons windows;
-`KairosSky` for the Tabs window and the front window in the Windows menu;
-`KairosNight` for the Scroll window and the tabs inside Tabs; `KairosPurple`,
-the logo's color, only for the ImKairos splash. The Themes tab of the Tabs
-window shows every theme, with its name.
+The sky leads: `Sky` on the Inputs and Buttons windows, `KairosSky` on the
+bars, the Tabs window and the Themes window, over `KairosEditor` (charcoal,
+as a code editor's dark theme) as the desktop. `KairosNight` is on the Scroll
+window and the tabs inside Tabs; `KairosPurple`, the logo's color, only on the
+ImKairos splash.
+
+The **Themes** window lists every theme (its name on a button and a checked
+box, drawn in it); it comes to the front when the splash closes.
 
 ## Before and after
 
@@ -79,7 +81,7 @@ Smoke demo, splash:
 |--------|-------|
 | ![](images/themes/before-demo-splash.png) | ![](images/themes/after-demo-splash.png) |
 
-Smoke demo, the Themes tab:
+Smoke demo after the splash closes (the Themes window in front):
 
 | Before | After |
 |--------|-------|

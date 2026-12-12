@@ -171,7 +171,7 @@ static GUI_WindowOpt InputsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
     opt.title           = "Inputs";
-    opt.colors          = EGUI_ThemeColor_KairosEditor;
+    opt.colors          = EGUI_ThemeColor_Sky;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
     return opt;
@@ -181,7 +181,7 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(BUTTONS_WINDOW_ID, ButtonsWindowContents);
     opt.title           = "Buttons";
-    opt.colors          = EGUI_ThemeColor_KairosEditor;
+    opt.colors          = EGUI_ThemeColor_Sky;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 300, 120, 340, 240 };
     return opt;
@@ -311,6 +311,32 @@ static void WinTabThemes(void)
     }
 }
 
+// Every theme at a glance: a row per theme, its name on a button and a
+// checked box, drawn in that theme. Open at start, in front of the others.
+#define THEMES_WINDOW_ID 7
+static bool themes_checked[EGUI_ThemeColor_Count];
+
+static void ThemesWindowContents(GUI_Window *window)
+{
+    (void)window;
+    for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+        themes_checked[i] = true;
+        GUI_GridForCols(3, 30);
+        GUI_Button(GUI_MakeBoxColor(GUI_GridNextXn(2), (EGUI_ThemeColor)i), theme_names[i], NULL);
+        GUI_Check(GUI_MakeBoxColor(GUI_GridNextX(), (EGUI_ThemeColor)i), &themes_checked[i], "On", "Off");
+    }
+}
+
+static GUI_WindowOpt ThemesWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(THEMES_WINDOW_ID, ThemesWindowContents);
+    opt.title           = "Themes";
+    opt.colors          = EGUI_ThemeColor_KairosSky;
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 420, BAR_H, 370, 340 };
+    return opt;
+}
+
 static GUI_Tab win_tab_list[8];
 static GUI_Tabs win_tabs = { &win_tab_selected, 8, win_tab_list, 0, 0 };
 
@@ -372,6 +398,7 @@ int main(void)
     GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_KairosNight, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
+    GUI_OpenWindowOpt(ThemesWindowOpt());
     // Opened last, so it is in front
     GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_KairosPurple, NULL, true, SplashContents);
     splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
@@ -392,9 +419,9 @@ int main(void)
             // then the windows, then the controls outside them (drawn over the
             // windows), then GUI_EndDraw draws the overlay they opened over
             // everything
-            // The demo's look: the editor's charcoal with the sky to focus
-            // on the desktop, bars and most windows; the sky and the night
-            // sky on the others; the logo's purple on the splash only
+            // The demo's look: the sky (Sky, KairosSky) on the windows and
+            // bars, over the editor's charcoal (KairosEditor) as the desktop;
+            // the logo's purple on the splash only
             GUI_ResetStyleDefaults();
             GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_KairosEditor), &desktop_tabs);
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
@@ -404,11 +431,13 @@ int main(void)
             // on its title bar finishes before the window is removed
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 splash_closing = true;
-            if (splash_closing && !IsMouseButtonDown(MOUSE_BUTTON_LEFT))
+            if (splash_closing && !IsMouseButtonDown(MOUSE_BUTTON_LEFT) && GUI_GetWindow(SPLASH_WINDOW_ID)) {
                 GUI_RemoveWindow(SPLASH_WINDOW_ID);
+                GUI_RaiseWindow(THEMES_WINDOW_ID);  // Every theme in front, once
+            }
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
-            GUI_SetThemeColors(EGUI_ThemeColor_KairosEditor);
+            GUI_SetThemeColors(EGUI_ThemeColor_KairosSky);
             // Top bar
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
             GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);

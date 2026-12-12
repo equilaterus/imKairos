@@ -378,10 +378,10 @@ GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
         return GUI_MakeThemeColors(
             MakeColor(255, 240, 214), MakeColor(217, 180, 138),
             MakeColor(226, 150, 100), MakeColor(112, 62, 38), MakeColor(76, 42, 26), MakeColor(156, 80, 44));
-    case EGUI_ThemeColor_KairosSky:     // The day sky
+    case EGUI_ThemeColor_KairosSky:     // The sky at dusk: a muted steel blue
         return GUI_MakeThemeColors(
-            MakeColor(230, 238, 248), MakeColor(160, 184, 214),
-            MakeColor(130, 170, 220), MakeColor(58, 86, 128), MakeColor(38, 58, 90), MakeColor(60, 104, 170));
+            MakeColor(226, 232, 240), MakeColor(150, 164, 182),
+            MakeColor(124, 146, 174), MakeColor(64, 78, 98), MakeColor(46, 56, 72), MakeColor(74, 98, 132));
     case EGUI_ThemeColor_KairosShip:    // The white hull of the ship, dark text
         return GUI_MakeThemeColors(
             MakeColor(36, 34, 40), MakeColor(96, 92, 100),

@@ -53,14 +53,25 @@ border lighter than the panel and a control darker than the panel.
 
 ## Smoke demo
 
-The sky leads: `Sky` on the Inputs and Buttons windows, `KairosSky` on the
-bars, the Tabs window and the Themes window, over `KairosEditor` (charcoal,
-as a code editor's dark theme) as the desktop. `KairosNight` is on the Scroll
-window and the tabs inside Tabs; `KairosPurple`, the logo's color, only on the
-ImKairos splash.
+The demo has two looks, switched with the first button of the **Themes**
+window (which lists every theme and comes to the front when the intro
+closes); `-DDEMO_LOOK=1` starts in Classic:
 
-The **Themes** window lists every theme (its name on a button and a checked
-box, drawn in it); it comes to the front when the splash closes.
+| Role                                  | Editor (default) | Classic (as `simpler`) |
+|---------------------------------------|------------------|------------------------|
+| Desktop, bars and windows             | `KairosEditor`   | `Gray`                 |
+| Tabs inside the Tabs window           | `KairosNight`    | `Abstractica`          |
+| Scroll window (blue, behind)          | `KairosSky`      | `Sky`                  |
+| Front window in the Windows menu      | `KairosSky`      | `Green`                |
+| ImKairos intro                        | `KairosPurple`   | `KairosPurple`         |
+
+Classic follows how `simpler` (`~/source/simpler`) uses the GUI: `Gray` for
+the editor, `Abstractica` for the dark players, `Green` for what is selected.
+
+| | Intro | After the intro |
+|-|-------|-----------------|
+| Editor | ![](images/themes/look-editor-start.png) | ![](images/themes/look-editor-real.png) |
+| Classic | ![](images/themes/look-classic-start.png) | ![](images/themes/look-classic-real.png) |
 
 ## Before and after
 
@@ -75,17 +86,10 @@ After (originals and pastel on the first row, Kairos on the second and third):
 
 ![Palettes after](images/themes/after-palettes.png)
 
-Smoke demo, splash:
+Smoke demo before (the intro, then the Themes tab):
 
-| Before | After |
-|--------|-------|
-| ![](images/themes/before-demo-splash.png) | ![](images/themes/after-demo-splash.png) |
-
-Smoke demo after the splash closes (the Themes window in front):
-
-| Before | After |
-|--------|-------|
-| ![](images/themes/before-demo-themes.png) | ![](images/themes/after-demo-themes.png) |
+![](images/themes/before-demo-splash.png)
+![](images/themes/before-demo-themes.png)
 
 The Themes tab, with the Tabs window enlarged:
 

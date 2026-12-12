@@ -75,6 +75,24 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
+// The demo's looks, switched from the Themes window: the base of the desktop,
+// bars and windows; the dark of the tabs inside Tabs; the blue of the Scroll
+// window (behind the others); the highlight of the front window in the
+// Windows menu. The logo's purple is only on the ImKairos intro.
+typedef struct {
+    const char      *name;
+    EGUI_ThemeColor base, dark, blue, highlight;
+} DemoLook;
+static const DemoLook demo_looks[] = {
+    { "Editor",  EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosNight, EGUI_ThemeColor_KairosSky, EGUI_ThemeColor_KairosSky },
+    { "Classic", EGUI_ThemeColor_Gray,         EGUI_ThemeColor_Abstractica, EGUI_ThemeColor_Sky,       EGUI_ThemeColor_Green },
+};
+#ifndef DEMO_LOOK
+ #define DEMO_LOOK 0
+#endif
+static int demo_look = DEMO_LOOK;
+#define LOOK demo_looks[demo_look]
+
 // Window manager: the windows front to back (Order) and the selected one
 // (Properties), in its own window
 #define MANAGER_WINDOW_ID 6
@@ -112,7 +130,7 @@ static void WindowsMenuContents(void)
         for (int z = 0; z < GUI_CountWindows(); z++) {
             GUI_Window *window  = GUI_GetWindowByZindex(z);
             GUI_Opt item_opt    = opt;
-            if (z == 0 && !window->minimized) item_opt.colors = EGUI_ThemeColor_KairosSky;
+            if (z == 0 && !window->minimized) item_opt.colors = LOOK.highlight;
             const char *label   = TextFormat("%d  %s%s", z + 1, window->title, window->minimized ? " (minimized)" : "");
             if (GUI_Button(GUI_MakeBoxEx(GUI_GridNextY(), item_opt), label, NULL))
                 GUI_RestoreWindow(window->id);
@@ -171,7 +189,7 @@ static GUI_WindowOpt InputsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
     opt.title           = "Inputs";
-    opt.colors          = EGUI_ThemeColor_Sky;
+    opt.colors          = LOOK.base;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
     return opt;
@@ -181,7 +199,7 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(BUTTONS_WINDOW_ID, ButtonsWindowContents);
     opt.title           = "Buttons";
-    opt.colors          = EGUI_ThemeColor_Sky;
+    opt.colors          = LOOK.base;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 300, 120, 340, 240 };
     return opt;
@@ -316,9 +334,26 @@ static void WinTabThemes(void)
 #define THEMES_WINDOW_ID 7
 static bool themes_checked[EGUI_ThemeColor_Count];
 
+// Recolors the open windows after the look changes
+static void ApplyLook(void)
+{
+    int base_ids[] = { INPUTS_WINDOW_ID, BUTTONS_WINDOW_ID, TABS_WINDOW_ID, THEMES_WINDOW_ID };
+    for (int i = 0; i < 4; i++) {
+        GUI_Window *window = GUI_GetWindow(base_ids[i]);
+        if (window) window->colors = LOOK.base;
+    }
+    GUI_Window *scroll = GUI_GetWindow(INPUT_WINDOW_ID);
+    if (scroll) scroll->colors = LOOK.blue;
+}
+
 static void ThemesWindowContents(GUI_Window *window)
 {
     (void)window;
+    GUI_GridForCols(1, 30);
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), TextFormat("Look: %s (click to switch)", LOOK.name), NULL)) {
+        demo_look = (demo_look + 1) % (int)(sizeof(demo_looks) / sizeof(demo_looks[0]));
+        ApplyLook();
+    }
     for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
         themes_checked[i] = true;
         GUI_GridForCols(3, 30);
@@ -331,7 +366,7 @@ static GUI_WindowOpt ThemesWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(THEMES_WINDOW_ID, ThemesWindowContents);
     opt.title           = "Themes";
-    opt.colors          = EGUI_ThemeColor_KairosSky;
+    opt.colors          = LOOK.base;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, BAR_H, 370, 340 };
     return opt;
@@ -344,14 +379,14 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_KairosNight), &win_tabs);
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), LOOK.dark), &win_tabs);
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(TABS_WINDOW_ID, TabsWindowContents);
     opt.title           = "Tabs";
-    opt.colors          = EGUI_ThemeColor_KairosSky;
+    opt.colors          = LOOK.base;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, 110, 360, 260 };
     return opt;
@@ -395,7 +430,7 @@ int main(void)
     win_tab_list[7]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
     GUI_OpenWindowOpt(TabsWindowOpt());
     GUI_OpenWindowOpt(InputsWindowOpt());
-    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_KairosNight, NULL, false, InputWindowContents);
+    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", LOOK.blue, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     GUI_OpenWindowOpt(ThemesWindowOpt());
@@ -419,11 +454,9 @@ int main(void)
             // then the windows, then the controls outside them (drawn over the
             // windows), then GUI_EndDraw draws the overlay they opened over
             // everything
-            // The demo's look: the sky (Sky, KairosSky) on the windows and
-            // bars, over the editor's charcoal (KairosEditor) as the desktop;
-            // the logo's purple on the splash only
+            // The demo's look (LOOK): Editor or Classic
             GUI_ResetStyleDefaults();
-            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_KairosEditor), &desktop_tabs);
+            GUI_TabView(GUI_MakeBoxColor(desktop, LOOK.base), &desktop_tabs);
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
             Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);
@@ -437,7 +470,7 @@ int main(void)
             }
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
-            GUI_SetThemeColors(EGUI_ThemeColor_KairosSky);
+            GUI_SetThemeColors(LOOK.base);
             // Top bar
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
             GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);

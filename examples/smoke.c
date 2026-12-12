@@ -75,10 +75,11 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// The demo's looks, switched from the Themes window: the base of the bars
-// and windows; the blue of the Scroll window (behind the others); the
-// highlight of the front window in the Windows menu. In every look: Sky
-// desktop tabs, a Red Tabs window, the logo's purple only on the intro.
+// The demo's looks, switched from the Themes window: the base of the Buttons
+// window and the bottom bar's text; the blue of the Scroll window (behind the
+// others); the highlight of the front window in the Windows menu. In every
+// look (user feedback): Gray desktop tabs and window bar, Red top bar and Tabs
+// window, Green Inputs, Abstractica Themes; the logo's purple only on the intro.
 typedef struct {
     const char      *name;
     EGUI_ThemeColor base, blue, highlight;
@@ -189,7 +190,7 @@ static GUI_WindowOpt InputsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
     opt.title           = "Inputs";
-    opt.colors          = LOOK.base;
+    opt.colors          = EGUI_ThemeColor_Green;   // In every look (user feedback)
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
     return opt;
@@ -337,11 +338,8 @@ static bool themes_checked[EGUI_ThemeColor_Count];
 // Recolors the open windows after the look changes
 static void ApplyLook(void)
 {
-    int base_ids[] = { INPUTS_WINDOW_ID, BUTTONS_WINDOW_ID, THEMES_WINDOW_ID };
-    for (int i = 0; i < 3; i++) {
-        GUI_Window *window = GUI_GetWindow(base_ids[i]);
-        if (window) window->colors = LOOK.base;
-    }
+    GUI_Window *buttons = GUI_GetWindow(BUTTONS_WINDOW_ID);
+    if (buttons) buttons->colors = LOOK.base;
     GUI_Window *scroll = GUI_GetWindow(INPUT_WINDOW_ID);
     if (scroll) scroll->colors = LOOK.blue;
 }
@@ -366,7 +364,7 @@ static GUI_WindowOpt ThemesWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(THEMES_WINDOW_ID, ThemesWindowContents);
     opt.title           = "Themes";
-    opt.colors          = LOOK.base;
+    opt.colors          = EGUI_ThemeColor_Abstractica;     // In every look (user feedback)
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, BAR_H, 370, 340 };
     return opt;
@@ -456,7 +454,7 @@ int main(void)
             // everything
             // The demo's look (LOOK): Editor or Classic
             GUI_ResetStyleDefaults();
-            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_Sky), &desktop_tabs);   // In every look (user feedback)
+            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_Gray), &desktop_tabs);  // In every look (user feedback)
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
             Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);
@@ -470,8 +468,8 @@ int main(void)
             }
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
-            GUI_SetThemeColors(LOOK.base);
-            // Top bar
+            // Top bar: Red (user feedback)
+            GUI_SetThemeColors(EGUI_ThemeColor_Red);
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
             GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);
             // Open the window in front, or raise it if it is open
@@ -483,10 +481,11 @@ int main(void)
                 GUI_OpenWindowOpt(TabsWindowOpt());
 
             // Bottom bar: the window bar on the left (a right click on a tab
-            // opens its menu above)
+            // opens its menu above), Gray (user feedback)
+            GUI_SetThemeColors(LOOK.base);
             float bar_strip_h = GUI_TabStripHeight(GUI_GetFont());
-            GUI_WindowBar(GUI_MakeBox((Rectangle){ 5, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
-                screen_w - 375, bar_strip_h }));
+            GUI_WindowBar(GUI_MakeBoxColor((Rectangle){ 5, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
+                screen_w - 375, bar_strip_h }, EGUI_ThemeColor_Gray));
 
             // Pixel probe: the GUI pixel under the mouse and its color (read
             // from the last frame), as a square and text on the right

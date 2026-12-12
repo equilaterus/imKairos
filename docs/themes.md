@@ -37,34 +37,15 @@ New values are appended to the enum, so the existing ones keep their numbers.
 
 A palette (`GUI_ThemeColors`) has six colors. As drawn today:
 
-| Slot         | Role                                                         |
-|--------------|--------------------------------------------------------------|
-| `tx_color_0` | Text.                                                        |
-| `tx_color_1` | Dim text (not drawn yet).                                    |
-| `bg_color_0` | Light border of the bevels; the lightest background.         |
-| `bg_color_1` | Panel: window body, tab panel, active tab, input fill.       |
-| `bg_color_2` | Control: button fill, inactive tab, dark border. Darker than the panel (inactive tabs look sunken). |
-| `bg_color_3` | Focus: pressed button, checked box, focused window title.    |
-
-`tests/theme_palettes.c` checks that the originals keep their colors, that
-the pastel ones come from their hue, and that every Kairos palette has text
-contrast of at least 4.5:1 on the panel, control and focus colors, a light
-border lighter than the panel and a control darker than the panel.
-
-## Smoke demo
-
-The demo has two looks, switched with the first button of the **Themes**
-window (which lists every theme and comes to the front when the intro
-closes); `-DDEMO_LOOK=1` starts in Classic:
-
-| Role                                  | Editor (default) | Classic (as `simpler`) |
+| Slot         | Role                                  | Editor (default) | Classic (as `simpler`) |
 |---------------------------------------|------------------|------------------------|
-| Bars and windows                      | `KairosEditor`   | `Gray`                 |
-| Desktop tabs                          | `Sky`            | `Sky`                  |
-| Tabs window and its tabs              | `Red`            | `Red`                  |
+| Buttons window, bottom bar text       | `KairosEditor`   | `Gray`                 |
 | Scroll window (blue, behind)          | `KairosSky`      | `Sky`                  |
 | Front window in the Windows menu      | `KairosSky`      | `Green`                |
-| ImKairos intro                        | `KairosPurple`   | `KairosPurple`         |
+
+In both looks (chosen by the user with the F2 inspector): `Gray` desktop tabs
+and window bar, `Red` top bar and Tabs window, `Green` Inputs window,
+`Abstractica` Themes window, `KairosPurple` only on the ImKairos intro.
 
 Classic follows how `simpler` (`~/source/simpler`) uses the GUI: `Gray` for
 the editor, `Abstractica` for the dark players, `Green` for what is selected.
@@ -74,7 +55,7 @@ the editor, `Abstractica` for the dark players, `Green` for what is selected.
 | Editor | ![](images/themes/look-editor-start.png) | ![](images/themes/look-editor-real.png) |
 | Classic | ![](images/themes/look-classic-start.png) | ![](images/themes/look-classic-real.png) |
 
-The Red Tabs window in front, over the Sky desktop tabs (Editor):
+The Red Tabs window in front, over the Gray desktop tabs (Editor):
 
 ![](images/themes/look-editor-tabs.png)
 

@@ -33,6 +33,7 @@ float       GUI_Icon(Texture2D* texture2d, GUI_Pin pin, Color tint);
 bool        GUI_IconButton(Texture2D* texture2d, GUI_Pin pin, Color tint);
 // > IMAGES
 void        GUI_Face(GUI_Pin pin);
+void        GUI_DrawFaceEyes(Rectangle shape, float texture_scale);
 void        GUI_Image(Texture2D texture, Rectangle shape);
 // > BUTTON
 void GUI_DrawButton(GUI_Box box, const char *text, Texture2D *icon, EGUI_ControlStatus status);
@@ -396,6 +397,15 @@ void GUI_Face(GUI_Pin pin)
     };
     float texture_scale = GUI_DrawIcon(shape, &icons->Face, color);
     Assert(texture_scale > 0);
+    GUI_DrawFaceEyes(shape, texture_scale);
+}
+
+// The face's pupils, looking at the mouse: a pixel in each eye, moved to the
+// quadrant of the mouse. `shape` is the face icon's, as in GUI_Face.
+void GUI_DrawFaceEyes(Rectangle shape, float texture_scale)
+{
+    Vector2 mouse   = GUI_CTX.temp->cursor_current;
+    Vector2 center  = { shape.x + shape.width / 2.0f, shape.y + shape.height / 2.0f };
 
     // Determine quadrant relative to center
     int px = 0, py = 0;
@@ -405,8 +415,8 @@ void GUI_Face(GUI_Pin pin)
     // Position of pixel (2x2 area)
     // float pixel_size = 2.0f * texture_scale;
     Vector2 pixel_pos = (Vector2){
-        position.x + (float)px * texture_scale,
-        position.y + (float)py * texture_scale
+        shape.x + (float)px * texture_scale,
+        shape.y + (float)py * texture_scale
     };
 
     DrawRectangleV(Vector2Add((Vector2){ 4 * texture_scale, 6 * texture_scale }, pixel_pos), (Vector2){ texture_scale, texture_scale }, WHITE);

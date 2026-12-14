@@ -213,8 +213,8 @@ typedef struct {
 } GUI_InspectTarget;
 
 typedef struct {
-    GUI_InspectTarget hover;            // Innermost control under the mouse this frame
-    GUI_InspectTarget hover_last;       // The same, last frame: what F2 picks
+    GUI_InspectTarget cursor_over;      // Innermost control under the mouse this frame
+    GUI_InspectTarget cursor_over_last; // The same, last frame: what F2 picks
     GUI_InspectTarget target;           // Picked by F2
     char            request[256];       // What the user wants to change
     char            saved[256];         // Path of the last saved feedback
@@ -223,7 +223,8 @@ typedef struct {
 } GUI_InspectorTemp;
 
 // Called by the controls; defined in _inspector.h
-void GUI_InspectHover(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
+void GUI_InspectCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
+void GUI_InspectIfCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
 
 typedef struct {
     Rectangle       shape;

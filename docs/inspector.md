@@ -56,7 +56,8 @@ GUI_BeginDraw(EGUI_Cursor_Default);
 GUI_EndDraw();
 ```
 
-How it works (`src/_inspector.h`): the controls call `GUI_InspectHover` when
+How it works (`src/_inspector.h`): the base control macros call
+`GUI_InspectCursorOver` with the kind and label of the control when
 the mouse is over them, so the last one drawn under it (the innermost) is
 recorded each frame; `GUI_BeginDraw` keeps last frame's record, which F2
 picks. The window uses the colors of the picked element and the id

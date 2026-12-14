@@ -20,27 +20,36 @@
 // Call once per frame, between GUI_BeginDraw and GUI_EndDraw, where windows
 // are drawn (GUI_UpdateAndDrawWindows). `dir` is created if missing.
 void            GUI_Inspector(const char *dir);
-// Records `shape` as the element under the mouse; the controls call it, the
-// last one drawn (the innermost) wins. Not inside the inspector's window.
-void            GUI_InspectHover(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
+// Records `shape` as the element under the cursor; the base control macros
+// call it, the last one drawn (the innermost) wins. Not inside the
+// inspector's window.
+void            GUI_InspectCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
+// The same, for an element that is not a control: if the cursor is over it.
+void            GUI_InspectIfCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
 // Writes the feedback file; returns false if it could not be written.
 bool            GUI_InspectorSave(const char *dir);
 
 #ifdef IMPLEMENT_ALL
-void GUI_InspectHover(Rectangle shape, const char *kind, const char *label, GUI_Opt opt)
+void GUI_InspectCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt)
 {
     GUI_Temp *temp = GUI_CTX.temp;
     if (temp->window_current_id == GUI_INSPECTOR_WIN_ID) return;
 
-    GUI_InspectTarget *hover    = &temp->inspector.hover;
+    GUI_InspectTarget *over     = &temp->inspector.cursor_over;
     GUI_Window *window          = GUI_GetWindow(temp->window_current_id);
-    hover->found                = true;
-    hover->shape                = shape;
-    hover->opt                  = opt;
-    hover->window_id            = window ? window->id : GUI_NO_WIN;
-    snprintf(hover->kind, sizeof(hover->kind), "%s", kind);
-    snprintf(hover->label, sizeof(hover->label), "%s", label ? label : "");
-    snprintf(hover->window_title, sizeof(hover->window_title), "%s", window && window->title ? window->title : "");
+    over->found                 = true;
+    over->shape                 = shape;
+    over->opt                   = opt;
+    over->window_id             = window ? window->id : GUI_NO_WIN;
+    snprintf(over->kind, sizeof(over->kind), "%s", kind);
+    snprintf(over->label, sizeof(over->label), "%s", label ? label : "");
+    snprintf(over->window_title, sizeof(over->window_title), "%s", window && window->title ? window->title : "");
+}
+
+void GUI_InspectIfCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt)
+{
+    if (GUI_CheckCollisionCursorControlWin(shape))
+        GUI_InspectCursorOver(shape, kind, label, opt);
 }
 
 bool GUI_InspectorSave(const char *dir)
@@ -108,10 +117,10 @@ void GUI_Inspector(const char *dir)
         GUI_RemoveWindow(GUI_INSPECTOR_WIN_ID);
         ins->closing = false;
     }
-    if (!IsKeyPressed(KEY_F2) || !ins->hover_last.found) return;
+    if (!IsKeyPressed(KEY_F2) || !ins->cursor_over_last.found) return;
 
     // Under the picked element, inside the screen
-    ins->target             = ins->hover_last;
+    ins->target             = ins->cursor_over_last;
     ins->request[0]         = '\0';
     Rectangle t             = ins->target.shape;
     GUI_WindowOpt opt       = GUI_MakeWindowOpt(GUI_INSPECTOR_WIN_ID, GUI_InspectorContents);

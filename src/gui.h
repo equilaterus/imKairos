@@ -226,8 +226,8 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->overlay.owner_drawn = false;
 
     // Feedback inspector: F2 picks what was under the mouse last frame
-    GUI_CTX.temp->inspector.hover_last  = GUI_CTX.temp->inspector.hover;
-    GUI_CTX.temp->inspector.hover.found = false;
+    GUI_CTX.temp->inspector.cursor_over_last  = GUI_CTX.temp->inspector.cursor_over;
+    GUI_CTX.temp->inspector.cursor_over.found = false;
 
     // Double click (GUI_IsDoubleClick)
     GUI_Temp *temp              = GUI_CTX.temp;

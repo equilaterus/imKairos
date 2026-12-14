@@ -42,28 +42,3 @@ background): the windows `Gray`; the top bar, window bar and tabs
 `KairosEditor`; the front window in the Windows menu `KairosSky`.
 
 The Themes window still draws a row in every theme.
-
-## Before and after
-
-Every theme: a window with a button, text, a checked box, a focused button
-and an input (windows overlap; each one shows its controls on the left).
-
-Before (the four originals):
-
-![Palettes before](images/themes/before-palettes.png)
-
-After (originals and pastel on the first row, Kairos on the second and third):
-
-![Palettes after](images/themes/after-palettes.png)
-
-Smoke demo before (the intro, then the Themes tab):
-
-![](images/themes/before-demo-splash.png)
-![](images/themes/before-demo-themes.png)
-
-The Themes tab, with the Tabs window enlarged:
-
-![Themes tab](images/themes/after-demo-themes-tab.png)
-
-The screenshots are drawn headless (gamescope) from the GUI buffer, the same
-way as the tests.

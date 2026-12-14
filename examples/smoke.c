@@ -326,7 +326,7 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Purple), &win_tabs);   // Purple (user feedback)
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Red), &win_tabs);   // Red (user feedback)
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)

@@ -254,6 +254,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
 
     // Update cursor_over_gui
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
+    // Its controls, drawn after, replace it as the inspected element
+    if (is_cursor_over && is_focusable)
+        GUI_InspectCursorOver(window->shape, "Window", window->title, (GUI_Opt){ window->colors, font });
 
     // Maximized: fills the limits, no move nor resize; a double click on the
     // title maximizes or unmaximizes

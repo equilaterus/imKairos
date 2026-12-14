@@ -271,6 +271,11 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
         window->shape           = limits;
         is_cursor_over_bottom   = false;
     }
+    // Docked: fills its slot, no resize; dragging the title undocks it (below)
+    else if (window->docked) {
+        window->shape           = GUI_GetDockSlotShape(window->dock_slot, limits);
+        is_cursor_over_bottom   = false;
+    }
     if (is_cursor_over_title && just_interacted && GUI_IsDoubleClick()) {
         if (is_maximized)   GUI_UnmaximizeWindow(window->id);
         else                GUI_MaximizeWindow(window->id);
@@ -295,6 +300,14 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
             GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
         } else {
             // Movement
+            // A docked window dragged by its title floats again, under the
+            // mouse at the same fraction of its title
+            if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving && window->docked) {
+                float fraction  = (mouse.x - window->shape.x) / window->shape.width;
+                GUI_UndockWindow(window->id);
+                window->shape.x = mouse.x - fraction * window->shape.width;
+                window->shape.y = mouse.y - shape_title.height / 2;
+            }
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving) {
                 Vector2 mouse_current_valid     = LimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
                 Vector2 mouse_last_valid        = LimitVector2Rect(GUI_CTX.temp->cursor_last, limits);
@@ -567,6 +580,8 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->minimized       = false;
             window->maximized       = false;
             window->restore_shape   = opt.shape;
+            window->docked          = false;
+            window->float_shape     = opt.shape;
             GUI_ForceZindex(opt.id);
             // Last in the opening order
             int k = 0;

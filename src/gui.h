@@ -15,6 +15,7 @@
 #include "_grid.h"
 #include "_overlay.h"
 #include "_controls.h"
+#include "_dock.h"
 #include "_window.h"
 #include "_tabs.h"
 #include "_window_manager.h"

@@ -71,7 +71,6 @@ int main(void)
             char name[96];
             Color active_top    = GetImageColor(image, (int)(view_shape.x + border * 1.5f), (int)(view_shape.y + border * 1.5f));
             Color active_join   = GetImageColor(image, (int)(view_shape.x + active_w / 2), (int)(view_shape.y + strip_h - 1));
-            Color panel         = GetImageColor(image, (int)(view_shape.x + 100), (int)(view_shape.y + strip_h + 100));
             Color inactive_fill = GetImageColor(image, (int)(inactive_x + border * 1.5f), (int)(view_shape.y + strip_h - border * 1.5f));
             Color active_corner = GetImageColor(image, (int)view_shape.x, (int)view_shape.y);
             Color active_corner_r = GetImageColor(image, (int)(view_shape.x + active_w - 1), (int)view_shape.y);
@@ -92,7 +91,8 @@ int main(void)
             snprintf(name, sizeof(name), "theme %d scale %.0f: active tab filled with the panel color", t, scales[s]);
             TEST_Expect(name, SameColor(active_top, colors.bg_color_1));
             snprintf(name, sizeof(name), "theme %d scale %.0f: active tab open towards the panel", t, scales[s]);
-            TEST_Expect(name, SameColor(active_join, panel));
+            // The panel's fill, not a pixel of it: its scanlines darken every other row
+            TEST_Expect(name, SameColor(active_join, colors.bg_color_1));
             snprintf(name, sizeof(name), "theme %d scale %.0f: inactive tab is as tall as the active one", t, scales[s]);
             TEST_Expect(name, SameColor(inactive_top, colors.bg_color_0));
             snprintf(name, sizeof(name), "theme %d scale %.0f: inactive tab is darker", t, scales[s]);

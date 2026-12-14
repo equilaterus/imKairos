@@ -449,6 +449,7 @@ GUI_Theme GUI_GenerateTheme(void)
 {
     GUI_Theme theme = {
         .bg_alpha       = 1.0f,
+        .window_alpha   = 1.0f,
         .color_change   = 0.05f
     };
 

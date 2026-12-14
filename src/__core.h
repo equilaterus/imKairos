@@ -113,6 +113,7 @@ typedef enum {
 typedef struct {
     GUI_ThemeColors     colors[EGUI_ThemeColor_Count];
     float               bg_alpha;
+    float               window_alpha;   // Windows' background and title (their controls use bg_alpha)
     float               color_change;
 } GUI_Theme;
 

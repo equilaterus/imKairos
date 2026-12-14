@@ -403,6 +403,8 @@ int main(void)
     share->custom = GUI_LoadFontLatin1(BROKY_FNT_ROOT "/ShareTech-Regular.ttf", 20);
     SetTextureFilter(share->custom.texture, share->texture_filter);
     gui_setup.font = EGUI_Font_ShareTech;
+    // Trying translucent backgrounds (user request): the wallpaper shows through
+    gui_setup.theme.window_alpha = 0.85f;
     gui_temp  = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 

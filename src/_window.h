@@ -172,7 +172,7 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     float border        = font_setup->border;
     float scale         = state->scale;
     float color_change  = theme->color_change;
-    float bg_alpha      = theme->bg_alpha;
+    float bg_alpha      = theme->window_alpha;
 
     // Background
     DrawRectangleRec((Rectangle){shape.x + border * scale, shape.y + border * scale, shape.width - border * scale, shape.height - 2 * border * scale}, ColorAlpha(colors.bg_color_1, bg_alpha));
@@ -190,6 +190,10 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
         GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, color_change), border * scale, true);
     }
+
+    // Outline: a thin dark line around the window, out of its shape
+    float outline = SnapFloat(FloatMax(1, scale));
+    DrawRectangleLinesEx(AddRect(shape, -outline, -outline, outline * 2, outline * 2), outline, ColorAlpha(BLACK, 0.6f));
 
     bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
     float icon_w = reserve_icon_space ? shape_title.height - border * scale * 2 : 0;

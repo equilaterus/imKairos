@@ -215,9 +215,15 @@ typedef struct {
 
 // > TYPES
 //   SUBMODULE: CONTROLS
+// Colors of a text by spans (syntax highlighting): the length of the span
+// that starts at byte `at` of `text`, its color set in `color` (the text color
+// when left as is)
+typedef int (*GUI_Highlight)(const char *text, int at, Color *color);
+
 typedef struct {
     EGUI_ThemeColor colors;
     EGUI_Font       font;
+    GUI_Highlight   highlight;  // Of an input's text; NULL draws it in one color
 } GUI_Opt;
 
 // Feedback inspector (_inspector.h): the control under the mouse

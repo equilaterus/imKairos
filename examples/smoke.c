@@ -480,7 +480,9 @@ int main(void)
         // screen changes (the window opens maximized a few frames late)
         static Vector2 arranged_for;
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (!clicked) splash_start = GetTime() - SPLASH_SHOW_S;     // The splash starts to fade
+            // The splash, while still shown, starts to fade (once gone, a
+            // click must not bring it back)
+            if (!clicked && GetTime() - splash_start < SPLASH_SHOW_S) splash_start = GetTime() - SPLASH_SHOW_S;
             clicked = true;
         }
         if (!clicked && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {

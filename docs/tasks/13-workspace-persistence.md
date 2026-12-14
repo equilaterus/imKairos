@@ -4,7 +4,7 @@ Status: pending
 
 Added at the user's request: the library saves and restores the whole
 workspace, so applications do not write their own format. Docking layouts
-are saved by 07-I; this task builds on it and adds everything else. Reference:
+are saved by 07-G; this task builds on it and adds everything else. Reference:
 the workspace format of `simpler` (`docs/workspace-format.md` in
 `~/source/simpler`: `workspace/active.ini`, `windows/<id>.ini`,
 `presets/<name>/`; INI files that keep unknown keys and comments, every key
@@ -16,11 +16,11 @@ optional, rectangles normalized to the window's monitor).
 
 Status: pending
 
-- Depends on: 07-I, 12-A.
+- Depends on: 07-G, 12-A.
 - Scope: a versioned, text (INI) format for the workspace: the application
   window (mode, geometry, monitors), every window by stable ID (open,
   minimized, maximized, floating and previous geometry normalized to its
-  monitor, z-order, focus, scroll offset), the docking layout of 07-I and
+  monitor, z-order, focus, scroll offset), the docking layout of 07-G and
   the active theme (task 09). Applications can add their own sections and
   keys, which are kept.
 - Accept: the format is documented in `docs/` with defaults for every key.

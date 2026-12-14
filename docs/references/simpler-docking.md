@@ -55,7 +55,7 @@ Docking is implemented entirely in the application. Its vendored GUI copy
   current shape), so the size and position it had before docking are lost.
 
 This library should provide an explicit undock that restores the window's
-previous floating rectangle (see subtasks 04-D to 04-F, 07-A and 07-B).
+previous floating rectangle (done in 07-A: `GUI_UndockWindow`).
 
 ## Missing: Broky's contextual mouse cursors
 
@@ -75,7 +75,8 @@ Task for `simpler`: do what Broky's original `src/main.c` did (removed in
 call `GUI_DrawCursorTrail()` and `GUI_DrawCursor()` last in each frame, inside
 `BeginDrawing()` / `EndDrawing()`.
 
-## Differences with this backlog
+## Model chosen for this library
 
-Task 07 plans a binary split tree in a new `src/_dock.h` (not written yet); `simpler` uses flat slot
-layouts per monitor. Decide which model to follow before starting 07.
+Task 07 first planned a binary split tree. In December 2026 the user chose
+`simpler`'s model: flat slot layouts (`src/_dock.h`, task 07). Per-monitor
+layouts wait for task 12.

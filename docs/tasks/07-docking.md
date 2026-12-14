@@ -1,106 +1,108 @@
 # Task 07 — Docking
 
-Status: pending
+Status: in progress (1/7 done)
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
 
+Model (decided by the user in December 2026, before 05 at their request):
+slot layouts as in `simpler`, not a split tree. A dock layout
+(`GUI_State.dock_layout`) splits the limits of `GUI_UpdateAndDrawWindows`
+into named slots, each a rectangle normalized (0..1) to the limits; a docked
+window fills its slot, and a slot holds one window (a group of windows in
+tabs is 07-F). Per-monitor layouts wait for task 12.
+
 ---
 
-## Subtask 07-A — Define the docking data model
+## Subtask 07-A — Slot layouts and programmatic docking
 
-Status: pending
+Status: done (#PR, `tests/window_dock.c`; the Layout and Dock windows
+buttons of `examples/smoke.c`)
 
-- Depends on: 04-F.
-- Scope: create `src/_dock.h` types for floating entries, leaf/tab groups and a
-  small binary split tree with stable window IDs.
-- Accept: types contain no OS-window concepts and require no generic layout
-  engine or per-frame allocation.
-- Verify: construct and validate representative trees without rendering.
+- Done: `src/_dock.h`. The built-in layouts of `simpler`
+  (`EGUI_DockLayout`: Free, Single, TwoColumns, TwoRows, Grid2x2,
+  ThreeColumns, LeftMain, TopMain), `GUI_SetDockLayout` (windows in slots the
+  new layout lacks float again), `GUI_GetDockSlotShape` (whole pixels, so
+  neighbor slots share their edge), `GUI_GetDockedWindow`,
+  `GUI_DockWindow` (a window already in the slot takes the docked window's
+  previous slot, or floats), `GUI_UndockWindow` (returns the shape it had
+  before docking: `GUI_Window.float_shape`, the gap `simpler` has) and
+  `GUI_DockWindows` (floating windows to the free slots, front window
+  first).
+- A docked window cannot be resized; dragging its title floats it again with
+  its floating size, under the mouse. Maximized wins over docked.
 
-## Subtask 07-B — Add programmatic dock operations
+## Subtask 07-B — Drag-and-drop docking
 
 Status: pending
 
 - Depends on: 07-A.
-- Scope: dock a window left/right/top/bottom/center, create/remove splits and
-  normalize empty nodes.
-- Accept: operations preserve every window exactly once.
-- Verify: run sequences that remove first, middle and final leaf windows.
+- Scope: as in `simpler`: while a window is dragged, draw the slots and a
+  small target in the middle of each (at most 260×160 px); a drop on a
+  target docks the window there, a drop elsewhere floats it; a drop on a
+  taken slot swaps the windows (the other takes the dragged window's
+  previous slot or floating shape). Shift moves without docking.
+- Accept: ordinary moves never dock; the preview does not change any window.
+- Verify: a GUI test drags a window onto a free target, a taken one, outside
+  every target, and with Shift.
 
-## Subtask 07-C — Calculate docked geometry and split resizing
-
-Status: pending
-
-- Depends on: 07-B.
-- Scope: map the split tree into the available GUI rectangle and add draggable
-  splitters with clamped minimum sizes.
-- Accept: geometry has no gaps/overlaps beyond splitter pixels.
-- Verify: resize each split orientation and then resize the application.
-
-## Subtask 07-D — Draw docking previews
+## Subtask 07-C — Dock and undock from the menus
 
 Status: pending
 
-- Depends on: 07-C.
-- Scope: derive left/right/top/bottom/center targets while a title bar is
-  dragged and draw a clipped, themed preview overlay.
-- Accept: preview drawing does not mutate the dock tree.
-- Verify: hover every target over empty space and occupied leaves.
+- Depends on: 07-A.
+- Scope: "Dock" (first free slot) and "Undock" in the window's menu and the
+  window bar menu (`EGUI_WindowDo`), and in the window manager.
+- Verify: a GUI test docks and undocks through each menu.
 
-## Subtask 07-E — Commit drag-and-drop docking
-
-Status: pending
-
-- Depends on: 07-D.
-- Scope: apply the selected preview target on release and cancel cleanly when
-  released outside a valid target.
-- Accept: focus and capture move to the newly docked window exactly once.
-- Verify: dock floating windows into all five target positions.
-
-## Subtask 07-F — Add dock tab groups
+## Subtask 07-D — Custom layouts
 
 Status: pending
 
-- Depends on: 06-A, 07-G.
-- Scope: use immediate-mode tab visuals for windows sharing a center leaf and
-  invoke contents only for the selected dock tab; dragging a dock tab out of
-  its leaf undocks it through 07-G.
+- Depends on: 07-A.
+- Scope: layouts given by the application (slots with id and normalized
+  rectangle, checked: inside 0..1, positive size, at most
+  `GUI_DOCK_MAX_SLOTS`), besides the built-in ones; optionally a splitter
+  between two neighbor slots that moves their shared edge.
+- Verify: a GUI test sets a custom layout, rejects an invalid one and moves
+  a splitter.
+
+## Subtask 07-E — Docked and floating windows together
+
+Status: pending
+
+- Depends on: 07-A, 05-A.
+- Scope: decide and implement the z-order of docked windows against floating
+  ones (docked behind, as a desktop, or in the common z-order as today),
+  input routing and the window bar for both.
+- Accept: a floating window over a docked one takes the input where they
+  overlap.
+- Verify: overlap floating windows above several docked ones and open menus.
+
+## Subtask 07-F — Dock tab groups
+
+Status: pending
+
+- Depends on: 06-A, 07-B.
+- Scope: several windows in one slot shown as tabs (immediate-mode tab
+  visuals); only the selected window runs its contents; dragging a tab out
+  of the slot undocks that window.
 - Accept: close/minimize/reorder behavior updates the group without stale IDs.
 - Verify: group at least three windows and switch/close the middle one.
 
-## Subtask 07-G — Undock and restore floating geometry
+## Subtask 07-G — Save and restore layouts
 
 Status: pending
 
-- Depends on: 07-E. Does not wait for dock tab groups (07-F).
-- Scope: undock a window by dragging its title out of its leaf and through an
-  explicit `GUI_` call (not only by dragging), normalize the tree and restore
-  its last valid floating rectangle.
-- Accept: redocking does not overwrite the remembered floating geometry.
-- Verify: float → dock → undock → dock in a different leaf → undock.
-
-## Subtask 07-H — Reconcile docking focus, clipping and z-order
-
-Status: pending
-
-- Depends on: 04-F, 07-F.
-- Scope: route input across floating/docked windows, splitters, dock tabs and
-  overlays; clip each content callback to its dock leaf.
-- Accept: floating z-order never changes dock-tree order and hidden dock tabs
-  cannot receive input.
-- Verify: overlap floating windows above multiple dock leaves and open menus.
-
-## Subtask 07-I — Save and restore layouts
-
-Status: pending
-
-- Depends on: 07-H.
+- Depends on: 07-E.
 - Reference: the `.ini` workspace format in `simpler`
-  (see [the simpler reference](../references/simpler-docking.md)).
-- Scope: serialize versioned split ratios, stable IDs, tab selection, lifecycle
-  state and floating/previous geometry; validate before applying loaded data.
-- Accept: unknown/missing IDs degrade to a usable normalized layout.
+  (see [the simpler reference](../references/simpler-docking.md)):
+  `[window] docked`, `slot` by id, floating rectangle normalized to the
+  monitor, and custom layouts as `layouts/<id>.ini`.
+- Scope: serialize the layout, each window's slot by id, tab groups,
+  lifecycle state and floating geometry; validate before applying loaded
+  data.
+- Accept: unknown/missing IDs or slots degrade to floating windows.
 - Verify: round-trip a mixed layout and load malformed/older-version samples.
 - Note: at the user's request, task
   [13](13-workspace-persistence.md) builds the rest of the workspace (windows,

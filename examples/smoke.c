@@ -471,6 +471,14 @@ int main(void)
                 GUI_OpenWindowOpt(InputsWindowOpt());
             if (GUI_Button(GUI_MakeBox((Rectangle){ 635, 5, 150, 30 }), "Open Tabs", NULL))
                 GUI_OpenWindowOpt(TabsWindowOpt());
+            // Docking: the button cycles the dock layout; the windows go to its
+            // slots with "Dock windows" (a title drag floats one again)
+            static char layout_label[48];
+            snprintf(layout_label, sizeof(layout_label), "Layout: %s", GUI_GetDockLayout(gui_state.dock_layout)->name);
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 790, 5, 220, 30 }), layout_label, NULL))
+                GUI_SetDockLayout((gui_state.dock_layout + 1) % EGUI_DockLayout_Count);
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 1015, 5, 150, 30 }), "Dock windows", NULL))
+                GUI_DockWindows();
 
             // Bottom bar: the window bar on the left (a right click on a tab
             // opens its menu above), Gray (user feedback)

@@ -37,14 +37,9 @@ New values are appended to the enum, so the existing ones keep their numbers.
 
 A palette (`GUI_ThemeColors`) has six colors. As drawn today:
 
-The smoke demo's looks (switched with the Look button of the Themes window;
-user feedback: Gray with Charcoal, one theme for the windows and the other
-for the navigation, over the Voronoi background):
-
-| Look                       | Windows        | Top bar, window bar, tabs | Front window in the Windows menu |
-|----------------------------|----------------|---------------------------|----------------------------------|
-| Charcoal + Gray (default)  | `KairosEditor` | `Gray`                    | `KairosSky`                      |
-| Gray + Charcoal            | `Gray`         | `KairosEditor`            | `KairosSky`                      |
+The smoke demo's look (user feedback: Gray with Charcoal, over the Voronoi
+background): the windows `Gray`; the top bar, window bar and tabs
+`KairosEditor`; the front window in the Windows menu `KairosSky`.
 
 The Themes window still draws a row in every theme.
 

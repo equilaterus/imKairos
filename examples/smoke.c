@@ -79,22 +79,13 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// The demo's looks, switched from the Themes window (user feedback: Gray with
-// Charcoal): the windows in one theme, the navigation (top bar, window bar,
-// tabs) in the other; the highlight of the front window in the Windows menu
+// The demo's look (user feedback: Gray with Charcoal): the windows Gray, the
+// navigation (top bar, window bar, tabs) Charcoal; the highlight of the front
+// window in the Windows menu
 typedef struct {
-    const char      *name;
     EGUI_ThemeColor windows, nav, highlight;
 } DemoLook;
-static const DemoLook demo_looks[] = {
-    { "Charcoal + Gray", EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_Gray,         EGUI_ThemeColor_KairosSky },
-    { "Gray + Charcoal", EGUI_ThemeColor_Gray,         EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky },
-};
-#ifndef DEMO_LOOK
- #define DEMO_LOOK 0
-#endif
-static int demo_look = DEMO_LOOK;
-#define LOOK demo_looks[demo_look]
+static const DemoLook LOOK = { EGUI_ThemeColor_Gray, EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky };
 
 // Window manager: the windows front to back (Order) and the selected one
 // (Properties), in its own window
@@ -297,25 +288,9 @@ static void WinTabThemes(void)
 #define THEMES_WINDOW_ID 7
 static bool themes_checked[EGUI_ThemeColor_Count];
 
-// Recolors the open windows after the look changes
-static void ApplyLook(void)
-{
-    const int ids[] = { SPLASH_WINDOW_ID, INPUT_WINDOW_ID, BUTTONS_WINDOW_ID, INPUTS_WINDOW_ID,
-                        TABS_WINDOW_ID, MANAGER_WINDOW_ID, THEMES_WINDOW_ID };
-    for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); i++) {
-        GUI_Window *window = GUI_GetWindow(ids[i]);
-        if (window) window->colors = LOOK.windows;
-    }
-}
-
 static void ThemesWindowContents(GUI_Window *window)
 {
     (void)window;
-    GUI_GridForCols(1, 30);
-    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), TextFormat("Look: %s (click to switch)", LOOK.name), NULL)) {
-        demo_look = (demo_look + 1) % (int)(sizeof(demo_looks) / sizeof(demo_looks[0]));
-        ApplyLook();
-    }
     for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
         themes_checked[i] = true;
         GUI_GridForCols(3, 30);

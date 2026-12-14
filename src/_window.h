@@ -166,12 +166,12 @@ static void GUI_DrawWindowGradient(Rectangle shape, Color color, float amount)
         ColorBrightness(color, amount), ColorBrightness(color, -amount));
 }
 
-// A title bar: a gradient with a darker band on its upper half
+// A title bar in two tones: its upper half darker
 static void GUI_DrawWindowTitleGloss(Rectangle shape, Color color)
 {
-    GUI_DrawWindowGradient(shape, color, 0.12f);
-    DrawRectangleGradientV((int)shape.x, (int)shape.y, (int)shape.width, (int)(shape.height / 2),
-        ColorAlpha(BLACK, 0.18f), ColorAlpha(BLACK, 0.04f));
+    float half = SnapFloat(shape.height / 2);
+    DrawRectangleRec(shape, color);
+    DrawRectangleRec((Rectangle){ shape.x, shape.y, shape.width, half }, ColorAlpha(BLACK, 0.22f));
 }
 
 // A pattern over a background, `px` a GUI pixel

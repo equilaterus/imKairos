@@ -172,11 +172,20 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     float border        = font_setup->border;
     float scale         = state->scale;
     float color_change  = theme->color_change;
-    float bg_alpha      = theme->window_alpha;
+    float bg_alpha      = theme->bg_alpha;
+
+    // Shadows: a soft one down and to the right, and a smaller one all around
+    float px = SnapFloat(FloatMax(1, scale));
+    for (int i = 1; i <= 8; i++) {
+        DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.06f));
+    }
+    for (int i = 1; i <= 3; i++) {
+        DrawRectangleRec(AddRect(shape, -px * i, -px * i, px * i * 2, px * i * 2), ColorAlpha(BLACK, 0.06f));
+    }
 
     // Background
     DrawRectangleRec((Rectangle){shape.x + border * scale, shape.y + border * scale, shape.width - border * scale, shape.height - 2 * border * scale}, ColorAlpha(colors.bg_color_1, bg_alpha));
-    GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, true);
+    GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, false);
 
     if (status == EGUI_ControlStatus_Default) {
         DrawRectangleRec(shape_title, ColorAlpha(colors.bg_color_2, bg_alpha));
@@ -184,16 +193,15 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     } if (status == EGUI_ControlStatus_Focused) {
         DrawRectangleRec(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, -color_change), bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
-        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3,-color_change), border * scale, true);
+        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3,-color_change), border * scale, false);
     } if (status == EGUI_ControlStatus_Collide) {
         DrawRectangleRec(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, color_change), bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
-        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, color_change), border * scale, true);
+        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, color_change), border * scale, false);
     }
 
     // Outline: a thin dark line around the window, out of its shape
-    float outline = SnapFloat(FloatMax(1, scale));
-    DrawRectangleLinesEx(AddRect(shape, -outline, -outline, outline * 2, outline * 2), outline, ColorAlpha(BLACK, 0.6f));
+    DrawRectangleLinesEx(AddRect(shape, -px, -px, px * 2, px * 2), px, ColorAlpha(BLACK, 0.6f));
 
     bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
     float icon_w = reserve_icon_space ? shape_title.height - border * scale * 2 : 0;

@@ -9,17 +9,26 @@
 #define SPLASH_WINDOW_ID 1
 static Texture2D splash_texture;
 static Texture2D background_texture;
-static Rectangle desktop_panel;     // Under the global tabs' strip: the background
+static Rectangle desktop_panel;     // Under the global tabs' strip: the background shows again
 
-// The background fills the desktop panel, cut to its shape (not letterboxed)
+// The background covers the screen (cut to its shape, not letterboxed) under
+// a translucent blue layer; drawn only in `part`, so the desktop panel shows
+// the same pixels as the screen around it
+static void DrawBackground(Rectangle part)
+{
+    float screen_w  = (float)GetScreenWidth();
+    float screen_h  = (float)GetScreenHeight();
+    float scale     = FloatMax(screen_w / background_texture.width, screen_h / background_texture.height);
+    float off_x     = (background_texture.width - screen_w / scale) / 2;
+    float off_y     = (background_texture.height - screen_h / scale) / 2;
+    Rectangle src   = { off_x + part.x / scale, off_y + part.y / scale, part.width / scale, part.height / scale };
+    DrawTexturePro(background_texture, src, part, (Vector2){ 0, 0 }, 0.0f, WHITE);
+    DrawRectangleRec(part, (Color){ 20, 40, 110, 90 });
+}
+
 static void DesktopBackground(void)
 {
-    Rectangle dst   = desktop_panel;
-    float scale     = FloatMax(dst.width / background_texture.width, dst.height / background_texture.height);
-    Rectangle src   = { 0, 0, dst.width / scale, dst.height / scale };
-    src.x           = (background_texture.width - src.width) / 2;
-    src.y           = (background_texture.height - src.height) / 2;
-    DrawTexturePro(background_texture, src, dst, (Vector2){ 0, 0 }, 0.0f, WHITE);
+    DrawBackground(desktop_panel);
 }
 
 static void SplashContents(GUI_Window *window)
@@ -416,6 +425,7 @@ int main(void)
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(800, 450, "GUI smoke");
+    MaximizeWindow();
     SetTargetFPS(60);
     HideCursor();
 
@@ -465,6 +475,7 @@ int main(void)
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
         GUI_BeginDraw(EGUI_Cursor_Default);
+            DrawBackground((Rectangle){ 0, 0, screen_w, screen_h });
             // Frame order: the desktop layer (global tabs) under the windows,
             // then the windows, then the controls outside them (drawn over the
             // windows), then GUI_EndDraw draws the overlay they opened over

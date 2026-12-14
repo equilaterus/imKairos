@@ -209,6 +209,11 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     Assert(GUI_CTX.temp->status == EGUI_Status_Ready);
     GUI_CTX.temp->status = EGUI_Status_Drawing;
 
+    // The GUI draws into a transparent buffer: colors blend as usual, but
+    // alpha adds up, so soft edges (text) over opaque pixels keep them opaque
+    rlSetBlendFactorsSeparate(RL_SRC_ALPHA, RL_ONE_MINUS_SRC_ALPHA, RL_ONE, RL_ONE_MINUS_SRC_ALPHA, RL_FUNC_ADD, RL_FUNC_ADD);
+    BeginBlendMode(BLEND_CUSTOM_SEPARATE);
+
     GUI_CTX.temp->cursor            = cursor_style;
     GUI_CTX.temp->cursor_over_gui   = false;
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
@@ -261,6 +266,7 @@ void GUI_EndDraw(void)
     if (closing || (open && !owner_drawn)) GUI_OverlayClose();
     GUI_DrawOverlay();
 
+    EndBlendMode();
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);
     GUI_CTX.temp->status = EGUI_Status_Ready;
 }

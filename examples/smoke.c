@@ -4,15 +4,29 @@
 #include "3rd/stb_truetype.h"
 #include "global.h"
 #include "gui.h"
+#include "voronoi.h"
 
-// Splash shown as a window when the example starts, until the first click
-#define SPLASH_WINDOW_ID 1
+// Splash: the ImKairos image over everything when the example starts (not a
+// window); it fades out by itself, or at once with a click
+#define SPLASH_SHOW_S   2.0f
+#define SPLASH_FADE_S   0.6f
 static Texture2D splash_texture;
 
-static void SplashContents(GUI_Window *window)
+static void DrawSplash(float elapsed)
 {
-    GUI_Image(splash_texture, window->workspace);
+    float alpha = 1.0f - Clamp((elapsed - SPLASH_SHOW_S) / SPLASH_FADE_S, 0.0f, 1.0f);
+    if (alpha <= 0.0f || splash_texture.id == 0) return;
+    float screen_w  = (float)GetScreenWidth();
+    float screen_h  = (float)GetScreenHeight();
+    float w         = FloatMin(screen_w * 0.5f, (float)splash_texture.width);
+    float h         = w * splash_texture.height / splash_texture.width;
+    Rectangle dst   = { SnapFloat((screen_w - w) / 2), SnapFloat((screen_h - h) / 2), SnapFloat(w), SnapFloat(h) };
+    DrawRectangle(0, 0, (int)screen_w, (int)screen_h, ColorAlpha(BLACK, 0.5f * alpha));
+    DrawTexturePro(splash_texture, GetSourceRec(splash_texture), dst, (Vector2){ 0, 0 }, 0.0f, ColorAlpha(WHITE, alpha));
 }
+
+// Background: Broky's Voronoi wallpaper, as big as the monitor, under the GUI
+static Texture2D wallpaper;
 
 // A window taller inside than outside, with a multiline input that scrolls
 // too: the wheel over the focused input scrolls the input, elsewhere the window.
@@ -75,6 +89,14 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
+// The demo's look (user feedback: Gray with Charcoal): the windows Gray, the
+// navigation (top bar, window bar, tabs) Charcoal; the highlight of the front
+// window in the Windows menu
+typedef struct {
+    EGUI_ThemeColor windows, nav, highlight;
+} DemoLook;
+static const DemoLook LOOK = { EGUI_ThemeColor_Gray, EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky };
+
 // Window manager: the windows front to back (Order) and the selected one
 // (Properties), in its own window
 #define MANAGER_WINDOW_ID 6
@@ -89,6 +111,7 @@ static GUI_WindowOpt GUI_MakeManagerWindow(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(MANAGER_WINDOW_ID, ManagerWindowContents);
     opt.title           = "Window manager";
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 235, 90, 560, 320 };
     return opt;
@@ -112,7 +135,7 @@ static void WindowsMenuContents(void)
         for (int z = 0; z < GUI_CountWindows(); z++) {
             GUI_Window *window  = GUI_GetWindowByZindex(z);
             GUI_Opt item_opt    = opt;
-            if (z == 0 && !window->minimized) item_opt.colors = EGUI_ThemeColor_Green;
+            if (z == 0 && !window->minimized) item_opt.colors = LOOK.highlight;
             const char *label   = TextFormat("%d  %s%s", z + 1, window->title, window->minimized ? " (minimized)" : "");
             if (GUI_Button(GUI_MakeBoxEx(GUI_GridNextY(), item_opt), label, NULL))
                 GUI_RestoreWindow(window->id);
@@ -171,6 +194,7 @@ static GUI_WindowOpt InputsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
     opt.title           = "Inputs";
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
     return opt;
@@ -180,52 +204,12 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(BUTTONS_WINDOW_ID, ButtonsWindowContents);
     opt.title           = "Buttons";
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 300, 120, 340, 240 };
     return opt;
 }
 
-// Global tabs: the desktop under the windows, drawn before them, so the
-// windows float over it. Each tab counts the frames its contents run: only
-// the selected tab runs.
-static int desktop_selected = 0;
-static int desktop_runs[3];
-static char desktop_label[64];
-
-static void DesktopCountersLine(void)
-{
-    snprintf(desktop_label, sizeof(desktop_label), "Runs: Home %d, Counters %d, About %d",
-        desktop_runs[0], desktop_runs[1], desktop_runs[2]);
-    GUI_Text(GUI_MakeBox(GUI_GridNextY()), desktop_label);
-}
-
-static void DesktopHome(void)
-{
-    desktop_runs[0]++;
-    GUI_GridForY(30);
-    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Global tabs: the windows float over them");
-    DesktopCountersLine();
-}
-
-static void DesktopCounters(void)
-{
-    desktop_runs[1]++;
-    GUI_GridForY(30);
-    DesktopCountersLine();
-    if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Reset", NULL))
-        desktop_runs[0] = desktop_runs[1] = desktop_runs[2] = 0;
-}
-
-static void DesktopAbout(void)
-{
-    desktop_runs[2]++;
-    GUI_GridForY(30);
-    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Broky GUI smoke demo");
-    DesktopCountersLine();
-}
-
-static GUI_Tab desktop_tab_list[3];
-static GUI_Tabs desktop_tabs = { &desktop_selected, 3, desktop_tab_list, 0, 0 };
 
 // A window with tabs: more than fit (the wheel scrolls the strip), a long tab
 // (the window scrolls), an input and a dropdown (switching tabs drops their
@@ -292,14 +276,47 @@ static const GUI_Tab theme_tab_list[] = {
     { "One", NULL, ThemeTabContents }, { "Two", NULL, ThemeTabContents }, { "Three", NULL, ThemeTabContents },
 };
 
+static const char *theme_names[] = {
+    "Gray", "Red", "Green", "Abstractica", "Purple (pastel)", "Orange (pastel)", "Sky (pastel)",
+    "KairosGray", "KairosRed", "KairosGreen", "KairosNight", "KairosPurple", "KairosOrange", "KairosSky", "KairosShip", "KairosEditor",
+};
+
 static void WinTabThemes(void)
 {
-    GUI_GridForY(130);
+    StaticAssert(sizeof(theme_names) / sizeof(theme_names[0]) == EGUI_ThemeColor_Count, name_every_theme);
+    GUI_GridForY(30);
     for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), theme_names[i]);
         if (theme_tabs[i].tabs == NULL)
             theme_tabs[i] = (GUI_Tabs){ &theme_selected[i], 3, theme_tab_list, 0, 0 };
-        GUI_TabView(GUI_MakeBoxColor(AddRect(GUI_GridNextY(), 0, 0, 0, -10), (EGUI_ThemeColor)i), &theme_tabs[i]);
+        GUI_TabView(GUI_MakeBoxColor(AddRect(GUI_GridNextYn(4), 0, 0, 0, -10), (EGUI_ThemeColor)i), &theme_tabs[i]);
     }
+}
+
+// Every theme at a glance: a row per theme, its name on a button and a
+// checked box, drawn in that theme. Open at start, in front of the others.
+#define THEMES_WINDOW_ID 7
+static bool themes_checked[EGUI_ThemeColor_Count];
+
+static void ThemesWindowContents(GUI_Window *window)
+{
+    (void)window;
+    for (int i = 0; i < EGUI_ThemeColor_Count; i++) {
+        themes_checked[i] = true;
+        GUI_GridForCols(3, 30);
+        GUI_Button(GUI_MakeBoxColor(GUI_GridNextXn(2), (EGUI_ThemeColor)i), theme_names[i], NULL);
+        GUI_Check(GUI_MakeBoxColor(GUI_GridNextX(), (EGUI_ThemeColor)i), &themes_checked[i], "On", "Off");
+    }
+}
+
+static GUI_WindowOpt ThemesWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(THEMES_WINDOW_ID, ThemesWindowContents);
+    opt.title           = "Themes";
+    opt.colors          = LOOK.windows;
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 420, BAR_H, 370, 340 };
+    return opt;
 }
 
 static GUI_Tab win_tab_list[8];
@@ -309,16 +326,53 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Abstractica), &win_tabs);
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Orange), &win_tabs);   // Orange (user feedback)
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(TABS_WINDOW_ID, TabsWindowContents);
     opt.title           = "Tabs";
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, 110, 360, 260 };
     return opt;
+}
+
+// Places the demo's windows side by side in `area`, rows from the top left,
+// each where it first fits without covering the others (cascaded if none
+// fits)
+static void ArrangeWindows(Rectangle area)
+{
+    const int ids[]     = { INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
+    const float gap     = 10;
+    Rectangle placed[5];
+    int count           = 0;
+    for (int i = 0; i < 5; i++) {
+        GUI_Window *window = GUI_GetWindow(ids[i]);
+        if (window == NULL) continue;
+        // Candidates: the area's corner, right of and under every placed window
+        Vector2 spots[1 + 2 * 5] = { { area.x + gap, area.y + gap } };
+        int spot_count = 1;
+        for (int j = 0; j < count; j++) {
+            spots[spot_count++] = (Vector2){ placed[j].x + placed[j].width + gap, placed[j].y };
+            spots[spot_count++] = (Vector2){ placed[j].x, placed[j].y + placed[j].height + gap };
+        }
+        Rectangle best  = { area.x + gap + count * 30, area.y + gap + count * 30, window->shape.width, window->shape.height };
+        bool found      = false;
+        for (int s = 0; s < spot_count; s++) {
+            Rectangle r = { spots[s].x, spots[s].y, window->shape.width, window->shape.height };
+            bool fits   = r.x + r.width <= area.x + area.width && r.y + r.height <= area.y + area.height;
+            for (int j = 0; j < count && fits; j++)
+                fits = !CheckCollisionRecs(r, placed[j]);
+            if (fits && (!found || r.y < best.y || (r.y == best.y && r.x < best.x))) {
+                best    = r;
+                found   = true;
+            }
+        }
+        window->shape       = best;
+        placed[count++]     = best;
+    }
 }
 
 // Pixel probe (see the bottom bar)
@@ -331,6 +385,7 @@ int main(void)
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(800, 450, "GUI smoke");
+    MaximizeWindow();
     SetTargetFPS(60);
     HideCursor();
 
@@ -341,14 +396,19 @@ int main(void)
     static GUI_Temp  gui_temp;
     gui_state = GUI_MakeStateDefault(screen_max);
     gui_setup = GUI_LoadSetupDefault();
+    // Trying ShareTech everywhere (user request): 20 px and Latin-1, as Unifont
+    GUI_FontSetup *share = &gui_setup.fonts[EGUI_Font_ShareTech];
+    GUI_UnloadFontAtlas(&share->atlas);
+    share->atlas_reload_size = 0;
+    share->custom = GUI_LoadFontLatin1(BROKY_FNT_ROOT "/ShareTech-Regular.ttf", 20);
+    SetTextureFilter(share->custom.texture, share->texture_filter);
+    gui_setup.font = EGUI_Font_ShareTech;
     gui_temp  = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
+    wallpaper = GenerateVoronoiTexture((int)screen_max.x, (int)screen_max.y);
     GUI_Icons *icons    = GUI_GetIcons();
-    desktop_tab_list[0] = (GUI_Tab){ "Home", &icons->Face, DesktopHome };
-    desktop_tab_list[1] = (GUI_Tab){ "Counters", NULL, DesktopCounters };
-    desktop_tab_list[2] = (GUI_Tab){ "About", &icons->Setup, DesktopAbout };
     win_tab_list[0]     = (GUI_Tab){ "General", NULL, WinTabGeneral };
     win_tab_list[1]     = (GUI_Tab){ "Themes", NULL, WinTabThemes };
     win_tab_list[2]     = (GUI_Tab){ "Long", NULL, WinTabLong };
@@ -359,46 +419,49 @@ int main(void)
     win_tab_list[7]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
     GUI_OpenWindowOpt(TabsWindowOpt());
     GUI_OpenWindowOpt(InputsWindowOpt());
-    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", EGUI_ThemeColor_Gray, NULL, false, InputWindowContents);
+    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", LOOK.windows, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
-    // Opened last, so it is in front
-    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_Gray, NULL, true, SplashContents);
-    splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
-    bool splash_closing = false;
+    GUI_OpenWindowOpt(ThemesWindowOpt());
+    bool clicked        = false;    // The first click: the windows stay where the user leaves them
+    double splash_start = GetTime();
 
     while (!WindowShouldClose()) {
         float screen_w = (float)GetScreenWidth();
         float screen_h = (float)GetScreenHeight();
-        // The global tabs fill the space between the top and bottom bars;
-        // windows stay under their strip, so they never cover the controls
-        // drawn outside them
-        Rectangle desktop       = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
+        // Windows stay between the top and bottom bars, so they never cover
+        // the controls drawn outside them
+        Rectangle window_limits = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
+        // Until the first click, the windows are placed again whenever the
+        // screen changes (the window opens maximized a few frames late)
+        static Vector2 arranged_for;
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (!clicked) splash_start = GetTime() - SPLASH_SHOW_S;     // The splash starts to fade
+            clicked = true;
+        }
+        if (!clicked && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {
+            ArrangeWindows(window_limits);
+            arranged_for = (Vector2){ screen_w, screen_h };
+        }
 
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
+        // Tinted as in Broky: the Gray theme's darkest background
+        DrawTextureRec(wallpaper, GetSourceRec(wallpaper), (Vector2){ 0, 0 },
+            GUI_GetThemeColors(EGUI_ThemeColor_Gray).bg_color_3);
         GUI_BeginDraw(EGUI_Cursor_Default);
-            // Frame order: the desktop layer (global tabs) under the windows,
-            // then the windows, then the controls outside them (drawn over the
-            // windows), then GUI_EndDraw draws the overlay they opened over
-            // everything
+            // Frame order: the windows, then the controls outside them (drawn
+            // over the windows), then GUI_EndDraw draws the overlay they
+            // opened over everything
             GUI_ResetStyleDefaults();
-            GUI_TabView(GUI_MakeBox(desktop), &desktop_tabs);
-            float strip_h           = GUI_TabStripHeight(GUI_GetFont());
-            Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);
             // F2 over anything: a window asks what to change and saves it to
             // tmp/docs for an agent ("process-feedback", see AGENTS.md)
             GUI_Inspector("tmp/docs");
-            // Close the splash when the first click ends, so a move started
-            // on its title bar finishes before the window is removed
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-                splash_closing = true;
-            if (splash_closing && !IsMouseButtonDown(MOUSE_BUTTON_LEFT))
-                GUI_RemoveWindow(SPLASH_WINDOW_ID);
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
-            // Top bar
+            // Top bar: the look's navigation
+            GUI_SetThemeColors(LOOK.nav);
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
             GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);
             // Open the window in front, or raise it if it is open
@@ -410,10 +473,11 @@ int main(void)
                 GUI_OpenWindowOpt(TabsWindowOpt());
 
             // Bottom bar: the window bar on the left (a right click on a tab
-            // opens its menu above)
+            // opens its menu above), Gray (user feedback)
+            GUI_SetThemeColors(LOOK.nav);
             float bar_strip_h = GUI_TabStripHeight(GUI_GetFont());
-            GUI_WindowBar(GUI_MakeBox((Rectangle){ 5, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
-                screen_w - 375, bar_strip_h }));
+            GUI_WindowBar(GUI_MakeBoxColor((Rectangle){ 5, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
+                screen_w - 375, bar_strip_h }, LOOK.nav));
 
             // Pixel probe: the GUI pixel under the mouse and its color (read
             // from the last frame), as a square and text on the right
@@ -440,11 +504,13 @@ int main(void)
             DrawTextureRec(gui_state.buffer.texture,
                 FlipYRec(GetSourceRec(gui_state.buffer.texture)),
                 (Vector2){ 0, 0 }, WHITE);
+            DrawSplash((float)(GetTime() - splash_start));
             GUI_DrawCursor();
         EndDrawing();
     }
 
     UnloadTexture(splash_texture);
+    UnloadTexture(wallpaper);
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
     CloseWindow();

@@ -1,5 +1,5 @@
-// The title panel of a window: under close, the arrow opens the window menu
-// under it, with Minimize (hides the window) and Maximize (fills the limits),
+// The title panel of a window: left of close, the menu button opens the
+// window menu under it, with Minimize (hides the window) and Maximize (fills the limits),
 // which is Unmaximize when maximized; the arrow again closes it. A double
 // click on the title maximizes or unmaximizes; a maximized window does not
 // move nor resize.
@@ -45,20 +45,18 @@ static bool SameRect(Rectangle a, Rectangle b)
     return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
 }
 
-// Center of the panel button in row `row` (0: close, 1: the menu arrow)
-static Vector2 PanelButton(GUI_Window *window, int row)
+// Center of a button of the title panel
+static Vector2 PanelButton(GUI_Window *window, EGUI_WindowButton which)
 {
-    Rectangle panel = GUI_GetWindowPanel(window->shape);
-    float border    = GUI_GetFontSetup(GUI_GetSetup()->font)->border * gui_state.scale;
-    float icon      = GUI_GetIconSmallWidth();
-    return (Vector2){ panel.x + border + icon / 2, panel.y + row * (icon + border) + icon / 2 };
+    Rectangle button = GUI_GetWindowButton(window->shape, which);
+    return (Vector2){ button.x + button.width / 2, button.y + button.height / 2 };
 }
 
 // Opens the window menu with the arrow (its items are drawn from the next
 // frame) and clicks item `row` (0: Minimize, 1: Maximize/Unmaximize)
 static void MenuItem(GUI_Window *window, int row)
 {
-    Click(PanelButton(window, 1));
+    Click(PanelButton(window, EGUI_WindowButton_Menu));
     Frame();
     Rectangle menu  = gui_temp.overlay.final_shape;
     float row_h     = menu.height / 2;
@@ -87,12 +85,12 @@ int main(void)
     Frame();
 
     // The arrow opens the menu under it, and closes it
-    Click(PanelButton(window, 1));
+    Click(PanelButton(window, EGUI_WindowButton_Menu));
     Frame();
     Rectangle menu = gui_temp.overlay.final_shape;
     TEST_Expect("arrow: menu open", GUI_OverlayOpenedBy(window) && menu.height > 0);
-    TEST_Expect("menu under the arrow", menu.y >= PanelButton(window, 1).y);
-    Click(PanelButton(window, 1));
+    TEST_Expect("menu under the arrow", menu.y >= PanelButton(window, EGUI_WindowButton_Menu).y);
+    Click(PanelButton(window, EGUI_WindowButton_Menu));
     TEST_Expect("arrow again: menu closed", !GUI_OverlayOpenedBy(window));
 
     // Minimize
@@ -139,8 +137,8 @@ int main(void)
     Frame();
     TEST_Expect("double click unmaximizes", !window->maximized && SameRect(window->shape, shape));
 
-    // Close is still on top
-    Click(PanelButton(window, 0));
+    // Close still works
+    Click(PanelButton(window, EGUI_WindowButton_Close));
     TEST_Expect("close button", GUI_GetWindow(WIN_ID) == NULL);
 
     GUI_UnloadSetup(&gui_setup);

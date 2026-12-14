@@ -33,10 +33,18 @@ float       GUI_Icon(Texture2D* texture2d, GUI_Pin pin, Color tint);
 bool        GUI_IconButton(Texture2D* texture2d, GUI_Pin pin, Color tint);
 // > IMAGES
 void        GUI_Face(GUI_Pin pin);
+void        GUI_DrawFaceEyes(Rectangle shape, float texture_scale);
 void        GUI_Image(Texture2D texture, Rectangle shape);
 // > BUTTON
 void GUI_DrawButton(GUI_Box box, const char *text, Texture2D *icon, EGUI_ControlStatus status);
 bool GUI_Button(GUI_Box box, const char* text, Texture2D* icon);
+// A small square button drawn with shapes, neither icon nor text nor border:
+// box.opt.colors' color with a mark on it
+typedef enum {
+    EGUI_MiniButton_Close,  // An X
+    EGUI_MiniButton_Down,   // A down arrow
+} EGUI_MiniButton;
+bool GUI_MiniButton(GUI_Box box, EGUI_MiniButton kind);
 bool GUI_ButtonMenu(GUI_Box box, const void* owner_id, const char* text, Texture2D* icon, void (*draw_function)(void));
 bool GUI_ButtonMenuContents(int x, int x_end, int start_row, EGUI_ThemeColor colors, GUI_MenuItems *items, Rectangle *final_shape);
 // > TEXT
@@ -400,6 +408,15 @@ void GUI_Face(GUI_Pin pin)
     };
     float texture_scale = GUI_DrawIcon(shape, &icons->Face, color);
     Assert(texture_scale > 0);
+    GUI_DrawFaceEyes(shape, texture_scale);
+}
+
+// The face's pupils, looking at the mouse: a pixel in each eye, moved to the
+// quadrant of the mouse. `shape` is the face icon's, as in GUI_Face.
+void GUI_DrawFaceEyes(Rectangle shape, float texture_scale)
+{
+    Vector2 mouse   = GUI_CTX.temp->cursor_current;
+    Vector2 center  = { shape.x + shape.width / 2.0f, shape.y + shape.height / 2.0f };
 
     // Determine quadrant relative to center
     int px = 0, py = 0;
@@ -409,8 +426,8 @@ void GUI_Face(GUI_Pin pin)
     // Position of pixel (2x2 area)
     // float pixel_size = 2.0f * texture_scale;
     Vector2 pixel_pos = (Vector2){
-        position.x + (float)px * texture_scale,
-        position.y + (float)py * texture_scale
+        shape.x + (float)px * texture_scale,
+        shape.y + (float)py * texture_scale
     };
 
     DrawRectangleV(Vector2Add((Vector2){ 4 * texture_scale, 6 * texture_scale }, pixel_pos), (Vector2){ texture_scale, texture_scale }, WHITE);
@@ -450,6 +467,28 @@ void GUI_Image(Texture2D texture, Rectangle shape)
 // < END IMAGES
 
 // > BUTTON
+bool GUI_MiniButton(GUI_Box box, EGUI_MiniButton kind)
+{
+    Rectangle shape = box.shape;
+    GUI_BASE_CONTROL_ACTIVATED(shape, "Mini button", kind == EGUI_MiniButton_Close ? "X" : "Down", box.opt);
+    GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
+    float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
+    Color fill              = is_cursor_over ? ColorBrightness(colors.bg_color_0, GUI_CTX.setup->theme.color_change * 2) : colors.bg_color_0;
+    Rectangle in            = AddRect(shape, border * 2, border * 2, -border * 4, -border * 4);
+    GUI_BeginControlScissor();
+        DrawRectangleRec(shape, fill);
+        if (kind == EGUI_MiniButton_Close) {
+            DrawLineEx((Vector2){ in.x, in.y }, (Vector2){ in.x + in.width, in.y + in.height }, border, colors.tx_color_0);
+            DrawLineEx((Vector2){ in.x + in.width, in.y }, (Vector2){ in.x, in.y + in.height }, border, colors.tx_color_0);
+        } else {    // Counter-clockwise, as raylib draws triangles
+            DrawTriangle((Vector2){ in.x + in.width / 2, in.y + in.height * 0.85f },
+                         (Vector2){ in.x + in.width + border, in.y + in.height * 0.15f },
+                         (Vector2){ in.x - border, in.y + in.height * 0.15f }, colors.tx_color_0);
+        }
+    EndScissorMode();
+    return is_active;
+}
+
 void GUI_DrawButton(
     GUI_Box box, const char *text, Texture2D *icon,
     EGUI_ControlStatus status)

@@ -403,11 +403,6 @@ int main(void)
     share->custom = GUI_LoadFontLatin1(BROKY_FNT_ROOT "/ShareTech-Regular.ttf", 20);
     SetTextureFilter(share->custom.texture, share->texture_filter);
     gui_setup.font = EGUI_Font_ShareTech;
-    // Trying textures on the windows' background: F3 cycles them
-#ifndef DEMO_WINDOW_TEXTURE
-#define DEMO_WINDOW_TEXTURE EGUI_WindowTexture_Diagonal
-#endif
-    gui_setup.theme.window_texture = DEMO_WINDOW_TEXTURE;
     gui_temp  = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
@@ -448,9 +443,6 @@ int main(void)
             ArrangeWindows(window_limits);
             arranged_for = (Vector2){ screen_w, screen_h };
         }
-
-        if (IsKeyPressed(KEY_F3))
-            gui_setup.theme.window_texture = (gui_setup.theme.window_texture + 1) % EGUI_WindowTexture_Count;
 
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn

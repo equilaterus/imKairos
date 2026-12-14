@@ -110,17 +110,14 @@ typedef enum {
     EGUI_ThemeColor_Count
 } EGUI_ThemeColor;
 
-// A texture over the windows' background
+// A pattern of fine lines over a background
 typedef enum {
-    EGUI_WindowTexture_None,
-    EGUI_WindowTexture_Diagonal,    // Fine diagonal lines
-    EGUI_WindowTexture_Scanlines,   // Horizontal lines, every other pixel
-    EGUI_WindowTexture_Count
-} EGUI_WindowTexture;
+    EGUI_Pattern_Diagonal,      // Diagonal lines (window backgrounds)
+    EGUI_Pattern_Scanlines,     // Horizontal lines, every other pixel (tab panels)
+} EGUI_Pattern;
 
 typedef struct {
     GUI_ThemeColors     colors[EGUI_ThemeColor_Count];
-    EGUI_WindowTexture  window_texture;
     float               bg_alpha;
     float               color_change;
 } GUI_Theme;

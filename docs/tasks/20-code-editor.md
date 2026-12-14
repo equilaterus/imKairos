@@ -15,7 +15,7 @@ numbers, used in many docs and tests, do not change.
 
 ## Subtask 20-A — Syntax highlighting in inputs and an Editor window
 
-Status: done (#PR, `tests/input_highlight.c`; the Editor window in
+Status: done (#80, `tests/input_highlight.c`; the Editor window in
 `examples/smoke.c`)
 
 - Done: `GUI_Opt.highlight`, a `GUI_Highlight` callback: given the text and

@@ -120,12 +120,12 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     // under it the arrow (orange) opens the window menu
     Rectangle shape_menu        = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu);
     Rectangle shape_close       = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close);
-    if (GUI_MiniButton(GUI_MakeBoxEx(shape_close, (GUI_Opt){ EGUI_ThemeColor_KairosRed, font }), EGUI_MiniButton_Close)) {
+    if (GUI_MiniButton(GUI_MakeBoxEx(shape_close, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosRed, .font = font }), EGUI_MiniButton_Close)) {
         GUI_RemoveWindow(window->id);
         return;
     }
     bool is_open                = GUI_OverlayOpenedBy(window);
-    bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ EGUI_ThemeColor_KairosOrange, font }), EGUI_MiniButton_Down);
+    bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosOrange, .font = font }), EGUI_MiniButton_Down);
     if (just_clicked) {
         if (is_open)    GUI_OverlayClose();
         else            GUI_OverlayOpenFor(window);
@@ -321,7 +321,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
     // Its controls, drawn after, replace it as the inspected element
     if (is_cursor_over && is_focusable)
-        GUI_InspectCursorOver(window->shape, "Window", window->title, (GUI_Opt){ window->colors, font });
+        GUI_InspectCursorOver(window->shape, "Window", window->title, (GUI_Opt){ .colors = window->colors, .font = font });
 
     // Maximized: fills the limits, no move nor resize; a double click on the
     // title maximizes or unmaximizes

@@ -5,6 +5,7 @@
 #include "global.h"
 #include "gui.h"
 #include "voronoi.h"
+#include "highlight_c.h"
 
 // Splash: the ImKairos image over everything when the example starts (not a
 // window); it fades out by itself, or at once with a click
@@ -339,20 +340,62 @@ static GUI_WindowOpt TabsWindowOpt(void)
     return opt;
 }
 
+// A code editor: a multiline input of C in the dark editor theme, with
+// syntax highlighting (highlight_c.h)
+#define EDITOR_WINDOW_ID 8
+static char editor_text[4096] =
+    "#pragma once\n"
+    "#ifndef IDE_SYNTAX_HL\n"
+    " #include \"__core.h\"\n"
+    " #include \"_grid.h\"\n"
+    "#endif\n"
+    "\n"
+    "// > SUBMODULE: OVERLAY\n"
+    "// > INDEX\n"
+    "GUI_Overlay     GUI_MakeOverlay(void);\n"
+    "void            GUI_DrawOverlay(void);\n"
+    "bool            GUI_OverlayOpenedBy(const void* owner_id);\n"
+    "EGUI_ThemeColor GUI_OverlayColors(void);\n"
+    "void            GUI_OverlaySetOwnerShape(Rectangle shape);\n"
+    "Vector2         GUI_OverlayFitOffset(Rectangle shape);\n"
+    "\n"
+    "/* Opened for 2 frames at most */\n"
+    "static int frames = 2;\n";
+
+static void EditorWindowContents(GUI_Window *window)
+{
+    (void)window;
+    GUI_GridForXY(0, 0, 0);
+    GUI_Box box         = GUI_MakeBox(GUI_GridNextY());
+    box.opt.highlight   = HighlightC;
+    box.opt.font        = EGUI_Font_Default;     // Unifont: monospaced, the columns line up
+    GUI_Input(box, editor_text, editor_text, sizeof(editor_text), EGUI_Input_Multi);
+}
+
+static GUI_WindowOpt EditorWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(EDITOR_WINDOW_ID, EditorWindowContents);
+    opt.title           = "Editor";
+    opt.colors          = EGUI_ThemeColor_KairosEditor;
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 5, BAR_H, 640, 420 };
+    return opt;
+}
+
 // Places the demo's windows side by side in `area`, rows from the top left,
 // each where it first fits without covering the others (cascaded if none
 // fits)
 static void ArrangeWindows(Rectangle area)
 {
-    const int ids[]     = { INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
+    const int ids[]     = { EDITOR_WINDOW_ID, INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
     const float gap     = 10;
-    Rectangle placed[5];
+    Rectangle placed[6];
     int count           = 0;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 6; i++) {
         GUI_Window *window = GUI_GetWindow(ids[i]);
         if (window == NULL) continue;
         // Candidates: the area's corner, right of and under every placed window
-        Vector2 spots[1 + 2 * 5] = { { area.x + gap, area.y + gap } };
+        Vector2 spots[1 + 2 * 6] = { { area.x + gap, area.y + gap } };
         int spot_count = 1;
         for (int j = 0; j < count; j++) {
             spots[spot_count++] = (Vector2){ placed[j].x + placed[j].width + gap, placed[j].y };
@@ -423,6 +466,7 @@ int main(void)
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     GUI_OpenWindowOpt(ThemesWindowOpt());
+    GUI_OpenWindowOpt(EditorWindowOpt());
     bool clicked        = false;    // The first click: the windows stay where the user leaves them
     double splash_start = GetTime();
 

@@ -387,6 +387,9 @@ int main(void)
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
             Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
             GUI_UpdateAndDrawWindows(window_limits);
+            // F2 over anything: a window asks what to change and saves it to
+            // tmp/docs for an agent ("process-feedback", see AGENTS.md)
+            GUI_Inspector("tmp/docs");
             // Close the splash when the first click ends, so a move started
             // on its title bar finishes before the window is removed
             if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))

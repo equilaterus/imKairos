@@ -42,3 +42,11 @@
 - Follow the backlog in `docs/tasks/` in order; do not implement later tasks
   early.
 - Keep notes for other agents in `docs/`, not in private agent memory.
+- `process-feedback` (or "procesa feedback"): the user collected requests with
+  the F2 inspector (`docs/inspector.md`). Read every `tmp/docs/collected-*.md`
+  with `Status: pending`, oldest first. For each, find the element from its
+  Target (grep the label in `examples/` and `src/`, use the window and the
+  shape), make the change it asks under the rules above (branch, test, pull
+  request; small related requests may share one pull request), then set its
+  `Status:` to `done (#PR)`, or `not done (reason)` and ask the user when it
+  is unclear.

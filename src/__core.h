@@ -200,6 +200,32 @@ typedef struct {
     EGUI_Font       font;
 } GUI_Opt;
 
+// Feedback inspector (_inspector.h): the control under the mouse
+#define GUI_INSPECTOR_WIN_ID    999999
+typedef struct {
+    bool            found;
+    char            kind[32];
+    char            label[128];
+    char            window_title[64];
+    int             window_id;
+    Rectangle       shape;
+    GUI_Opt         opt;
+} GUI_InspectTarget;
+
+typedef struct {
+    GUI_InspectTarget cursor_over;      // Innermost control under the mouse this frame
+    GUI_InspectTarget cursor_over_last; // The same, last frame: what F2 picks
+    GUI_InspectTarget target;           // Picked by F2
+    char            request[256];       // What the user wants to change
+    char            saved[256];         // Path of the last saved feedback
+    bool            closing;            // Saved or cancelled: GUI_Inspector closes the window
+    const char      *dir;               // Where GUI_Inspector saves
+} GUI_InspectorTemp;
+
+// Called by the controls; defined in _inspector.h
+void GUI_InspectCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
+void GUI_InspectIfCursorOver(Rectangle shape, const char *kind, const char *label, GUI_Opt opt);
+
 typedef struct {
     Rectangle       shape;
     GUI_Opt         opt;
@@ -453,6 +479,8 @@ typedef struct {
     GUI_Tabs            window_manager_tabs;        // GUI_WindowManager's tabs: Order and Properties
     int                 window_manager_tab;         // GUI_WindowManager: its selected tab
     int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
+    // Feedback inspector
+    GUI_InspectorTemp   inspector;
 } GUI_Temp;
 
 typedef struct {

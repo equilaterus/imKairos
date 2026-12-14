@@ -66,7 +66,7 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
 // > BASE MACROS
 #define GUI_MACRO_IS_CURSOR_ACTIVE
 
-#define GUI_BASE_CONTROL_ACTIVATED(shape) \
+#define GUI_BASE_CONTROL_ACTIVATED(shape, kind, label, opt) \
     /* > GUI_BASE_CONTROL_ACTIVATED                                         */\
     /*   is_activable       : if there is no resize or moving action        */\
     /*   is_cursor_over    : cursor currently within control bounds         */\
@@ -81,8 +81,10 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     bool is_active = is_cursor_over && is_cursor_active;        \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
+    /* Feedback inspector: the element under the cursor */      \
+    if (is_cursor_over) GUI_InspectCursorOver(shape, kind, label, opt); \
 
-#define GUI_BASE_CONTROL_FOCUSED(value, shape) \
+#define GUI_BASE_CONTROL_FOCUSED(value, shape, kind, label, opt) \
     /* > GUI_BASE_CONTROL_ACTIVATED                                         */\
     /*   is_activable       : if there is no resize or moving action        */\
     /*   is_cursor_over    : cursor currently within control bounds         */\
@@ -103,6 +105,8 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
     if (is_focused) GUI_CTX.temp->control_focus_drawn = true;   \
     /* Update cursor_over_gui */                                \
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;   \
+    /* Feedback inspector: the element under the cursor */      \
+    if (is_cursor_over) GUI_InspectCursorOver(shape, kind, label, opt); \
 
 // < END BASE MACROS
 
@@ -347,7 +351,7 @@ float GUI_Icon(Texture2D* texture2d, GUI_Pin pin, Color tint)
 bool GUI_IconButton(Texture2D* texture2d, GUI_Pin pin, Color tint)
 {
     Rectangle shape = RectFromVector2(pin.position, pin.height, pin.height);
-    GUI_BASE_CONTROL_ACTIVATED(shape);
+    GUI_BASE_CONTROL_ACTIVATED(shape, "Icon button", NULL, GUI_CTX.temp->opt);
 
     GUI_Theme *theme    = &GUI_CTX.setup->theme;
     float color_change  = theme->color_change;
@@ -488,7 +492,7 @@ bool GUI_Button(
     GUI_Box box, const char* text, Texture2D* icon)
 {
     Rectangle shape = box.shape;
-    GUI_BASE_CONTROL_ACTIVATED(shape);
+    GUI_BASE_CONTROL_ACTIVATED(shape, "Button", text, box.opt);
 
     EGUI_ControlStatus status   = EGUI_ControlStatus_Default;
     bool cursor_active          = is_cursor_over && IsMouseButtonDown(MOUSE_LEFT_BUTTON);
@@ -608,6 +612,7 @@ void GUI_DrawText(
 
 void GUI_Text(GUI_Box box, const char* text)
 {
+    GUI_InspectIfCursorOver(box.shape, "Text", text, box.opt);
     GUI_DrawText(box, text);
 }
 // < END TEXT
@@ -890,7 +895,7 @@ void GUI_Input(
     Assert(buffer_size > 0);
 
     bool was_focused = GUI_CTX.temp->control_focus_last == owner;
-    GUI_BASE_CONTROL_FOCUSED(owner, shape)
+    GUI_BASE_CONTROL_FOCUSED(owner, shape, "Input", buffer, box.opt)
 
     // Cursor
     if (is_cursor_over) {
@@ -1204,7 +1209,7 @@ void GUI_Float(GUI_Box box, float *value, float min, float max)
 {
     static char buf_default[256] = {0};
     static char buf_focused[256] = {0};
-    GUI_BASE_CONTROL_FOCUSED(value, box.shape)
+    GUI_BASE_CONTROL_FOCUSED(value, box.shape, "Float", NULL, box.opt)
 
     if (just_focused) {
         snprintf(buf_focused, sizeof(buf_focused), "%.6g", (double)*value);
@@ -1275,7 +1280,7 @@ void GUI_Check(
 {
     Rectangle shape = box.shape;
 
-    GUI_BASE_CONTROL_FOCUSED(value, shape)
+    GUI_BASE_CONTROL_FOCUSED(value, shape, "Check", *value ? on_txt : off_txt, box.opt)
 
     // Focused
     if (is_focused) {

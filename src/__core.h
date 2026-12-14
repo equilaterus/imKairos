@@ -110,6 +110,12 @@ typedef enum {
     EGUI_ThemeColor_Count
 } EGUI_ThemeColor;
 
+// A pattern of fine lines over a background
+typedef enum {
+    EGUI_Pattern_Diagonal,      // Diagonal lines (window backgrounds)
+    EGUI_Pattern_Scanlines,     // Horizontal lines, every other pixel (tab panels)
+} EGUI_Pattern;
+
 typedef struct {
     GUI_ThemeColors     colors[EGUI_ThemeColor_Count];
     float               bg_alpha;

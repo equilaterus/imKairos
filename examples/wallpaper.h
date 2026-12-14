@@ -1,13 +1,17 @@
 #pragma once
 
-#ifndef NON_EDITOR_BUILD
- #define NON_EDITOR_BUILD 0
- #include "../common.h"
-#endif
+// Broky's generated wallpaper (night sky, stars, nebula, floating island),
+// the smoke demo's background
+#include "raylib.h"
+#include "rlgl.h"
+#include <math.h>
+#include <stdint.h>
 
+// 16:9, as most screens; the scene, drawn for 320 wide, in the middle
 #ifndef WALLPAPER_LOGICAL_W
-#define WALLPAPER_LOGICAL_W 320
+#define WALLPAPER_LOGICAL_W 427
 #endif
+#define WALLPAPER_SCENE_W 320
 #ifndef WALLPAPER_LOGICAL_H
 #define WALLPAPER_LOGICAL_H 240
 #endif
@@ -113,16 +117,16 @@ static void NebulaBands(float t){
 }
 
 static void FloatingIsland(void){
-    // island body (simple polygon)
+    // island body (simple polygon; raylib draws triangles counter-clockwise)
     Vector2 pts[] = {
         {140,130},{180,120},{205,130},{195,150},{175,165},{160,170},{150,165},{135,150}
     };
-    DrawTriangle(pts[0],pts[1],pts[2], C(11));
-    DrawTriangle(pts[0],pts[2],pts[3], C(12));
-    DrawTriangle(pts[0],pts[3],pts[4], C(10));
-    DrawTriangle(pts[0],pts[4],pts[5], C(10));
-    DrawTriangle(pts[0],pts[5],pts[6], C(11));
-    DrawTriangle(pts[0],pts[6],pts[7], C(12));
+    DrawTriangle(pts[0],pts[2],pts[1], C(11));
+    DrawTriangle(pts[0],pts[3],pts[2], C(12));
+    DrawTriangle(pts[0],pts[4],pts[3], C(10));
+    DrawTriangle(pts[0],pts[5],pts[4], C(10));
+    DrawTriangle(pts[0],pts[6],pts[5], C(11));
+    DrawTriangle(pts[0],pts[7],pts[6], C(12));
 
     // grass top
     DrawRectangle(140,118,70,6, C(17));
@@ -204,6 +208,8 @@ static void WallpaperLabUpdate(WallpaperLab *lab, float dt)
                 DrawRectangle(0,y,lab->w,1,c);
             }
             Starfield(lab->seed, lab->time, 3);
+            rlPushMatrix();
+            rlTranslatef((float)((lab->w - WALLPAPER_SCENE_W) / 2), 0, 0);
             NebulaBands(lab->time);
 
             if(lab->variant==0){        // island + subtle portal behind
@@ -219,16 +225,18 @@ static void WallpaperLabUpdate(WallpaperLab *lab, float dt)
                     DitherCircle(cx,cy,16+(i%2)*8, C(15), C(4));
                 }
             }
+            rlPopMatrix();
         }
     EndTextureMode();
 }
 
 static void WallpaperLabDraw(const WallpaperLab *lab, int screen_width, int screen_height)
 {
-    // compute integer scale for pixel-perfect
-    int scale_x = screen_width / lab->w;
-    int scale_y = screen_height / lab->h;
-    int scale   = scale_x < scale_y ? scale_x : scale_y;
+    // compute integer scale for pixel-perfect; it covers the screen, the
+    // wallpaper's sides out of it are cut
+    int scale_x = (screen_width + lab->w - 1) / lab->w;
+    int scale_y = (screen_height + lab->h - 1) / lab->h;
+    int scale   = scale_x > scale_y ? scale_x : scale_y;
     if (scale < 1) scale = 1;
 
     int out_w = lab->w * scale;

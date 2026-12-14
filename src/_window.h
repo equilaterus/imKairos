@@ -171,7 +171,7 @@ static void GUI_DrawWindowTitleGloss(Rectangle shape, Color color)
 {
     float half = SnapFloat(shape.height / 2);
     DrawRectangleRec(shape, color);
-    DrawRectangleRec((Rectangle){ shape.x, shape.y, shape.width, half }, ColorAlpha(BLACK, 0.22f));
+    DrawRectangleRec((Rectangle){ shape.x, shape.y, shape.width, half }, ColorAlpha(BLACK, 0.08f));
 }
 
 // A pattern over a background, `px` a GUI pixel

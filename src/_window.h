@@ -114,44 +114,18 @@ static void GUI_WindowPanelMenu(void)
     GUI_EndOverlay(list);
 }
 
-// A button of the title drawn with shapes, neither icon nor text: a square
-// in the theme's color with an X (close) or a down arrow (menu) on it
-static bool GUI_WindowTitleButton(Rectangle shape, EGUI_ThemeColor theme_color, EGUI_WindowButton button)
-{
-    bool close = button == EGUI_WindowButton_Close;
-    GUI_BASE_CONTROL_ACTIVATED(shape, close ? "Close" : "Window menu", NULL, GUI_CTX.temp->opt);
-    GUI_ThemeColors colors  = GUI_GetThemeColors(theme_color);
-    float border            = SnapFloat(GUI_GetFontSetup(GUI_CTX.setup->font)->border * GUI_CTX.state->scale);
-    Color fill              = is_cursor_over ? ColorBrightness(colors.bg_color_0, GUI_CTX.setup->theme.color_change * 2) : colors.bg_color_0;
-    Rectangle in            = AddRect(shape, border * 2, border * 2, -border * 4, -border * 4);
-    GUI_BeginControlScissor();
-        DrawRectangleRec(shape, colors.bg_color_2);
-        DrawRectangleRec(AddRect(shape, border, border, -border * 2, -border * 2), fill);
-        if (close) {
-            DrawLineEx((Vector2){ in.x, in.y }, (Vector2){ in.x + in.width, in.y + in.height }, border, colors.tx_color_0);
-            DrawLineEx((Vector2){ in.x + in.width, in.y }, (Vector2){ in.x, in.y + in.height }, border, colors.tx_color_0);
-        } else {    // Counter-clockwise, as raylib draws triangles
-            DrawTriangle((Vector2){ in.x + in.width / 2, in.y + in.height * 0.85f },
-                         (Vector2){ in.x + in.width + border, in.y + in.height * 0.15f },
-                         (Vector2){ in.x - border, in.y + in.height * 0.15f }, colors.tx_color_0);
-        }
-    EndScissorMode();
-    return is_active;
-}
-
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
 {
     // Stacked on the right of the title (user feedback): close (red) on top,
     // under it the arrow (orange) opens the window menu
-    (void)font;
     Rectangle shape_menu        = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu);
     Rectangle shape_close       = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close);
-    if (GUI_WindowTitleButton(shape_close, EGUI_ThemeColor_KairosRed, EGUI_WindowButton_Close)) {
+    if (GUI_MiniButton(GUI_MakeBoxEx(shape_close, (GUI_Opt){ EGUI_ThemeColor_KairosRed, font }), EGUI_MiniButton_Close)) {
         GUI_RemoveWindow(window->id);
         return;
     }
     bool is_open                = GUI_OverlayOpenedBy(window);
-    bool just_clicked           = GUI_WindowTitleButton(shape_menu, EGUI_ThemeColor_KairosOrange, EGUI_WindowButton_Menu);
+    bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ EGUI_ThemeColor_KairosOrange, font }), EGUI_MiniButton_Down);
     if (just_clicked) {
         if (is_open)    GUI_OverlayClose();
         else            GUI_OverlayOpenFor(window);

@@ -38,6 +38,13 @@ void        GUI_Image(Texture2D texture, Rectangle shape);
 // > BUTTON
 void GUI_DrawButton(GUI_Box box, const char *text, Texture2D *icon, EGUI_ControlStatus status);
 bool GUI_Button(GUI_Box box, const char* text, Texture2D* icon);
+// A small square button drawn with shapes, neither icon nor text nor border:
+// box.opt.colors' color with a mark on it
+typedef enum {
+    EGUI_MiniButton_Close,  // An X
+    EGUI_MiniButton_Down,   // A down arrow
+} EGUI_MiniButton;
+bool GUI_MiniButton(GUI_Box box, EGUI_MiniButton kind);
 bool GUI_ButtonMenu(GUI_Box box, const void* owner_id, const char* text, Texture2D* icon, void (*draw_function)(void));
 bool GUI_ButtonMenuContents(int x, int x_end, int start_row, EGUI_ThemeColor colors, GUI_MenuItems *items, Rectangle *final_shape);
 // > TEXT
@@ -460,6 +467,28 @@ void GUI_Image(Texture2D texture, Rectangle shape)
 // < END IMAGES
 
 // > BUTTON
+bool GUI_MiniButton(GUI_Box box, EGUI_MiniButton kind)
+{
+    Rectangle shape = box.shape;
+    GUI_BASE_CONTROL_ACTIVATED(shape, "Mini button", kind == EGUI_MiniButton_Close ? "X" : "Down", box.opt);
+    GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
+    float border            = SnapFloat(GUI_GetFontSetup(box.opt.font)->border * GUI_CTX.state->scale);
+    Color fill              = is_cursor_over ? ColorBrightness(colors.bg_color_0, GUI_CTX.setup->theme.color_change * 2) : colors.bg_color_0;
+    Rectangle in            = AddRect(shape, border * 2, border * 2, -border * 4, -border * 4);
+    GUI_BeginControlScissor();
+        DrawRectangleRec(shape, fill);
+        if (kind == EGUI_MiniButton_Close) {
+            DrawLineEx((Vector2){ in.x, in.y }, (Vector2){ in.x + in.width, in.y + in.height }, border, colors.tx_color_0);
+            DrawLineEx((Vector2){ in.x + in.width, in.y }, (Vector2){ in.x, in.y + in.height }, border, colors.tx_color_0);
+        } else {    // Counter-clockwise, as raylib draws triangles
+            DrawTriangle((Vector2){ in.x + in.width / 2, in.y + in.height * 0.85f },
+                         (Vector2){ in.x + in.width + border, in.y + in.height * 0.15f },
+                         (Vector2){ in.x - border, in.y + in.height * 0.15f }, colors.tx_color_0);
+        }
+    EndScissorMode();
+    return is_active;
+}
+
 void GUI_DrawButton(
     GUI_Box box, const char *text, Texture2D *icon,
     EGUI_ControlStatus status)

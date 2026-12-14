@@ -118,7 +118,7 @@ int main(void)
 
     // Closed from its own panel
     a = Open(WIN_A, 40);
-    Rectangle close     = GUI_GetWindowButton(a->shape, 1);
+    Rectangle close     = GUI_GetWindowButton(a->shape, EGUI_WindowButton_Close);
     TEST_Click((Vector2){ close.x + close.width / 2, close.y + close.height / 2 });
     Frame();
     TEST_Expect("closed from the panel", GUI_GetWindow(WIN_A) == NULL);

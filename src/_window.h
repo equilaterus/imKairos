@@ -44,7 +44,12 @@ void            GUI_UnmaximizeWindow(int id);
 
 Rectangle       GUI_GetWindowTitle(Rectangle shape);
 Rectangle       GUI_GetWindowPanel(Rectangle shape);
-Rectangle       GUI_GetWindowButton(Rectangle shape, int i);
+// The buttons on the right of a window's title
+typedef enum {
+    EGUI_WindowButton_Menu,     // "." opens the window menu
+    EGUI_WindowButton_Close,    // "X"
+} EGUI_WindowButton;
+Rectangle       GUI_GetWindowButton(Rectangle shape, EGUI_WindowButton button);
 Rectangle       GUI_GetWindowBottom(Rectangle shape);
 void            GUI_WindowUpdateShapeForContent(GUI_Window *window);
 
@@ -114,7 +119,7 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     // Side by side on the right of the title: "." opens the window menu,
     // "X" closes it
     GUI_Opt opt                 = { window->colors, font };
-    Rectangle shape_menu        = GUI_GetWindowButton(window->shape, 0);
+    Rectangle shape_menu        = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu);
     bool is_open                = GUI_OverlayOpenedBy(window);
     bool just_clicked           = GUI_Button(GUI_MakeBoxEx(shape_menu, opt), ".", NULL);
     if (just_clicked) {
@@ -125,7 +130,7 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
         GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
         GUI_OverlaySetOwnerShape(shape_menu);
     }
-    if (GUI_Button(GUI_MakeBoxEx(GUI_GetWindowButton(window->shape, 1), opt), "X", NULL))
+    if (GUI_Button(GUI_MakeBoxEx(GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close), opt), "X", NULL))
         GUI_RemoveWindow(window->id);
 }
 
@@ -735,9 +740,9 @@ Rectangle GUI_GetWindowTitle(Rectangle shape)
     return shape_title;
 }
 
-// Window button `i` on the right of the title: 0 the menu ("."), 1 close
-// ("X"); each as wide as its text and a margin
-Rectangle GUI_GetWindowButton(Rectangle shape, int i)
+// A button on the right of the title, the menu left of close; each as wide
+// as its text and a margin
+Rectangle GUI_GetWindowButton(Rectangle shape, EGUI_WindowButton button)
 {
     EGUI_Font font          = GUI_CTX.setup->font;
     Rectangle shape_title   = GUI_GetWindowTitle(shape);
@@ -746,7 +751,7 @@ Rectangle GUI_GetWindowButton(Rectangle shape, int i)
     float w_menu            = SnapFloat(GUI_MeasureAdjustedText(".", font).x + border * 4);
     Rectangle close         = { shape_title.x + shape_title.width - border - w_close, shape_title.y + border,
                                 w_close, shape_title.height - border * 2 };
-    if (i == 1) return close;
+    if (button == EGUI_WindowButton_Close) return close;
     return (Rectangle){ close.x - border - w_menu, close.y, w_menu, close.height };
 }
 
@@ -754,7 +759,7 @@ Rectangle GUI_GetWindowPanel(Rectangle shape)
 {
     // The title's right end, under its buttons: not a handle to move it
     Rectangle shape_title   = GUI_GetWindowTitle(shape);
-    Rectangle menu          = GUI_GetWindowButton(shape, 0);
+    Rectangle menu          = GUI_GetWindowButton(shape, EGUI_WindowButton_Menu);
     float x                 = menu.x - GUI_GetFontSetup(GUI_CTX.setup->font)->border * GUI_CTX.state->scale;
     return (Rectangle){ x, shape_title.y, shape_title.x + shape_title.width - x, shape_title.height };
 }

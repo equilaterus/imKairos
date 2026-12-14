@@ -34,10 +34,53 @@ static bool CodeIsKeyword(const char *word, int size)
     return false;
 }
 
+// Whether byte `at` is inside a /* */ comment that started on an earlier line
+// (the input cuts spans at newlines, so a comment's next lines start a span
+// in the middle of it). Reads the text from its start, skipping strings and
+// line comments; the input asks for growing offsets, so the scan goes on
+// from the last call while the text is the same.
+static bool CodeInBlockComment(const char *text, int at)
+{
+    static const char *last_text    = NULL;
+    static int  pos                 = 0;
+    static bool in_block            = false;
+    if (text != last_text || at < pos) {
+        last_text   = text;
+        pos         = 0;
+        in_block    = false;
+    }
+    while (pos < at && text[pos] != '\0') {
+        const char *c = text + pos;
+        if (in_block) {
+            if (c[0] == '*' && c[1] == '/') { in_block = false; pos += 2; }
+            else                            pos++;
+        } else if (c[0] == '/' && c[1] == '*') {
+            in_block = true;
+            pos += 2;
+        } else if (c[0] == '/' && c[1] == '/') {
+            while (text[pos] != '\0' && text[pos] != '\n') pos++;
+        } else if (c[0] == '"' || c[0] == '\'') {
+            pos++;
+            while (text[pos] != '\0' && text[pos] != '\n' && text[pos] != c[0]) pos += (text[pos] == '\\' && text[pos + 1] != '\0') ? 2 : 1;
+            if (text[pos] == c[0]) pos++;
+        } else {
+            pos++;
+        }
+    }
+    return in_block && pos == at;
+}
+
 static int HighlightC(const char *text, int at, Color *color)
 {
     const char *s = text + at;
     int n = 0;
+
+    // The rest of a /* */ comment that started on an earlier line
+    if (CodeInBlockComment(text, at)) {
+        while (s[n] != '\0' && !(s[n] == '*' && s[n + 1] == '/')) n++;
+        *color = CODE_COMMENT;
+        return s[n] == '\0' ? n : n + 2;
+    }
 
     // Comments, to the end of the line or of the block
     if (s[0] == '/' && s[1] == '/') {

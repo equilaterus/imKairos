@@ -359,7 +359,8 @@ static char editor_text[4096] =
     "void            GUI_OverlaySetOwnerShape(Rectangle shape);\n"
     "Vector2         GUI_OverlayFitOffset(Rectangle shape);\n"
     "\n"
-    "/* Opened for 2 frames at most */\n"
+    "/* Opened for 2 frames at most:\n"
+    "   a comment of several lines */\n"
     "static int frames = 2;\n";
 
 static void EditorWindowContents(GUI_Window *window)

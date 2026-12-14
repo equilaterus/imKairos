@@ -28,7 +28,10 @@ Status: done (#80, `tests/input_highlight.c`; the Editor window in
 - The C highlighter is an example, not library code:
   `examples/highlight_c.h` (`HighlightC`): comments, strings, directives,
   numbers, keywords and basic types, macros (all caps), types (capitalized),
-  functions (followed by `(`), brackets and operators.
+  functions (followed by `(`), brackets and operators. A `/* */` comment
+  of several lines is green on every line (`CodeInBlockComment`: the input
+  cuts spans at newlines, so the highlighter looks back for an open comment;
+  `tests/editor_highlight_c.c`).
 - The smoke demo's Editor window: a multiline input that fills the window, in
   `EGUI_ThemeColor_KairosEditor`, with Unifont (monospaced, so columns line
   up).

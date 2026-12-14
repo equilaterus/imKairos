@@ -159,6 +159,21 @@ void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font)
     }, colors.bg_color_0);
 }
 
+// A vertical gradient of `color`: `amount` lighter at the top, darker at the bottom
+static void GUI_DrawWindowGradient(Rectangle shape, Color color, float amount)
+{
+    DrawRectangleGradientV((int)shape.x, (int)shape.y, (int)shape.width, (int)shape.height,
+        ColorBrightness(color, amount), ColorBrightness(color, -amount));
+}
+
+// A title bar as glass: a gradient with a lighter band on its upper half
+static void GUI_DrawWindowTitleGloss(Rectangle shape, Color color)
+{
+    GUI_DrawWindowGradient(shape, color, 0.12f);
+    DrawRectangleGradientV((int)shape.x, (int)shape.y, (int)shape.width, (int)(shape.height / 2),
+        ColorAlpha(WHITE, 0.18f), ColorAlpha(WHITE, 0.04f));
+}
+
 void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font font)
 {
     GUI_State       *state          = GUI_CTX.state;
@@ -174,28 +189,25 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     float color_change  = theme->color_change;
     float bg_alpha      = theme->bg_alpha;
 
-    // Shadows: a soft one down and to the right, and a smaller one all around
+    // Shadow: a soft one down and to the right
     float px = SnapFloat(FloatMax(1, scale));
     for (int i = 1; i <= 10; i++) {
         DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.08f));
     }
-    for (int i = 1; i <= 3; i++) {
-        DrawRectangleRec(AddRect(shape, -px * i, -px * i, px * i * 2, px * i * 2), ColorAlpha(BLACK, 0.06f));
-    }
 
-    // Background
-    DrawRectangleRec((Rectangle){shape.x + border * scale, shape.y + border * scale, shape.width - border * scale, shape.height - 2 * border * scale}, ColorAlpha(colors.bg_color_1, bg_alpha));
+    // Background: lighter at the top, darker at the bottom
+    GUI_DrawWindowGradient((Rectangle){shape.x + border * scale, shape.y + border * scale, shape.width - border * scale, shape.height - 2 * border * scale}, ColorAlpha(colors.bg_color_1, bg_alpha), 0.10f);
     GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, true);
 
     if (status == EGUI_ControlStatus_Default) {
-        DrawRectangleRec(shape_title, ColorAlpha(colors.bg_color_2, bg_alpha));
+        GUI_DrawWindowTitleGloss(shape_title, ColorAlpha(colors.bg_color_2, bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
     } if (status == EGUI_ControlStatus_Focused) {
-        DrawRectangleRec(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, -color_change), bg_alpha));
+        GUI_DrawWindowTitleGloss(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, -color_change), bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
         GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3,-color_change), border * scale, true);
     } if (status == EGUI_ControlStatus_Collide) {
-        DrawRectangleRec(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, color_change), bg_alpha));
+        GUI_DrawWindowTitleGloss(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, color_change), bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
         GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, color_change), border * scale, true);
     }

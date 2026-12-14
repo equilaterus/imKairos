@@ -16,7 +16,7 @@ tabs is 07-F). Per-monitor layouts wait for task 12.
 
 ## Subtask 07-A — Slot layouts and programmatic docking
 
-Status: done (#PR, `tests/window_dock.c`; the Layout and Dock windows
+Status: done (#82, `tests/window_dock.c`; the Layout and Dock windows
 buttons of `examples/smoke.c`)
 
 - Done: `src/_dock.h`. The built-in layouts of `simpler`

@@ -111,12 +111,12 @@ static void GUI_WindowPanelMenu(void)
 
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
 {
-    // Side by side on the right of the title: "..." opens the window menu,
+    // Side by side on the right of the title: "." opens the window menu,
     // "X" closes it
     GUI_Opt opt                 = { window->colors, font };
     Rectangle shape_menu        = GUI_GetWindowButton(window->shape, 0);
     bool is_open                = GUI_OverlayOpenedBy(window);
-    bool just_clicked           = GUI_Button(GUI_MakeBoxEx(shape_menu, opt), "...", NULL);
+    bool just_clicked           = GUI_Button(GUI_MakeBoxEx(shape_menu, opt), ".", NULL);
     if (just_clicked) {
         if (is_open)    GUI_OverlayClose();
         else            GUI_OverlayOpenFor(window);
@@ -735,7 +735,7 @@ Rectangle GUI_GetWindowTitle(Rectangle shape)
     return shape_title;
 }
 
-// Window button `i` on the right of the title: 0 the menu ("..."), 1 close
+// Window button `i` on the right of the title: 0 the menu ("."), 1 close
 // ("X"); each as wide as its text and a margin
 Rectangle GUI_GetWindowButton(Rectangle shape, int i)
 {
@@ -743,7 +743,7 @@ Rectangle GUI_GetWindowButton(Rectangle shape, int i)
     Rectangle shape_title   = GUI_GetWindowTitle(shape);
     float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
     float w_close           = SnapFloat(GUI_MeasureAdjustedText("X", font).x + border * 4);
-    float w_menu            = SnapFloat(GUI_MeasureAdjustedText("...", font).x + border * 4);
+    float w_menu            = SnapFloat(GUI_MeasureAdjustedText(".", font).x + border * 4);
     Rectangle close         = { shape_title.x + shape_title.width - border - w_close, shape_title.y + border,
                                 w_close, shape_title.height - border * 2 };
     if (i == 1) return close;

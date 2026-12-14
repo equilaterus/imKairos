@@ -66,7 +66,9 @@ int main(void)
     TEST_Expect("Unifont by default", gui_setup.font == EGUI_Font_Default);
     TEST_Expect("window contents use the setup font", inside == gui_setup.font);
     TEST_Expect("controls outside the windows use it", outside == gui_setup.font);
-    TEST_Expect("the title bar is as tall as its text", GUI_GetWindowTitle(window->shape).height == GUI_CalcDefaultHeightScaled(gui_setup.font));
+    float border = GUI_GetFontSetup(gui_setup.font)->border * gui_state.scale;
+    TEST_Expect("the title bar is a line of its text and a thin margin",
+        GUI_GetWindowTitle(window->shape).height == SnapFloat(GUI_TextLineHeight(gui_setup.font) + border * 6));
 
     gui_setup.font = EGUI_Font_GUI;
     Frame();

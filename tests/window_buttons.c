@@ -1,5 +1,5 @@
-// The title panel of a window: under close, the arrow opens the window menu
-// under it, with Minimize (hides the window) and Maximize (fills the limits),
+// The title panel of a window: left of close, the menu button opens the
+// window menu under it, with Minimize (hides the window) and Maximize (fills the limits),
 // which is Unmaximize when maximized; the arrow again closes it. A double
 // click on the title maximizes or unmaximizes; a maximized window does not
 // move nor resize.
@@ -45,13 +45,11 @@ static bool SameRect(Rectangle a, Rectangle b)
     return a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height;
 }
 
-// Center of the panel button in row `row` (0: close, 1: the menu arrow)
+// Center of the panel button `row` (0: close, 1: the menu), side by side
 static Vector2 PanelButton(GUI_Window *window, int row)
 {
-    Rectangle panel = GUI_GetWindowPanel(window->shape);
-    float border    = GUI_GetFontSetup(GUI_GetSetup()->font)->border * gui_state.scale;
-    float icon      = GUI_GetIconSmallWidth();
-    return (Vector2){ panel.x + border + icon / 2, panel.y + row * (icon + border) + icon / 2 };
+    Rectangle button = GUI_GetWindowButton(window->shape, row == 0 ? 1 : 0);
+    return (Vector2){ button.x + button.width / 2, button.y + button.height / 2 };
 }
 
 // Opens the window menu with the arrow (its items are drawn from the next
@@ -139,7 +137,7 @@ int main(void)
     Frame();
     TEST_Expect("double click unmaximizes", !window->maximized && SameRect(window->shape, shape));
 
-    // Close is still on top
+    // Close still works
     Click(PanelButton(window, 0));
     TEST_Expect("close button", GUI_GetWindow(WIN_ID) == NULL);
 

@@ -118,10 +118,8 @@ int main(void)
 
     // Closed from its own panel
     a = Open(WIN_A, 40);
-    Rectangle panel     = GUI_GetWindowPanel(a->shape);
-    float     border    = GUI_GetFontSetup(gui_setup.font)->border * gui_state.scale;
-    float     icon      = GUI_GetIconSmallWidth();
-    TEST_Click((Vector2){ panel.x + border + icon / 2, panel.y + icon / 2 });
+    Rectangle close     = GUI_GetWindowButton(a->shape, 1);
+    TEST_Click((Vector2){ close.x + close.width / 2, close.y + close.height / 2 });
     Frame();
     TEST_Expect("closed from the panel", GUI_GetWindow(WIN_A) == NULL);
     ExpectInt("no contents for the closed window", contents_calls[0], 0);

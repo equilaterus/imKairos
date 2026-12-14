@@ -6,17 +6,27 @@
 #include "gui.h"
 #include "voronoi.h"
 
-// Splash shown as a window when the example starts, until the first click
-#define SPLASH_WINDOW_ID 1
+// Splash: the ImKairos image over everything when the example starts (not a
+// window); it fades out by itself, or at once with a click
+#define SPLASH_SHOW_S   2.0f
+#define SPLASH_FADE_S   0.6f
 static Texture2D splash_texture;
+
+static void DrawSplash(float elapsed)
+{
+    float alpha = 1.0f - Clamp((elapsed - SPLASH_SHOW_S) / SPLASH_FADE_S, 0.0f, 1.0f);
+    if (alpha <= 0.0f || splash_texture.id == 0) return;
+    float screen_w  = (float)GetScreenWidth();
+    float screen_h  = (float)GetScreenHeight();
+    float w         = FloatMin(screen_w * 0.5f, (float)splash_texture.width);
+    float h         = w * splash_texture.height / splash_texture.width;
+    Rectangle dst   = { SnapFloat((screen_w - w) / 2), SnapFloat((screen_h - h) / 2), SnapFloat(w), SnapFloat(h) };
+    DrawRectangle(0, 0, (int)screen_w, (int)screen_h, ColorAlpha(BLACK, 0.5f * alpha));
+    DrawTexturePro(splash_texture, GetSourceRec(splash_texture), dst, (Vector2){ 0, 0 }, 0.0f, ColorAlpha(WHITE, alpha));
+}
 
 // Background: Broky's Voronoi wallpaper, as big as the monitor, under the GUI
 static Texture2D wallpaper;
-
-static void SplashContents(GUI_Window *window)
-{
-    GUI_Image(splash_texture, window->workspace);
-}
 
 // A window taller inside than outside, with a multiline input that scrolls
 // too: the wheel over the focused input scrolls the input, elsewhere the window.
@@ -316,7 +326,7 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), LOOK.nav), &win_tabs);
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Purple), &win_tabs);   // Purple (user feedback)
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
@@ -331,7 +341,7 @@ static GUI_WindowOpt TabsWindowOpt(void)
 
 // Places the demo's windows side by side in `area`, rows from the top left,
 // each where it first fits without covering the others (cascaded if none
-// fits); the splash goes in the middle, in front of them
+// fits)
 static void ArrangeWindows(Rectangle area)
 {
     const int ids[]     = { INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
@@ -362,11 +372,6 @@ static void ArrangeWindows(Rectangle area)
         }
         window->shape       = best;
         placed[count++]     = best;
-    }
-    GUI_Window *splash = GUI_GetWindow(SPLASH_WINDOW_ID);
-    if (splash != NULL) {
-        splash->shape.x = area.x + (area.width - splash->shape.width) / 2;
-        splash->shape.y = area.y + (area.height - splash->shape.height) / 2;
     }
 }
 
@@ -418,10 +423,8 @@ int main(void)
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     GUI_OpenWindowOpt(ThemesWindowOpt());
-    // Opened last, so it is in front
-    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", LOOK.windows, NULL, true, SplashContents);
-    splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
-    bool splash_closing = false;
+    bool clicked        = false;    // The first click: the windows stay where the user leaves them
+    double splash_start = GetTime();
 
     while (!WindowShouldClose()) {
         float screen_w = (float)GetScreenWidth();
@@ -432,7 +435,11 @@ int main(void)
         // Until the first click, the windows are placed again whenever the
         // screen changes (the window opens maximized a few frames late)
         static Vector2 arranged_for;
-        if (!splash_closing && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            if (!clicked) splash_start = GetTime() - SPLASH_SHOW_S;     // The splash starts to fade
+            clicked = true;
+        }
+        if (!clicked && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {
             ArrangeWindows(window_limits);
             arranged_for = (Vector2){ screen_w, screen_h };
         }
@@ -451,14 +458,6 @@ int main(void)
             // F2 over anything: a window asks what to change and saves it to
             // tmp/docs for an agent ("process-feedback", see AGENTS.md)
             GUI_Inspector("tmp/docs");
-            // Close the splash when the first click ends, so a move started
-            // on its title bar finishes before the window is removed
-            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-                splash_closing = true;
-            if (splash_closing && !IsMouseButtonDown(MOUSE_BUTTON_LEFT) && GUI_GetWindow(SPLASH_WINDOW_ID)) {
-                GUI_RemoveWindow(SPLASH_WINDOW_ID);
-                GUI_RaiseWindow(THEMES_WINDOW_ID);  // Every theme in front, once
-            }
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
             // Top bar: the look's navigation
@@ -505,6 +504,7 @@ int main(void)
             DrawTextureRec(gui_state.buffer.texture,
                 FlipYRec(GetSourceRec(gui_state.buffer.texture)),
                 (Vector2){ 0, 0 }, WHITE);
+            DrawSplash((float)(GetTime() - splash_start));
             GUI_DrawCursor();
         EndDrawing();
     }

@@ -227,8 +227,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.
 - The smoke demo follows the frame order: Broky's Voronoi wallpaper
   (`examples/voronoi.h`) as the background, windows (Inputs, Themes,
-  Tabs, Buttons, Scroll, placed side by side until the first click, and a
-  splash in the middle) between the bars (the Tabs window has a tab view per built-in theme), a top bar (dropdown opening below, buttons that open or
+  Tabs, Buttons, Scroll, placed side by side until the first click)
+  between the bars, the ImKairos splash over everything at start (not a
+  window: it fades out by itself, or at once with a click) (the Tabs window has a tab view per built-in theme), a top bar (dropdown opening below, buttons that open or
   raise the Buttons, Inputs and Tabs windows) and a bottom bar (dropdown
   opening above, and a pixel probe: the GUI pixel under the mouse with its
   color, as text on the right and a square on the left).

@@ -46,8 +46,8 @@ Rectangle       GUI_GetWindowTitle(Rectangle shape);
 Rectangle       GUI_GetWindowPanel(Rectangle shape);
 // The buttons on the right of a window's title
 typedef enum {
-    EGUI_WindowButton_Menu,     // "." opens the window menu
-    EGUI_WindowButton_Close,    // "X"
+    EGUI_WindowButton_Menu,     // The arrow, under close: opens the window menu
+    EGUI_WindowButton_Close,    // The X, on top
 } EGUI_WindowButton;
 Rectangle       GUI_GetWindowButton(Rectangle shape, EGUI_WindowButton button);
 Rectangle       GUI_GetWindowBottom(Rectangle shape);
@@ -114,14 +114,44 @@ static void GUI_WindowPanelMenu(void)
     GUI_EndOverlay(list);
 }
 
+// A button of the title drawn with shapes, neither icon nor text: a square
+// in the theme's color with an X (close) or a down arrow (menu) on it
+static bool GUI_WindowTitleButton(Rectangle shape, EGUI_ThemeColor theme_color, EGUI_WindowButton button)
+{
+    bool close = button == EGUI_WindowButton_Close;
+    GUI_BASE_CONTROL_ACTIVATED(shape, close ? "Close" : "Window menu", NULL, GUI_CTX.temp->opt);
+    GUI_ThemeColors colors  = GUI_GetThemeColors(theme_color);
+    float border            = SnapFloat(GUI_GetFontSetup(GUI_CTX.setup->font)->border * GUI_CTX.state->scale);
+    Color fill              = is_cursor_over ? ColorBrightness(colors.bg_color_0, GUI_CTX.setup->theme.color_change * 2) : colors.bg_color_0;
+    Rectangle in            = AddRect(shape, border * 2, border * 2, -border * 4, -border * 4);
+    GUI_BeginControlScissor();
+        DrawRectangleRec(shape, colors.bg_color_2);
+        DrawRectangleRec(AddRect(shape, border, border, -border * 2, -border * 2), fill);
+        if (close) {
+            DrawLineEx((Vector2){ in.x, in.y }, (Vector2){ in.x + in.width, in.y + in.height }, border, colors.tx_color_0);
+            DrawLineEx((Vector2){ in.x + in.width, in.y }, (Vector2){ in.x, in.y + in.height }, border, colors.tx_color_0);
+        } else {    // Counter-clockwise, as raylib draws triangles
+            DrawTriangle((Vector2){ in.x + in.width / 2, in.y + in.height * 0.85f },
+                         (Vector2){ in.x + in.width + border, in.y + in.height * 0.15f },
+                         (Vector2){ in.x - border, in.y + in.height * 0.15f }, colors.tx_color_0);
+        }
+    EndScissorMode();
+    return is_active;
+}
+
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
 {
-    // Side by side on the right of the title: "." opens the window menu,
-    // "X" closes it
-    GUI_Opt opt                 = { window->colors, font };
+    // Stacked on the right of the title (user feedback): close (red) on top,
+    // under it the arrow (orange) opens the window menu
+    (void)font;
     Rectangle shape_menu        = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu);
+    Rectangle shape_close       = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close);
+    if (GUI_WindowTitleButton(shape_close, EGUI_ThemeColor_KairosRed, EGUI_WindowButton_Close)) {
+        GUI_RemoveWindow(window->id);
+        return;
+    }
     bool is_open                = GUI_OverlayOpenedBy(window);
-    bool just_clicked           = GUI_Button(GUI_MakeBoxEx(shape_menu, opt), ".", NULL);
+    bool just_clicked           = GUI_WindowTitleButton(shape_menu, EGUI_ThemeColor_KairosOrange, EGUI_WindowButton_Menu);
     if (just_clicked) {
         if (is_open)    GUI_OverlayClose();
         else            GUI_OverlayOpenFor(window);
@@ -130,8 +160,6 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
         GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
         GUI_OverlaySetOwnerShape(shape_menu);
     }
-    if (GUI_Button(GUI_MakeBoxEx(GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close), opt), "X", NULL))
-        GUI_RemoveWindow(window->id);
 }
 
 void GUI_WindowEndingPanel(GUI_Window* window, EGUI_Font font)
@@ -730,29 +758,29 @@ Rectangle GUI_GetWindowTitle(Rectangle shape)
     float border    = GUI_GetFontSetup(GUI_CTX.setup->font)->border;
     float scale     = GUI_CTX.state->scale;
 
-    // As tall as a line of text and a thin margin
+    // As tall as a line of text and a thin margin, or as its two stacked
+    // buttons if they are taller
+    float text_h    = GUI_TextLineHeight(GUI_CTX.setup->font) + border * scale * 6;
+    float buttons_h = GUI_GetIconSmallWidth() * 2 + border * scale * 3;
     Rectangle shape_title = {
         shape.x + border * scale,
         shape.y + border * scale,
         shape.width - (border * scale * 2),
-        SnapFloat(GUI_TextLineHeight(GUI_CTX.setup->font) + border * scale * 6)
+        SnapFloat(FloatMax(text_h, buttons_h))
     };
     return shape_title;
 }
 
-// A button on the right of the title, the menu left of close; each as wide
-// as its text and a margin
+// A small button on the right of the title: close on top, the menu under it
 Rectangle GUI_GetWindowButton(Rectangle shape, EGUI_WindowButton button)
 {
-    EGUI_Font font          = GUI_CTX.setup->font;
     Rectangle shape_title   = GUI_GetWindowTitle(shape);
-    float border            = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
-    float w_close           = SnapFloat(GUI_MeasureAdjustedText("X", font).x + border * 4);
-    float w_menu            = SnapFloat(GUI_MeasureAdjustedText(".", font).x + border * 4);
-    Rectangle close         = { shape_title.x + shape_title.width - border - w_close, shape_title.y + border,
-                                w_close, shape_title.height - border * 2 };
+    float border            = GUI_GetFontSetup(GUI_CTX.setup->font)->border * GUI_CTX.state->scale;
+    float icon_sm_width     = GUI_GetIconSmallWidth();
+    Rectangle close         = { shape_title.x + shape_title.width - border - icon_sm_width, shape_title.y + border,
+                                icon_sm_width, icon_sm_width };
     if (button == EGUI_WindowButton_Close) return close;
-    return (Rectangle){ close.x - border - w_menu, close.y, w_menu, close.height };
+    return AddRect(close, 0, icon_sm_width + border, 0, 0);
 }
 
 Rectangle GUI_GetWindowPanel(Rectangle shape)

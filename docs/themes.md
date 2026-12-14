@@ -37,26 +37,16 @@ New values are appended to the enum, so the existing ones keep their numbers.
 
 A palette (`GUI_ThemeColors`) has six colors. As drawn today:
 
-| Slot         | Role                                  | Editor (default) | Classic (as `simpler`) |
-|---------------------------------------|------------------|------------------------|
-| Buttons window, bottom bar text       | `KairosEditor`   | `Gray`                 |
-| Scroll window (blue, behind)          | `KairosSky`      | `Sky`                  |
-| Front window in the Windows menu      | `KairosSky`      | `Green`                |
+The smoke demo's looks (switched with the Look button of the Themes window;
+user feedback: Gray with Charcoal, one theme for the windows and the other
+for the navigation, over the Voronoi background):
 
-In both looks (chosen by the user with the F2 inspector): `Gray` window bar, `Red` top bar and Tabs window, `Green` Inputs window,
-`Abstractica` Themes window, `KairosPurple` only on the ImKairos intro.
+| Look                       | Windows        | Top bar, window bar, tabs | Front window in the Windows menu |
+|----------------------------|----------------|---------------------------|----------------------------------|
+| Charcoal + Gray (default)  | `KairosEditor` | `Gray`                    | `KairosSky`                      |
+| Gray + Charcoal            | `Gray`         | `KairosEditor`            | `KairosSky`                      |
 
-Classic follows how `simpler` (`~/source/simpler`) uses the GUI: `Gray` for
-the editor, `Abstractica` for the dark players, `Green` for what is selected.
-
-| | Intro | After the intro |
-|-|-------|-----------------|
-| Editor | ![](images/themes/look-editor-start.png) | ![](images/themes/look-editor-real.png) |
-| Classic | ![](images/themes/look-classic-start.png) | ![](images/themes/look-classic-real.png) |
-
-The Red Tabs window in front (Editor; taken before the generated background):
-
-![](images/themes/look-editor-tabs.png)
+The Themes window still draws a row in every theme.
 
 ## Before and after
 

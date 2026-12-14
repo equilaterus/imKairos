@@ -79,18 +79,16 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// The demo's looks, switched from the Themes window: the base of the Buttons
-// window and the bottom bar's text; the blue of the Scroll window (behind the
-// others); the highlight of the front window in the Windows menu. In every
-// look (user feedback): Gray window bar, Red top bar and Tabs
-// window, Green Inputs, Abstractica Themes; the logo's purple only on the intro.
+// The demo's looks, switched from the Themes window (user feedback: Gray with
+// Charcoal): the windows in one theme, the navigation (top bar, window bar,
+// tabs) in the other; the highlight of the front window in the Windows menu
 typedef struct {
     const char      *name;
-    EGUI_ThemeColor base, blue, highlight;
+    EGUI_ThemeColor windows, nav, highlight;
 } DemoLook;
 static const DemoLook demo_looks[] = {
-    { "Editor",  EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky, EGUI_ThemeColor_KairosSky },
-    { "Classic", EGUI_ThemeColor_Gray,         EGUI_ThemeColor_Sky,       EGUI_ThemeColor_Green },
+    { "Charcoal + Gray", EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_Gray,         EGUI_ThemeColor_KairosSky },
+    { "Gray + Charcoal", EGUI_ThemeColor_Gray,         EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky },
 };
 #ifndef DEMO_LOOK
  #define DEMO_LOOK 0
@@ -112,6 +110,7 @@ static GUI_WindowOpt GUI_MakeManagerWindow(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(MANAGER_WINDOW_ID, ManagerWindowContents);
     opt.title           = "Window manager";
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 235, 90, 560, 320 };
     return opt;
@@ -194,7 +193,7 @@ static GUI_WindowOpt InputsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(INPUTS_WINDOW_ID, InputsWindowContents);
     opt.title           = "Inputs";
-    opt.colors          = EGUI_ThemeColor_Green;   // In every look (user feedback)
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 5, BAR_H, 470, 360 };
     return opt;
@@ -204,7 +203,7 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(BUTTONS_WINDOW_ID, ButtonsWindowContents);
     opt.title           = "Buttons";
-    opt.colors          = LOOK.base;
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 300, 120, 340, 240 };
     return opt;
@@ -301,10 +300,12 @@ static bool themes_checked[EGUI_ThemeColor_Count];
 // Recolors the open windows after the look changes
 static void ApplyLook(void)
 {
-    GUI_Window *buttons = GUI_GetWindow(BUTTONS_WINDOW_ID);
-    if (buttons) buttons->colors = LOOK.base;
-    GUI_Window *scroll = GUI_GetWindow(INPUT_WINDOW_ID);
-    if (scroll) scroll->colors = LOOK.blue;
+    const int ids[] = { SPLASH_WINDOW_ID, INPUT_WINDOW_ID, BUTTONS_WINDOW_ID, INPUTS_WINDOW_ID,
+                        TABS_WINDOW_ID, MANAGER_WINDOW_ID, THEMES_WINDOW_ID };
+    for (int i = 0; i < (int)(sizeof(ids) / sizeof(ids[0])); i++) {
+        GUI_Window *window = GUI_GetWindow(ids[i]);
+        if (window) window->colors = LOOK.windows;
+    }
 }
 
 static void ThemesWindowContents(GUI_Window *window)
@@ -327,7 +328,7 @@ static GUI_WindowOpt ThemesWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(THEMES_WINDOW_ID, ThemesWindowContents);
     opt.title           = "Themes";
-    opt.colors          = EGUI_ThemeColor_Abstractica;     // In every look (user feedback)
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, BAR_H, 370, 340 };
     return opt;
@@ -340,14 +341,14 @@ static void TabsWindowContents(GUI_Window *window)
 {
     GUI_GridForY(window->workspace.height);
     // The window's first element: its tabs, in another color
-    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Red), &win_tabs);
+    GUI_TabView(GUI_MakeBoxColor(GUI_GridNextY(), LOOK.nav), &win_tabs);
 }
 
 static GUI_WindowOpt TabsWindowOpt(void)
 {
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(TABS_WINDOW_ID, TabsWindowContents);
     opt.title           = "Tabs";
-    opt.colors          = EGUI_ThemeColor_Red;     // In every look (user feedback)
+    opt.colors          = LOOK.windows;
     opt.focused_face    = false;
     opt.shape           = (Rectangle){ 420, 110, 360, 260 };
     return opt;
@@ -431,12 +432,12 @@ int main(void)
     win_tab_list[7]     = (GUI_Tab){ "Icon and label", &icons->Save, WinTabGeneral };
     GUI_OpenWindowOpt(TabsWindowOpt());
     GUI_OpenWindowOpt(InputsWindowOpt());
-    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", LOOK.blue, NULL, false, InputWindowContents);
+    GUI_Window *input_window = GUI_OpenWindow(INPUT_WINDOW_ID, "Scroll", LOOK.windows, NULL, false, InputWindowContents);
     input_window->shape = (Rectangle){ 440, 190, 340, 240 };
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     GUI_OpenWindowOpt(ThemesWindowOpt());
     // Opened last, so it is in front
-    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", EGUI_ThemeColor_KairosPurple, NULL, true, SplashContents);
+    GUI_Window *splash = GUI_OpenWindow(SPLASH_WINDOW_ID, "ImKairos", LOOK.windows, NULL, true, SplashContents);
     splash->shape = (Rectangle){ 160, BAR_H, 480, 360 };
     bool splash_closing = false;
 
@@ -478,8 +479,8 @@ int main(void)
             }
 
             GUI_ResetStyleDefaults();   // Windows leave their font and grid set
-            // Top bar: Red (user feedback)
-            GUI_SetThemeColors(EGUI_ThemeColor_Red);
+            // Top bar: the look's navigation
+            GUI_SetThemeColors(LOOK.nav);
             GUI_Button(GUI_MakeBox((Rectangle){ 5, 5, 150, 30 }), "GUI smoke", NULL);
             GUI_ButtonMenu(GUI_MakeBox(windows_menu_shape), &windows_menu_owner, "Windows", NULL, WindowsMenuContents);
             // Open the window in front, or raise it if it is open
@@ -492,10 +493,10 @@ int main(void)
 
             // Bottom bar: the window bar on the left (a right click on a tab
             // opens its menu above), Gray (user feedback)
-            GUI_SetThemeColors(LOOK.base);
+            GUI_SetThemeColors(LOOK.nav);
             float bar_strip_h = GUI_TabStripHeight(GUI_GetFont());
             GUI_WindowBar(GUI_MakeBoxColor((Rectangle){ 5, screen_h - BAR_H + (BAR_H - bar_strip_h) / 2,
-                screen_w - 375, bar_strip_h }, EGUI_ThemeColor_Gray));
+                screen_w - 375, bar_strip_h }, LOOK.nav));
 
             // Pixel probe: the GUI pixel under the mouse and its color (read
             // from the last frame), as a square and text on the right

@@ -148,6 +148,7 @@ bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
 
     GUI_BeginControlScissor();
         DrawRectangleRec(AddRect(panel, border, border, -border * 2, -border * 2), ColorAlpha(colors.bg_color_1, GUI_CTX.setup->theme.bg_alpha));
+        GUI_DrawPattern(AddRect(panel, border, border, -border * 2, -border * 2), EGUI_Pattern_Scanlines, SnapFloat(FloatMax(1, GUI_CTX.state->scale)));
         GUI_TabBorders(panel, colors.bg_color_0, colors.bg_color_2, border);
         DrawRectangleRec((Rectangle){ panel.x, panel.y, border, border }, colors.bg_color_0);   // Under the tabs: not a corner
     EndScissorMode();

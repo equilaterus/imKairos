@@ -176,8 +176,8 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
     // Shadows: a soft one down and to the right, and a smaller one all around
     float px = SnapFloat(FloatMax(1, scale));
-    for (int i = 1; i <= 8; i++) {
-        DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.06f));
+    for (int i = 1; i <= 10; i++) {
+        DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.08f));
     }
     for (int i = 1; i <= 3; i++) {
         DrawRectangleRec(AddRect(shape, -px * i, -px * i, px * i * 2, px * i * 2), ColorAlpha(BLACK, 0.06f));
@@ -185,7 +185,7 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
     // Background
     DrawRectangleRec((Rectangle){shape.x + border * scale, shape.y + border * scale, shape.width - border * scale, shape.height - 2 * border * scale}, ColorAlpha(colors.bg_color_1, bg_alpha));
-    GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, false);
+    GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, true);
 
     if (status == EGUI_ControlStatus_Default) {
         DrawRectangleRec(shape_title, ColorAlpha(colors.bg_color_2, bg_alpha));
@@ -193,15 +193,28 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     } if (status == EGUI_ControlStatus_Focused) {
         DrawRectangleRec(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, -color_change), bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
-        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3,-color_change), border * scale, false);
+        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3,-color_change), border * scale, true);
     } if (status == EGUI_ControlStatus_Collide) {
         DrawRectangleRec(shape_title, ColorAlpha(ColorBrightness(colors.bg_color_3, color_change), bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
-        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, color_change), border * scale, false);
+        GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, color_change), border * scale, true);
     }
 
-    // Outline: a thin dark line around the window, out of its shape
-    DrawRectangleLinesEx(AddRect(shape, -px, -px, px * 2, px * 2), px, ColorAlpha(BLACK, 0.6f));
+    // Outline: a dark line around the window, out of its shape, that follows
+    // the cut top corners; inside it, a light edge up and left and a dark one
+    // down and right, so the window looks raised
+    float b         = border * scale;
+    Color dark      = ColorAlpha(BLACK, 0.7f);
+    DrawRectangleRec((Rectangle){ shape.x + b, shape.y - px, shape.width - b * 2, px }, dark);
+    DrawRectangleRec((Rectangle){ shape.x - px, shape.y + b, px, shape.height - b + px }, dark);
+    DrawRectangleRec((Rectangle){ shape.x + shape.width, shape.y + b, px, shape.height - b + px }, dark);
+    DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height, shape.width, px }, dark);
+    DrawRectangleRec((Rectangle){ shape.x, shape.y, b, b }, dark);
+    DrawRectangleRec((Rectangle){ shape.x + shape.width - b, shape.y, b, b }, dark);
+    DrawRectangleRec((Rectangle){ shape.x + b, shape.y, shape.width - b * 2, px }, ColorAlpha(WHITE, 0.25f));
+    DrawRectangleRec((Rectangle){ shape.x, shape.y + b, px, shape.height - b - px }, ColorAlpha(WHITE, 0.25f));
+    DrawRectangleRec((Rectangle){ shape.x + shape.width - px, shape.y + b, px, shape.height - b }, ColorAlpha(BLACK, 0.3f));
+    DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height - px, shape.width - px, px }, ColorAlpha(BLACK, 0.3f));
 
     bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
     float icon_w = reserve_icon_space ? shape_title.height - border * scale * 2 : 0;

@@ -795,6 +795,40 @@ int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, f
     return start + GUI_InputHitTest(buffer + start, mouse_x + scroll_x, font);
 }
 
+// The text of an input in the colors of `highlight`, span by span. A span
+// draws where the whole line would draw its first character: the line up to
+// that character, less the character (it keeps the font's spacing).
+static void GUI_DrawHighlightedText(char *text, Vector2 position, GUI_Highlight highlight, Color tint, EGUI_Font font)
+{
+    float scale     = GUI_CTX.state->scale;
+    float line_h    = GUI_InputCaretY("\n", 1, font);
+    float y         = 0;
+    int   line      = 0;    // Start of the current line
+    for (int at = 0; text[at] != '\0'; ) {
+        if (text[at] == '\n') {
+            line = ++at;
+            y   += line_h;
+            continue;
+        }
+        int   first = 0;    // Bytes of the first character
+        GetCodepointNext(text + at, &first);
+        Color color = tint;
+        int   end   = at + IntMax(first, highlight(text, at, &color));
+        for (int i = at; i < end; i++) {
+            if (text[i] == '\n' || text[i] == '\0') { end = i; break; }
+        }
+        char  keep  = text[at + first];
+        text[at + first] = '\0';
+        float x     = GUI_MeasureText(text + line, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
+        text[at + first] = keep;
+        keep        = text[end];
+        text[end]   = '\0';
+        GUI_DrawAdjustedTextEx(text + at, (Vector2){ position.x + x, position.y + y }, color, scale, font);
+        text[end]   = keep;
+        at          = end;
+    }
+}
+
 void GUI_DrawInput(
     GUI_Box box, char* buffer, int blink_cursor,
     EGUI_ControlStatus status, bool blink)
@@ -867,11 +901,11 @@ void GUI_DrawInput(
             }
         }
 
-        GUI_DrawAdjustedTextEx(buffer,
-            (Vector2) {
-                shape.x + (border) * scale - scroll_x,
-                shape.y + (border) * scale - scroll_y
-            }, theme_colors.tx_color_0, scale, font);
+        Vector2 text_position = { shape.x + border * scale - scroll_x, shape.y + border * scale - scroll_y };
+        if (box.opt.highlight == NULL)
+            GUI_DrawAdjustedTextEx(buffer, text_position, theme_colors.tx_color_0, scale, font);
+        else
+            GUI_DrawHighlightedText(buffer, text_position, box.opt.highlight, theme_colors.tx_color_0, font);
 
 
         if (status == EGUI_ControlStatus_Focused && blink) {

@@ -43,8 +43,7 @@ A palette (`GUI_ThemeColors`) has six colors. As drawn today:
 | Scroll window (blue, behind)          | `KairosSky`      | `Sky`                  |
 | Front window in the Windows menu      | `KairosSky`      | `Green`                |
 
-In both looks (chosen by the user with the F2 inspector): `Gray` desktop tabs
-and window bar, `Red` top bar and Tabs window, `Green` Inputs window,
+In both looks (chosen by the user with the F2 inspector): `Gray` window bar, `Red` top bar and Tabs window, `Green` Inputs window,
 `Abstractica` Themes window, `KairosPurple` only on the ImKairos intro.
 
 Classic follows how `simpler` (`~/source/simpler`) uses the GUI: `Gray` for
@@ -55,7 +54,7 @@ the editor, `Abstractica` for the dark players, `Green` for what is selected.
 | Editor | ![](images/themes/look-editor-start.png) | ![](images/themes/look-editor-real.png) |
 | Classic | ![](images/themes/look-classic-start.png) | ![](images/themes/look-classic-real.png) |
 
-The Red Tabs window in front, over the Gray desktop tabs (Editor):
+The Red Tabs window in front (Editor; taken before the generated background):
 
 ![](images/themes/look-editor-tabs.png)
 

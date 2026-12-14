@@ -4,32 +4,14 @@
 #include "3rd/stb_truetype.h"
 #include "global.h"
 #include "gui.h"
+#include "wallpaper.h"
 
 // Splash shown as a window when the example starts, until the first click
 #define SPLASH_WINDOW_ID 1
 static Texture2D splash_texture;
-static Texture2D background_texture;
-static Rectangle desktop_panel;     // Under the global tabs' strip: the background shows again
 
-// The background covers the screen (cut to its shape, not letterboxed) under
-// a translucent blue layer; drawn only in `part`, so the desktop panel shows
-// the same pixels as the screen around it
-static void DrawBackground(Rectangle part)
-{
-    float screen_w  = (float)GetScreenWidth();
-    float screen_h  = (float)GetScreenHeight();
-    float scale     = FloatMax(screen_w / background_texture.width, screen_h / background_texture.height);
-    float off_x     = (background_texture.width - screen_w / scale) / 2;
-    float off_y     = (background_texture.height - screen_h / scale) / 2;
-    Rectangle src   = { off_x + part.x / scale, off_y + part.y / scale, part.width / scale, part.height / scale };
-    DrawTexturePro(background_texture, src, part, (Vector2){ 0, 0 }, 0.0f, WHITE);
-    DrawRectangleRec(part, (Color){ 20, 40, 110, 90 });
-}
-
-static void DesktopBackground(void)
-{
-    DrawBackground(desktop_panel);
-}
+// Background: Broky's generated wallpaper, covering the screen under the GUI
+static WallpaperLab wallpaper;
 
 static void SplashContents(GUI_Window *window)
 {
@@ -100,7 +82,7 @@ static void ButtonsWindowContents(GUI_Window *window)
 // The demo's looks, switched from the Themes window: the base of the Buttons
 // window and the bottom bar's text; the blue of the Scroll window (behind the
 // others); the highlight of the front window in the Windows menu. In every
-// look (user feedback): Gray desktop tabs and window bar, Red top bar and Tabs
+// look (user feedback): Gray window bar, Red top bar and Tabs
 // window, Green Inputs, Abstractica Themes; the logo's purple only on the intro.
 typedef struct {
     const char      *name;
@@ -228,50 +210,6 @@ static GUI_WindowOpt ButtonsWindowOpt(void)
     return opt;
 }
 
-// Global tabs: the desktop under the windows, drawn before them, so the
-// windows float over it. Each tab counts the frames its contents run: only
-// the selected tab runs.
-static int desktop_selected = 0;
-static int desktop_runs[3];
-static char desktop_label[64];
-
-static void DesktopCountersLine(void)
-{
-    snprintf(desktop_label, sizeof(desktop_label), "Runs: Home %d, Counters %d, About %d",
-        desktop_runs[0], desktop_runs[1], desktop_runs[2]);
-    GUI_Text(GUI_MakeBox(GUI_GridNextY()), desktop_label);
-}
-
-static void DesktopHome(void)
-{
-    DesktopBackground();
-    desktop_runs[0]++;
-    GUI_GridForY(30);
-    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Global tabs: the windows float over them");
-    DesktopCountersLine();
-}
-
-static void DesktopCounters(void)
-{
-    DesktopBackground();
-    desktop_runs[1]++;
-    GUI_GridForY(30);
-    DesktopCountersLine();
-    if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Reset", NULL))
-        desktop_runs[0] = desktop_runs[1] = desktop_runs[2] = 0;
-}
-
-static void DesktopAbout(void)
-{
-    DesktopBackground();
-    desktop_runs[2]++;
-    GUI_GridForY(30);
-    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Broky GUI smoke demo");
-    DesktopCountersLine();
-}
-
-static GUI_Tab desktop_tab_list[3];
-static GUI_Tabs desktop_tabs = { &desktop_selected, 3, desktop_tab_list, 0, 0 };
 
 // A window with tabs: more than fit (the wheel scrolls the strip), a long tab
 // (the window scrolls), an input and a dropdown (switching tabs drops their
@@ -415,6 +353,47 @@ static GUI_WindowOpt TabsWindowOpt(void)
     return opt;
 }
 
+// Places the demo's windows side by side in `area`, rows from the top left,
+// each where it first fits without covering the others (cascaded if none
+// fits); the splash goes in the middle, in front of them
+static void ArrangeWindows(Rectangle area)
+{
+    const int ids[]     = { INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
+    const float gap     = 10;
+    Rectangle placed[5];
+    int count           = 0;
+    for (int i = 0; i < 5; i++) {
+        GUI_Window *window = GUI_GetWindow(ids[i]);
+        if (window == NULL) continue;
+        // Candidates: the area's corner, right of and under every placed window
+        Vector2 spots[1 + 2 * 5] = { { area.x + gap, area.y + gap } };
+        int spot_count = 1;
+        for (int j = 0; j < count; j++) {
+            spots[spot_count++] = (Vector2){ placed[j].x + placed[j].width + gap, placed[j].y };
+            spots[spot_count++] = (Vector2){ placed[j].x, placed[j].y + placed[j].height + gap };
+        }
+        Rectangle best  = { area.x + gap + count * 30, area.y + gap + count * 30, window->shape.width, window->shape.height };
+        bool found      = false;
+        for (int s = 0; s < spot_count; s++) {
+            Rectangle r = { spots[s].x, spots[s].y, window->shape.width, window->shape.height };
+            bool fits   = r.x + r.width <= area.x + area.width && r.y + r.height <= area.y + area.height;
+            for (int j = 0; j < count && fits; j++)
+                fits = !CheckCollisionRecs(r, placed[j]);
+            if (fits && (!found || r.y < best.y || (r.y == best.y && r.x < best.x))) {
+                best    = r;
+                found   = true;
+            }
+        }
+        window->shape       = best;
+        placed[count++]     = best;
+    }
+    GUI_Window *splash = GUI_GetWindow(SPLASH_WINDOW_ID);
+    if (splash != NULL) {
+        splash->shape.x = area.x + (area.width - splash->shape.width) / 2;
+        splash->shape.y = area.y + (area.height - splash->shape.height) / 2;
+    }
+}
+
 // Pixel probe (see the bottom bar)
 static int   probe_x, probe_y;
 static Color probe_color = BLACK;
@@ -440,11 +419,8 @@ int main(void)
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
-    background_texture = LoadTexture(BROKY_AI_ROOT "/background.png");
+    wallpaper = WallpaperLabLoad(0, 0xC0FFEEu, false);
     GUI_Icons *icons    = GUI_GetIcons();
-    desktop_tab_list[0] = (GUI_Tab){ "Home", &icons->Face, DesktopHome };
-    desktop_tab_list[1] = (GUI_Tab){ "Counters", NULL, DesktopCounters };
-    desktop_tab_list[2] = (GUI_Tab){ "About", &icons->Setup, DesktopAbout };
     win_tab_list[0]     = (GUI_Tab){ "General", NULL, WinTabGeneral };
     win_tab_list[1]     = (GUI_Tab){ "Themes", NULL, WinTabThemes };
     win_tab_list[2]     = (GUI_Tab){ "Long", NULL, WinTabLong };
@@ -467,25 +443,26 @@ int main(void)
     while (!WindowShouldClose()) {
         float screen_w = (float)GetScreenWidth();
         float screen_h = (float)GetScreenHeight();
-        // The global tabs fill the space between the top and bottom bars;
-        // windows stay under their strip, so they never cover the controls
-        // drawn outside them
-        Rectangle desktop       = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
+        // Windows stay between the top and bottom bars, so they never cover
+        // the controls drawn outside them
+        Rectangle window_limits = { 0, BAR_H, screen_w, screen_h - 2 * BAR_H };
+        // Until the first click, the windows are placed again whenever the
+        // screen changes (the window opens maximized a few frames late)
+        static Vector2 arranged_for;
+        if (!splash_closing && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {
+            ArrangeWindows(window_limits);
+            arranged_for = (Vector2){ screen_w, screen_h };
+        }
 
+        WallpaperLabUpdate(&wallpaper, GetFrameTime());   // Its own texture: before the GUI buffer's
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
+        WallpaperLabDraw(&wallpaper, (int)screen_w, (int)screen_h);
         GUI_BeginDraw(EGUI_Cursor_Default);
-            DrawBackground((Rectangle){ 0, 0, screen_w, screen_h });
-            // Frame order: the desktop layer (global tabs) under the windows,
-            // then the windows, then the controls outside them (drawn over the
-            // windows), then GUI_EndDraw draws the overlay they opened over
-            // everything
-            // The demo's look (LOOK): Editor or Classic
+            // Frame order: the windows, then the controls outside them (drawn
+            // over the windows), then GUI_EndDraw draws the overlay they
+            // opened over everything
             GUI_ResetStyleDefaults();
-            float strip_h           = GUI_TabStripHeight(GUI_GetFont());
-            Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
-            desktop_panel           = window_limits;
-            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_Gray), &desktop_tabs);  // In every look (user feedback)
             GUI_UpdateAndDrawWindows(window_limits);
             // F2 over anything: a window asks what to change and saves it to
             // tmp/docs for an agent ("process-feedback", see AGENTS.md)
@@ -549,7 +526,7 @@ int main(void)
     }
 
     UnloadTexture(splash_texture);
-    UnloadTexture(background_texture);
+    WallpaperLabUnload(&wallpaper);
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
     CloseWindow();

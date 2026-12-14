@@ -166,12 +166,32 @@ static void GUI_DrawWindowGradient(Rectangle shape, Color color, float amount)
         ColorBrightness(color, amount), ColorBrightness(color, -amount));
 }
 
-// A title bar as glass: a gradient with a lighter band on its upper half
+// A title bar: a gradient with a darker band on its upper half
 static void GUI_DrawWindowTitleGloss(Rectangle shape, Color color)
 {
     GUI_DrawWindowGradient(shape, color, 0.12f);
     DrawRectangleGradientV((int)shape.x, (int)shape.y, (int)shape.width, (int)(shape.height / 2),
-        ColorAlpha(WHITE, 0.18f), ColorAlpha(WHITE, 0.04f));
+        ColorAlpha(BLACK, 0.18f), ColorAlpha(BLACK, 0.04f));
+}
+
+// The theme's texture over a window's background, `px` a GUI pixel
+static void GUI_DrawWindowTexture(Rectangle shape, EGUI_WindowTexture texture, float px)
+{
+    Color line = ColorAlpha(BLACK, 0.07f);
+    if (texture == EGUI_WindowTexture_Scanlines) {
+        for (float y = shape.y; y < shape.y + shape.height; y += px * 2) {
+            DrawRectangleRec((Rectangle){ shape.x, y, shape.width, px }, line);
+        }
+    }
+    if (texture == EGUI_WindowTexture_Diagonal) {
+        // Lines x + y = s, going up and to the right, cut to the shape
+        float x0 = shape.x, y0 = shape.y, x1 = shape.x + shape.width, y1 = shape.y + shape.height;
+        for (float s = x0 + y0 + px * 4; s < x1 + y1; s += px * 4) {
+            float from  = FloatMax(x0, s - y1);
+            float to    = FloatMin(x1, s - y0);
+            DrawLineEx((Vector2){ from, s - from }, (Vector2){ to, s - to }, px, line);
+        }
+    }
 }
 
 void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font font)
@@ -197,6 +217,7 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
     // Background: lighter at the top, darker at the bottom
     GUI_DrawWindowGradient((Rectangle){shape.x + border * scale, shape.y + border * scale, shape.width - border * scale, shape.height - 2 * border * scale}, ColorAlpha(colors.bg_color_1, bg_alpha), 0.10f);
+    GUI_DrawWindowTexture(AddRect(shape, border * scale, border * scale, -border * scale * 2, -border * scale * 2), theme->window_texture, px);
     GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, true);
 
     if (status == EGUI_ControlStatus_Default) {

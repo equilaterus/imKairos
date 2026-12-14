@@ -4,14 +4,14 @@
 #include "3rd/stb_truetype.h"
 #include "global.h"
 #include "gui.h"
-#include "wallpaper.h"
+#include "voronoi.h"
 
 // Splash shown as a window when the example starts, until the first click
 #define SPLASH_WINDOW_ID 1
 static Texture2D splash_texture;
 
-// Background: Broky's generated wallpaper, covering the screen under the GUI
-static WallpaperLab wallpaper;
+// Background: Broky's Voronoi wallpaper, as big as the monitor, under the GUI
+static Texture2D wallpaper;
 
 static void SplashContents(GUI_Window *window)
 {
@@ -419,7 +419,7 @@ int main(void)
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
-    wallpaper = WallpaperLabLoad(0, 0xC0FFEEu, false);
+    wallpaper = GenerateVoronoiTexture((int)screen_max.x, (int)screen_max.y);
     GUI_Icons *icons    = GUI_GetIcons();
     win_tab_list[0]     = (GUI_Tab){ "General", NULL, WinTabGeneral };
     win_tab_list[1]     = (GUI_Tab){ "Themes", NULL, WinTabThemes };
@@ -454,10 +454,11 @@ int main(void)
             arranged_for = (Vector2){ screen_w, screen_h };
         }
 
-        WallpaperLabUpdate(&wallpaper, GetFrameTime());   // Its own texture: before the GUI buffer's
         BeginTextureMode(gui_state.buffer);
         ClearBackground(BLANK);     // Closed windows must not stay drawn
-        WallpaperLabDraw(&wallpaper, (int)screen_w, (int)screen_h);
+        // Tinted as in Broky: the Gray theme's darkest background
+        DrawTextureRec(wallpaper, GetSourceRec(wallpaper), (Vector2){ 0, 0 },
+            GUI_GetThemeColors(EGUI_ThemeColor_Gray).bg_color_3);
         GUI_BeginDraw(EGUI_Cursor_Default);
             // Frame order: the windows, then the controls outside them (drawn
             // over the windows), then GUI_EndDraw draws the overlay they
@@ -526,7 +527,7 @@ int main(void)
     }
 
     UnloadTexture(splash_texture);
-    WallpaperLabUnload(&wallpaper);
+    UnloadTexture(wallpaper);
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
     CloseWindow();

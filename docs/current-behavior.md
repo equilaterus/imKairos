@@ -225,8 +225,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - The GUI only knows its raylib window: no monitor regions or fullscreen
   modes (task 12) and no saved workspace (task 13).
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.
-- The smoke demo follows the frame order: Broky's generated wallpaper
-  (`examples/wallpaper.h`) as the background, windows (Inputs, Themes,
+- The smoke demo follows the frame order: Broky's Voronoi wallpaper
+  (`examples/voronoi.h`) as the background, windows (Inputs, Themes,
   Tabs, Buttons, Scroll, placed side by side until the first click, and a
   splash in the middle) between the bars (the Tabs window has a tab view per built-in theme), a top bar (dropdown opening below, buttons that open or
   raise the Buttons, Inputs and Tabs windows) and a bottom bar (dropdown

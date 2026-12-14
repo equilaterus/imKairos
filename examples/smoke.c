@@ -8,6 +8,19 @@
 // Splash shown as a window when the example starts, until the first click
 #define SPLASH_WINDOW_ID 1
 static Texture2D splash_texture;
+static Texture2D background_texture;
+static Rectangle desktop_panel;     // Under the global tabs' strip: the background
+
+// The background fills the desktop panel, cut to its shape (not letterboxed)
+static void DesktopBackground(void)
+{
+    Rectangle dst   = desktop_panel;
+    float scale     = FloatMax(dst.width / background_texture.width, dst.height / background_texture.height);
+    Rectangle src   = { 0, 0, dst.width / scale, dst.height / scale };
+    src.x           = (background_texture.width - src.width) / 2;
+    src.y           = (background_texture.height - src.height) / 2;
+    DrawTexturePro(background_texture, src, dst, (Vector2){ 0, 0 }, 0.0f, WHITE);
+}
 
 static void SplashContents(GUI_Window *window)
 {
@@ -222,6 +235,7 @@ static void DesktopCountersLine(void)
 
 static void DesktopHome(void)
 {
+    DesktopBackground();
     desktop_runs[0]++;
     GUI_GridForY(30);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Global tabs: the windows float over them");
@@ -230,6 +244,7 @@ static void DesktopHome(void)
 
 static void DesktopCounters(void)
 {
+    DesktopBackground();
     desktop_runs[1]++;
     GUI_GridForY(30);
     DesktopCountersLine();
@@ -239,6 +254,7 @@ static void DesktopCounters(void)
 
 static void DesktopAbout(void)
 {
+    DesktopBackground();
     desktop_runs[2]++;
     GUI_GridForY(30);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Broky GUI smoke demo");
@@ -414,6 +430,7 @@ int main(void)
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
+    background_texture = LoadTexture(BROKY_AI_ROOT "/background.png");
     GUI_Icons *icons    = GUI_GetIcons();
     desktop_tab_list[0] = (GUI_Tab){ "Home", &icons->Face, DesktopHome };
     desktop_tab_list[1] = (GUI_Tab){ "Counters", NULL, DesktopCounters };
@@ -454,9 +471,10 @@ int main(void)
             // everything
             // The demo's look (LOOK): Editor or Classic
             GUI_ResetStyleDefaults();
-            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_Gray), &desktop_tabs);  // In every look (user feedback)
             float strip_h           = GUI_TabStripHeight(GUI_GetFont());
             Rectangle window_limits = AddRect(desktop, 0, strip_h, 0, -strip_h);
+            desktop_panel           = window_limits;
+            GUI_TabView(GUI_MakeBoxColor(desktop, EGUI_ThemeColor_Gray), &desktop_tabs);  // In every look (user feedback)
             GUI_UpdateAndDrawWindows(window_limits);
             // F2 over anything: a window asks what to change and saves it to
             // tmp/docs for an agent ("process-feedback", see AGENTS.md)
@@ -520,6 +538,7 @@ int main(void)
     }
 
     UnloadTexture(splash_texture);
+    UnloadTexture(background_texture);
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
     CloseWindow();

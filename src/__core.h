@@ -697,10 +697,8 @@ typedef struct {
     int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
     // Feedback inspector
     GUI_InspectorTemp   inspector;
-    // Modal (GUI_BeginModal): it covers the screen and takes the input
-    bool                modal_open;                 // Drawn this frame or the last one: what is under it yields
-    bool                modal_drawn;                // GUI_BeginModal ran this frame; GUI_EndDraw closes it if not
-    bool                modal_drawing;              // Between GUI_BeginModal and GUI_EndModal: its controls take the mouse
+    // Modal (GUI_BeginModal): an overlay of its own that covers the screen
+    GUI_Overlay         modal;
     // Docking: the slot the dragged window left (it takes a swapped window), -1
     int                 dock_left_slot;
     // Docking: the edge between slots under the mouse or dragged (_dock.h)
@@ -789,7 +787,7 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
         return CheckCollisionPointRec(cursor, shape);   // The dropdown's own controls
     } else if (GUI_IsCursorOverOverlayOrModal()) {
         return false;                                   // Under the dropdown, or under the modal
-    } else if (GUI_CTX.temp->modal_drawing) {
+    } else if (GUI_CTX.temp->modal.is_drawing) {
         return CheckCollisionPointRec(cursor, shape);   // The modal's own controls: no window over them
     }
 

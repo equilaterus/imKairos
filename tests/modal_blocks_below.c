@@ -1,8 +1,8 @@
 // A modal (GUI_BeginModal), drawn after the windows, takes the mouse, the
 // wheel and the keyboard: under it a window does not move, raise nor scroll,
 // an input loses the focus and the keys, and a button outside the windows is
-// not pressed. Its own button is, and it dims what is under it. Once the
-// application stops drawing it, all of that works again.
+// not pressed. Its own button is, and it dims what is under it. Once
+// GUI_EndModal(true) closes it, all of that works again.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -16,7 +16,7 @@
 
 static GUI_State    gui_state;
 static GUI_Temp     gui_temp;
-static bool         modal_open      = false;
+static int          modal_owner;
 static int          below_presses   = 0;
 static int          modal_presses   = 0;
 static char         text[64]        = "";
@@ -43,10 +43,11 @@ static void Frame(void)
     GUI_ResetStyleDefaults();
         GUI_UpdateAndDrawWindows(GetScreenRect());
         GUI_ResetStyleDefaults();
-        if (modal_open) {
+        if (GUI_ModalOpenedBy(&modal_owner)) {
             GUI_BeginModal();
-                if (GUI_Button(GUI_MakeBox(modal_button), "Close", NULL)) modal_presses++;
-            GUI_EndModal();
+                bool close = GUI_Button(GUI_MakeBox(modal_button), "Close", NULL);
+                if (close) modal_presses++;
+            GUI_EndModal(close && modal_presses > 1);   // The first press stays open
         }
         if (GUI_Button(GUI_MakeBox(below_button), "Below", NULL)) below_presses++;
     GUI_EndDraw();
@@ -117,7 +118,7 @@ int main(void)
     Color before        = PixelAt(dim_point);
 
     // Open the modal
-    modal_open = true;
+    GUI_ModalOpenFor(&modal_owner);
     Frame();
     Frame();
     TEST_Expect("the input loses the focus", !GUI_IsFocused(text));
@@ -145,13 +146,12 @@ int main(void)
     Click((Vector2){ modal_button.x + 20, modal_button.y + 20 });
     Frame();
     TEST_Expect("the modal's button is pressed", modal_presses == 1);
-    TEST_Expect("a click does not close the modal", gui_temp.modal_open);
+    TEST_Expect("a click does not close the modal", GUI_ModalOpenedBy(&modal_owner));
 
-    // Closed: everything takes the input again
-    modal_open = false;
+    // GUI_EndModal(true) closes it: everything takes the input again
+    Click((Vector2){ modal_button.x + 20, modal_button.y + 20 });
     Frame();
-    Frame();
-    TEST_Expect("the modal closes when not drawn", !gui_temp.modal_open);
+    TEST_Expect("GUI_EndModal(true) closes it", !GUI_ModalOpenedBy(&modal_owner));
     Click((Vector2){ below_button.x + 20, below_button.y + 15 });
     Frame();
     TEST_Expect("once closed, the button is pressed", below_presses == 1);

@@ -78,10 +78,12 @@ Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Op
   resize, the wheel, dock edges) yields to the modal; its own controls take
   the mouse.
   Opening it drops the keyboard focus and closes an overlay opened under it.
-  A dropdown in the modal uses the one overlay slot as anywhere else;
-  `GUI_EndDraw` draws it over the modal. The modal does not take the slot:
-  it keeps whether it is open in `GUI_Temp`, and closes when the
-  application stops drawing it.
+  The modal follows the overlay's structure: an overlay of its own
+  (`GUI_Temp.modal`) opened for an owner (`GUI_ModalOpenFor`,
+  `GUI_ModalOpenedBy`), closed by `GUI_EndModal(close)` as `GUI_EndOverlay`
+  closes a dropdown, or by `GUI_EndDraw` when its owner was not drawn. A
+  dropdown in the modal uses the dropdown overlay as anywhere else;
+  `GUI_EndDraw` draws it over the modal.
 - Accept: a click, the wheel or a key under an open modal reach nothing
   but the modal; windows do not move, focus nor scroll under it; a
   dropdown in the modal opens over it and picks an item.

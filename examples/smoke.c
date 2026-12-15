@@ -74,7 +74,7 @@ static void InputWindowContents(GUI_Window *window)
 #define BUTTONS_WINDOW_ID 3
 static int buttons_pressed = 0;
 
-static bool demo_modal_open = false;
+static int demo_modal;     // The modal's owner (GUI_ModalOpenFor)
 
 static void ButtonsWindowContents(GUI_Window *window)
 {
@@ -84,7 +84,7 @@ static void ButtonsWindowContents(GUI_Window *window)
     snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
     if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Open modal", NULL))
-        demo_modal_open = true;
+        GUI_ModalOpenFor(&demo_modal);
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;
@@ -102,7 +102,7 @@ typedef struct {
 static const DemoLook LOOK = { EGUI_ThemeColor_Gray, EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky };
 
 // A modal over everything (GUI_BeginModal): nothing under it takes the
-// input until Close; its dropdown opens over it
+// input until Close (GUI_EndModal(true)); its dropdown opens over it
 static int  modal_menu_owner;
 static int  modal_menu_value = 0;
 static const GUI_MenuItem modal_menu_elements[] = {
@@ -133,9 +133,8 @@ static void DemoModal(void)
         GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &modal_menu_owner,
             GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
         GUI_GridNextY();
-        if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL))
-            demo_modal_open = false;
-    GUI_EndModal();
+        bool close = GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL);
+    GUI_EndModal(close);
 }
 
 // Window manager: the windows front to back (Order) and the selected one
@@ -677,7 +676,7 @@ int main(void)
             // Last, over the windows and the bars
             GUI_ResetStyleDefaults();
             GUI_SetThemeColors(LOOK.windows);
-            if (demo_modal_open) DemoModal();
+            if (GUI_ModalOpenedBy(&demo_modal)) DemoModal();
         GUI_EndDraw();
         EndTextureMode();
 

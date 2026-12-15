@@ -73,6 +73,7 @@ GUI_Temp GUI_MakeTempDefault(void)
         },
         .grid                       = GUI_MakeGrid(),
         .overlay                    = GUI_MakeOverlay(),
+        .modal                      = GUI_MakeOverlay(),
         .cursor                     = EGUI_Cursor_Default,
         .cursor_last                = (Vector2){ 0.0f, 0.0f },
         .cursor_current             = (Vector2){ 0.0f, 0.0f },
@@ -196,10 +197,10 @@ bool GUI_IsCurrentWindowTarget(int window_id)
 bool GUI_IsCursorOverOverlayOrModal(void)
 {
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
-    Rectangle shape     = GUI_CTX.temp->overlay.final_shape;
-    bool is_cursor_over = CheckCollisionPointRec(cursor, shape);
+    GUI_Overlay *modal  = &GUI_CTX.temp->modal;
+    bool is_cursor_over = CheckCollisionPointRec(cursor, GUI_CTX.temp->overlay.final_shape);
     // An open modal covers the screen, but for its own controls
-    bool under_modal    = GUI_CTX.temp->modal_open && !GUI_CTX.temp->modal_drawing;
+    bool under_modal    = !modal->is_drawing && CheckCollisionPointRec(cursor, modal->final_shape);
     return is_cursor_over || under_modal;
 }
 
@@ -253,6 +254,7 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
 
     GUI_CTX.temp->control_focus_drawn = false;
     GUI_CTX.temp->overlay.owner_drawn = false;
+    GUI_CTX.temp->modal.owner_drawn   = false;
 
     // Feedback inspector: F2 picks what was under the mouse last frame
     GUI_CTX.temp->inspector.cursor_over_last  = GUI_CTX.temp->inspector.cursor_over;
@@ -289,9 +291,8 @@ void GUI_EndDraw(void)
     bool owner_drawn    = GUI_CTX.temp->overlay.owner_drawn;
     if (closing || (open && !owner_drawn)) GUI_OverlayClose();
     GUI_DrawOverlay();
-    // A modal the application did not draw this frame is closed
-    GUI_CTX.temp->modal_open    = GUI_CTX.temp->modal_drawn;
-    GUI_CTX.temp->modal_drawn   = false;
+    // Same for a modal
+    if (GUI_CTX.temp->modal.id_ptr != NULL && !GUI_CTX.temp->modal.owner_drawn) GUI_ModalClose();
 
     EndBlendMode();
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);

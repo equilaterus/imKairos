@@ -21,8 +21,11 @@ Vector2         GUI_OverlayFitOffset(Rectangle shape);
 bool            GUI_OverlayIsDrawing(void);
 void            GUI_BeginOverlay(bool force_overflow, bool restore_grid);
 void            GUI_EndOverlay(Rectangle final_shape);
+bool            GUI_ModalOpenedBy(const void* owner_id);
+void            GUI_ModalOpenFor(const void* id);
+void            GUI_ModalClose(void);
 void            GUI_BeginModal(void);
-void            GUI_EndModal(void);
+void            GUI_EndModal(bool close);
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
@@ -183,29 +186,49 @@ void GUI_EndOverlay(Rectangle final_shape)
     GUI_CTX.temp->overlay.is_drawing = false;
 }
 
-// A full-screen modal: call it after GUI_UpdateAndDrawWindows, so it is drawn
-// over every window, and every frame while it is open; it closes when the
-// application stops drawing it. It dims the screen and resets the grid to
-// it. Until it closes nothing under it takes the mouse, the wheel or the
-// keyboard (GUI_IsCursorOverOverlayOrModal is true outside its Begin / End); its
-// own controls do, and a dropdown in it opens over it.
+// MODAL: a full-screen overlay of its own (GUI_Temp.modal), so a dropdown
+// in it still has the overlay. The application opens it for an owner and,
+// while GUI_ModalOpenedBy, draws it after GUI_UpdateAndDrawWindows, so it is
+// over every window. Until it closes nothing under it takes the mouse, the
+// wheel or the keyboard (GUI_IsCursorOverOverlayOrModal); its own controls
+// do. GUI_EndModal(close) closes it, as GUI_EndOverlay closes a dropdown;
+// GUI_EndDraw also closes it if its owner was not drawn.
+bool GUI_ModalOpenedBy(const void* owner_id)
+{
+    return GUI_CTX.temp->modal.id_ptr == owner_id;
+}
+
+// Opens the modal: what is under it loses the keyboard and its dropdown
+void GUI_ModalOpenFor(const void* id)
+{
+    Assert(id != NULL);
+    GUI_CTX.temp->modal.id_ptr      = id;
+    GUI_CTX.temp->control_focus_ptr = NULL;
+    GUI_OverlayClose();
+}
+
+void GUI_ModalClose(void)
+{
+    GUI_CTX.temp->modal = GUI_MakeOverlay();
+}
+
 void GUI_BeginModal(void)
 {
-    GUI_Temp *temp = GUI_CTX.temp;
-    if (!temp->modal_open) {
-        // Opens: what is under it loses the keyboard and its dropdown
-        temp->control_focus_ptr = NULL;
-        if (temp->overlay.id_ptr != NULL) GUI_OverlayClose();
-    }
-    temp->modal_open    = true;
-    temp->modal_drawn   = true;
-    temp->modal_drawing = true;
+    GUI_Overlay *modal  = &GUI_CTX.temp->modal;
+    Assert(modal->id_ptr != NULL);
+    modal->owner_drawn  = true;
+    modal->is_drawing   = true;
     DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_MODAL_DIM));
     GUI_GridResetForScreen();
 }
 
-void GUI_EndModal(void)
+void GUI_EndModal(bool close)
 {
-    GUI_CTX.temp->modal_drawing = false;
+    if (close) {
+        GUI_ModalClose();
+    } else {
+        GUI_CTX.temp->modal.final_shape = GetScreenRect();
+        GUI_CTX.temp->modal.is_drawing  = false;
+    }
 }
 #endif

@@ -157,16 +157,20 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   Tests: `window_wheel_target.c`, `window_wheel_under_overlay.c`,
   `input_multiline_wheel.c`, `tabs_overflow.c`, `input_focus.c`,
   `input_focus_owner_gone.c`, `modal_blocks_below.c`.
-- A modal (`GUI_BeginModal` / `GUI_EndModal`, `_overlay.h`), drawn every
-  frame while it is open, after the windows: it dims the screen with black
-  at `GUI_MODAL_DIM` alpha and resets the grid to the screen. It does not
-  take the overlay slot: `GUI_Temp.modal_open` makes
-  `GUI_IsCursorOverOverlayOrModal` true outside its Begin / End, so everything
-  that yields to an overlay yields to it (controls, window move, focus,
-  z order, resize, the wheel, dock edges). Its controls take the mouse
-  over the windows. Opening it drops the focus and closes an open
-  overlay; a dropdown in it opens over it (`GUI_EndDraw` draws it). It
-  closes when a frame does not draw it (`modal_dropdown.c`).
+- A modal (`GUI_ModalOpenFor`, `GUI_ModalOpenedBy`, `GUI_BeginModal`,
+  `GUI_EndModal(close)`, `GUI_ModalClose`, `_overlay.h`): an overlay of its
+  own (`GUI_Temp.modal`, a `GUI_Overlay`) that covers the screen, so a
+  dropdown in it still has the overlay slot (`GUI_EndDraw` draws it over
+  the modal). While it is open for its owner the application draws it after
+  the windows; it dims the screen with black at `GUI_MODAL_DIM` alpha and
+  resets the grid to the screen. Its `final_shape` is the screen, so
+  `GUI_IsCursorOverOverlayOrModal` is true outside its Begin / End and
+  everything that yields to an overlay yields to it (controls, window move,
+  focus, z order, resize, the wheel, dock edges); its controls take the
+  mouse over the windows. Opening it drops the focus and closes an open
+  dropdown. `GUI_EndModal(true)` closes it, as `GUI_EndOverlay` closes a
+  dropdown, and `GUI_EndDraw` closes it when its owner was not drawn
+  (`modal_dropdown.c`).
 - `GUI_TabView` draws a tab strip and a panel, and runs only the contents
   callback of the selected tab, on a grid reset to the panel; the caller's
   grid and style are restored. The panel grows to contents taller than the box (their height from

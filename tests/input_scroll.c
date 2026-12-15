@@ -2,7 +2,7 @@
 // only scrolls when the caret leaves the middle 80% of the visible width, so
 // a long text is navigated to both ends without jumps. The caret stays
 // visible after keys, mouse drags, typing, pasting and resizing, and clicks
-// land on the glyph drawn under the mouse.
+// land on the glyph drawn under the mouse. Refocused, it keeps its scroll.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -210,10 +210,12 @@ int main(void)
     shape.width = 120;  Frame();
     ExpectVisible("narrow again");
 
-    // Another input starts unscrolled
+    // Refocused, the input keeps the scroll it had (task 16-C): a click at its
+    // left edge lands on the glyph drawn there, not on the first one
+    float kept = Scroll();
     TEST_Click((Vector2){ 10, 400 }); Frame();
     TEST_Click((Vector2){ shape.x + 5, shape.y + 15 }); Frame();
-    ExpectScroll("refocused input starts unscrolled", Scroll() == 0 && Caret() == 0);
+    ExpectScroll("refocused input keeps its scroll", kept > 0 && Scroll() > 0 && Caret() > 0);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

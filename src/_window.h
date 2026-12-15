@@ -311,7 +311,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     // Conditions
     bool no_window_action       = GUI_CTX.temp->window_current_action == EGUI_WindowAction_None;
     bool is_window_target       = GUI_IsCurrentWindowTarget(window->id);
-    bool is_cursor_overlay      = GUI_IsCursorOverOverlay();
+    bool is_cursor_overlay      = GUI_IsCursorOverOverlayOrModal();
     bool is_focusable           = no_window_action && is_window_target && is_cursor_overlay == false;
     bool is_cursor_over         = CheckCollisionPointRec(mouse, window->shape);
     bool is_cursor_over_panel   = is_focusable && CheckCollisionPointRec(mouse, shape_panel);
@@ -490,7 +490,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
     GUI_CleanAndPrepareZIndex();
 
     // This variable allows to set force the z_index during the current frame
-    bool is_cursor_overlay = GUI_IsCursorOverOverlay();
+    bool is_cursor_overlay = GUI_IsCursorOverOverlayOrModal();
     bool force_z_index      = state->force_z_index > 0;
     // An edge between docked slots under the mouse takes the press (_dock.h)
     bool on_dock_split      = GUI_UpdateDockSplit(limits);

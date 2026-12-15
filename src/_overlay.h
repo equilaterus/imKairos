@@ -187,7 +187,7 @@ void GUI_EndOverlay(Rectangle final_shape)
 // over every window, and every frame while it is open; it closes when the
 // application stops drawing it. It dims the screen and resets the grid to
 // it. Until it closes nothing under it takes the mouse, the wheel or the
-// keyboard (GUI_IsCursorOverOverlay is true outside its Begin / End); its
+// keyboard (GUI_IsCursorOverOverlayOrModal is true outside its Begin / End); its
 // own controls do, and a dropdown in it opens over it.
 void GUI_BeginModal(void)
 {

@@ -757,7 +757,7 @@ void            GUI_AfterWindowContents(GUI_Window* window);
 // > CURSOR
 bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
-bool            GUI_IsCursorOverOverlay(void);
+bool            GUI_IsCursorOverOverlayOrModal(void);
 bool            GUI_IsDoubleClick(void);
 bool            GUI_IsFocused(const void *owner);
 void            GUI_SetFocus(void *owner);
@@ -783,13 +783,14 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     GUI_State *state    = GUI_CTX.state;
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
 
-    // Overlay
+    // Overlay and modal, in drawing order: an open dropdown is over the
+    // modal, the modal over every window
     if (GUI_OverlayIsDrawing()) {
-        return CheckCollisionPointRec(cursor, shape);
-    } else if (GUI_IsCursorOverOverlay()) {
-        return false;
+        return CheckCollisionPointRec(cursor, shape);   // The dropdown's own controls
+    } else if (GUI_IsCursorOverOverlayOrModal()) {
+        return false;                                   // Under the dropdown, or under the modal
     } else if (GUI_CTX.temp->modal_drawing) {
-        return CheckCollisionPointRec(cursor, shape);   // Over every window
+        return CheckCollisionPointRec(cursor, shape);   // The modal's own controls: no window over them
     }
 
     // Outside a window

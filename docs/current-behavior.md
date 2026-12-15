@@ -15,7 +15,7 @@ backlog still has to add; it is not a bug list.
 | Context | `GUI_MakeStateDefault`, `GUI_UnloadState`, `GUI_MakeTempDefault`, `GUI_SetContext`, `GUI_GetState`, `GUI_GetSetup` | [gui.h:27-101](../src/gui.h#L27-L101) |
 | Setup | `GUI_LoadSetupDefault`, `GUI_UnloadSetup` | [_setup.h:496-540](../src/_setup.h#L496-L540) |
 | Frame | `GUI_BeginDraw`, `GUI_EndDraw`, `GUI_ResetStyleDefaults` | [gui.h:165-193](../src/gui.h#L165-L193) |
-| Cursor queries | `GUI_IsCursorOverGui`, `GUI_IsCurrentWindowTarget`, `GUI_IsCursorOverOverlay` | [gui.h:140-161](../src/gui.h#L140-L161) |
+| Cursor queries | `GUI_IsCursorOverGui`, `GUI_IsCurrentWindowTarget`, `GUI_IsCursorOverOverlayOrModal` | [gui.h:140-161](../src/gui.h#L140-L161) |
 | Focus | `GUI_IsFocused`, `GUI_SetFocus`: whether a control has the keyboard, and giving it | [gui.h](../src/gui.h) |
 | Setup | `GUI_LoadSetupDefault`, fonts, theme colors, icons, cursors | [_setup.h](../src/_setup.h) |
 | Grid layout | `GUI_GridReset*`, `GUI_GridFor*`, `GUI_GridAt`, `GUI_GridBetween`, `GUI_GridNext*` | [_grid.h:12-36](../src/_grid.h#L12-L36) |
@@ -161,7 +161,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   frame while it is open, after the windows: it dims the screen with black
   at `GUI_MODAL_DIM` alpha and resets the grid to the screen. It does not
   take the overlay slot: `GUI_Temp.modal_open` makes
-  `GUI_IsCursorOverOverlay` true outside its Begin / End, so everything
+  `GUI_IsCursorOverOverlayOrModal` true outside its Begin / End, so everything
   that yields to an overlay yields to it (controls, window move, focus,
   z order, resize, the wheel, dock edges). Its controls take the mouse
   over the windows. Opening it drops the focus and closes an open

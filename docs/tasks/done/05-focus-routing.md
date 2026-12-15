@@ -73,9 +73,10 @@ Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Op
   after `GUI_UpdateAndDrawWindows`, so it is over every window (they are
   drawn in z order before it). It dims the screen with a translucent
   backdrop and lays out on the screen's grid. While it is open,
-  `GUI_IsCursorOverOverlay()` is true but while the modal draws, so all that
-  yields to an overlay (controls, window move, focus, z order, resize, the
-  wheel, dock edges) yields to the modal; its own controls take the mouse.
+  `GUI_IsCursorOverOverlayOrModal()` is true but while the modal draws, so
+  all that yields to an overlay (controls, window move, focus, z order,
+  resize, the wheel, dock edges) yields to the modal; its own controls take
+  the mouse.
   Opening it drops the keyboard focus and closes an overlay opened under it.
   A dropdown in the modal uses the one overlay slot as anywhere else;
   `GUI_EndDraw` draws it over the modal. The modal does not take the slot:

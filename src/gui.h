@@ -163,7 +163,7 @@ void GUI_AfterWindowContents(GUI_Window* window)
     bool vertical_scroll    = window->workspace.height < window->content_height;
     bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape) &&
                               GUI_IsCurrentWindowTarget(window->id) && // Not under another window
-                              !GUI_IsCursorOverOverlay();              // Nor under an open overlay
+                              !GUI_IsCursorOverOverlayOrModal();       // Nor under an open overlay or a modal
     if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
         float wheel = GetMouseWheelMove();
         if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
@@ -193,7 +193,7 @@ bool GUI_IsCurrentWindowTarget(int window_id)
     return no_target || is_target;
 }
 
-bool GUI_IsCursorOverOverlay(void)
+bool GUI_IsCursorOverOverlayOrModal(void)
 {
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
     Rectangle shape     = GUI_CTX.temp->overlay.final_shape;

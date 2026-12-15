@@ -50,7 +50,8 @@ Status: done (#87, at the user's request before 05; `tests/input_scroll_kept.c`,
   (a multiline input) back to the top. An input's scroll lived only in
   `GUI_FocusStatus`, so an input without focus was drawn unscrolled.
 - Done: `GUI_State.input_scrolls` keeps the scroll of up to
-  `GUI_INPUT_SCROLLS` inputs by text buffer (the oldest entry is reused).
+  `GUI_INPUT_SCROLLS` (256) inputs by text buffer (the least recently focused
+  entry is reused, `tests/input_scroll_lru.c`).
   The focused input saves its scroll there every frame; without focus,
   `GUI_DrawInput` draws it where it was left (kept inside its text); when it
   gets the focus again it takes that scroll back, so the click lands on the

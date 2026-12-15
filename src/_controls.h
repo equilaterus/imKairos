@@ -833,14 +833,20 @@ static void GUI_DrawHighlightedText(char *text, Vector2 position, GUI_Highlight 
 // entry (reusing the oldest) if it has none, else NULL
 static GUI_InputScroll *GUI_InputScrollOf(const char *buffer, bool create)
 {
-    GUI_State *state = GUI_CTX.state;
-    for (int i = 0; i < GUI_INPUT_SCROLLS; i++) {
-        if (state->input_scrolls[i].buffer == buffer) return &state->input_scrolls[i];
+    // `create` (the focused input): its entry, or the least recently focused
+    GUI_State       *state  = GUI_CTX.state;
+    GUI_InputScroll *oldest = &state->input_scrolls[0];
+    GUI_InputScroll *entry  = NULL;
+    for (int i = 0; i < GUI_INPUT_SCROLLS && entry == NULL; i++) {
+        if (state->input_scrolls[i].buffer == buffer) entry = &state->input_scrolls[i];
+        else if (state->input_scrolls[i].used < oldest->used) oldest = &state->input_scrolls[i];
     }
-    if (!create) return NULL;
-    GUI_InputScroll *entry  = &state->input_scrolls[state->input_scroll_next];
-    state->input_scroll_next = (state->input_scroll_next + 1) % GUI_INPUT_SCROLLS;
-    *entry                  = (GUI_InputScroll){ buffer, 0, 0 };
+    if (!create) return entry;
+    if (entry == NULL) {
+        entry   = oldest;
+        *entry  = (GUI_InputScroll){ buffer, 0, 0, 0 };
+    }
+    entry->used = ++state->input_scroll_clock;
     return entry;
 }
 

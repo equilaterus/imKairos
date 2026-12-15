@@ -508,11 +508,12 @@ typedef struct {
 
 // The scroll of an input's text, kept while it is not focused (GUI_State):
 // back on its text when it gets the focus again
-#define GUI_INPUT_SCROLLS 32
+#define GUI_INPUT_SCROLLS 256
 typedef struct {
     const char      *buffer;                        // The input's text: its key
     float           scroll_x;
     float           scroll_y;
+    unsigned        used;                           // Last focused (GUI_State.input_scroll_clock); 0 if free
 } GUI_InputScroll;
 
 typedef struct {
@@ -564,10 +565,10 @@ typedef struct {
     int             open_list[GUI_MAX_OPEN_WINS];
     // The slots windows dock in (_dock.h); Free (the default) has none
     EGUI_DockLayout dock_layout;
-    // Scroll of the inputs while not focused, by text (GUI_Input); the oldest
-    // entry is reused
+    // Scroll of the inputs while not focused, by text (GUI_Input); the least
+    // recently focused entry is reused
     GUI_InputScroll input_scrolls[GUI_INPUT_SCROLLS];
-    int             input_scroll_next;
+    unsigned        input_scroll_clock;
 } GUI_State;
 
 

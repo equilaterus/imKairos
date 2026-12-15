@@ -18,11 +18,27 @@ static GUI_State    gui_state;
 static GUI_Temp     gui_temp;
 static Rectangle    limits  = { 0, 40, 800, 360 };
 
-// An editor: a side bar on the left, the main area, a panel under it
-static const GUI_DockLayout ide = { "IDE", 4, 3, 3, {
-    { "side",   0, 0, 0, 2 },
-    { "main",   1, 0, 3, 1 },
-    { "panel",  1, 2, 3, 2 } } };
+// An editor on 4 columns x 3 rows: a side bar on the left, the main area, a
+// panel under it
+//
+//            col 0   col 1   col 2   col 3
+//          +-------+-----------------------+
+//  row 0   |       |                       |
+//  row 1   | side  |         main          |
+//          |       +-----------------------+
+//  row 2   |       |         panel         |
+//          +-------+-----------------------+
+static const GUI_DockLayout ide = {
+    .name       = "IDE",
+    .columns    = 4,
+    .rows       = 3,
+    .slot_count = 3,
+    .slots      = {
+        { .id = "side",     .x = 0, .y = 0,     .x_end = 0, .y_end = 2 },
+        { .id = "main",     .x = 1, .y = 0,     .x_end = 3, .y_end = 1 },
+        { .id = "panel",    .x = 1, .y = 2,     .x_end = 3, .y_end = 2 },
+    },
+};
 
 static void Contents(GUI_Window *window) { (void)window; }
 

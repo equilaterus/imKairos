@@ -93,12 +93,35 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
-// The demo's own dock layout (GUI_SetDockLayoutCustom), on a grid of 4 x 3
-// cells: a side bar on the left, the main area, a panel under it
-static const GUI_DockLayout EditorDockLayout = { "Editor", 4, 3, 3, {
-    { "side",   0, 0, 0, 2 },
-    { "main",   1, 0, 3, 1 },
-    { "panel",  1, 2, 3, 2 } } };
+// The demo's own dock layout (GUI_SetDockLayoutCustom, docs/integration.md):
+// a grid of 4 columns x 3 rows over the windows' limits; each slot is the
+// rectangle of cells from its first cell (x, y) to its last (x_end, y_end),
+// both included. Cells count from 0:
+//
+//            col 0   col 1   col 2   col 3
+//          +-------+-----------------------+
+//  row 0   |       |                       |
+//  row 1   | side  |         main          |
+//          |       +-----------------------+
+//  row 2   |       |         panel         |
+//          +-------+-----------------------+
+//
+// The slots are numbered in order (0 side, 1 main, 2 panel): GUI_DockWindow
+// takes that number.
+static const GUI_DockLayout EditorDockLayout = {
+    .name       = "Editor",
+    .columns    = 4,
+    .rows       = 3,
+    .slot_count = 3,
+    .slots      = {
+        // Column 0, every row
+        { .id = "side",     .x = 0, .y = 0,     .x_end = 0, .y_end = 2 },
+        // Columns 1 to 3, rows 0 and 1
+        { .id = "main",     .x = 1, .y = 0,     .x_end = 3, .y_end = 1 },
+        // Columns 1 to 3, row 2
+        { .id = "panel",    .x = 1, .y = 2,     .x_end = 3, .y_end = 2 },
+    },
+};
 
 // The demo's look (user feedback: Gray with Charcoal): the windows Gray, the
 // navigation (top bar, window bar, tabs) Charcoal; the highlight of the front

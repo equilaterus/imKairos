@@ -164,7 +164,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   the modal). While it is open for its owner the application draws it after
   the windows; it dims the screen with black at `GUI_MODAL_DIM` alpha and
   resets the grid to the screen. Its `final_shape` is the screen, so
-  `GUI_IsCursorOverOverlayOrModal` is true outside its Begin / End and
+  `GUI_IsCursorOverOverlayOrModal` (what is drawn over the current layer:
+  windows, then the modal, then the dropdown) is true under it and
   everything that yields to an overlay yields to it (controls, window move,
   focus, z order, resize, the wheel, dock edges); its controls take the
   mouse over the windows. Opening it drops the focus and closes an open

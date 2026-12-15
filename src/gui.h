@@ -196,12 +196,14 @@ bool GUI_IsCurrentWindowTarget(int window_id)
 
 bool GUI_IsCursorOverOverlayOrModal(void)
 {
+    // Only what is drawn over the current layer: the windows, then the
+    // modal, then the dropdown
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
-    GUI_Overlay *modal  = &GUI_CTX.temp->modal;
-    bool is_cursor_over = CheckCollisionPointRec(cursor, GUI_CTX.temp->overlay.final_shape);
-    // An open modal covers the screen, but for its own controls
-    bool under_modal    = !modal->is_drawing && CheckCollisionPointRec(cursor, modal->final_shape);
-    return is_cursor_over || under_modal;
+    bool over_dropdown  = !GUI_OverlayIsDrawing() &&
+                          CheckCollisionPointRec(cursor, GUI_CTX.temp->overlay.final_shape);
+    bool over_modal     = !GUI_OverlayIsDrawing() && !GUI_ModalIsDrawing() &&
+                          CheckCollisionPointRec(cursor, GUI_CTX.temp->modal.final_shape);
+    return over_dropdown || over_modal;
 }
 
 // True in the frame of a second left click at the same place (within 4 px)
@@ -286,13 +288,9 @@ void GUI_EndDraw(void)
     GUI_CTX.temp->cursor_last = GUI_CTX.temp->cursor_current;
     // An overlay whose owner was not drawn this frame closes: it would stay
     // as an area that is not drawn but covers what is under it
-    bool closing        = GUI_CTX.temp->overlay.closing;
-    bool open           = GUI_CTX.temp->overlay.id_ptr != NULL;
-    bool owner_drawn    = GUI_CTX.temp->overlay.owner_drawn;
-    if (closing || (open && !owner_drawn)) GUI_OverlayClose();
+    if (GUI_OverlayOwnerGone(&GUI_CTX.temp->overlay))   GUI_OverlayClose();
+    if (GUI_OverlayOwnerGone(&GUI_CTX.temp->modal))     GUI_ModalClose();
     GUI_DrawOverlay();
-    // Same for a modal
-    if (GUI_CTX.temp->modal.id_ptr != NULL && !GUI_CTX.temp->modal.owner_drawn) GUI_ModalClose();
 
     EndBlendMode();
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);

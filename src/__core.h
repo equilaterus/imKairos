@@ -772,6 +772,7 @@ void            GUI_BeginInnerControlScissor(Rectangle shape, float border, floa
 
 // > FORWARD DECLARATIONS
 bool            GUI_OverlayIsDrawing(void);
+bool            GUI_ModalIsDrawing(void);
 GUI_Window*     GUI_GetWindow(int id);
 // < FROM _SUBMODULES
 
@@ -781,14 +782,12 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     GUI_State *state    = GUI_CTX.state;
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
 
-    // Overlay and modal, in drawing order: an open dropdown is over the
-    // modal, the modal over every window
-    if (GUI_OverlayIsDrawing()) {
-        return CheckCollisionPointRec(cursor, shape);   // The dropdown's own controls
-    } else if (GUI_IsCursorOverOverlayOrModal()) {
-        return false;                                   // Under the dropdown, or under the modal
-    } else if (GUI_CTX.temp->modal.is_drawing) {
-        return CheckCollisionPointRec(cursor, shape);   // The modal's own controls: no window over them
+    // Overlay and modal: nothing under them takes the mouse; their own
+    // controls do, over every window
+    if (GUI_IsCursorOverOverlayOrModal()) {
+        return false;
+    } else if (GUI_OverlayIsDrawing() || GUI_ModalIsDrawing()) {
+        return CheckCollisionPointRec(cursor, shape);
     }
 
     // Outside a window

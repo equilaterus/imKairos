@@ -19,11 +19,13 @@ void            GUI_OverlaySetFinalShape(Rectangle shape);
 void            GUI_OverlaySetOwnerShape(Rectangle shape);
 Vector2         GUI_OverlayFitOffset(Rectangle shape);
 bool            GUI_OverlayIsDrawing(void);
+bool            GUI_OverlayOwnerGone(const GUI_Overlay *overlay);
 void            GUI_BeginOverlay(bool force_overflow, bool restore_grid);
 void            GUI_EndOverlay(Rectangle final_shape);
 bool            GUI_ModalOpenedBy(const void* owner_id);
 void            GUI_ModalOpenFor(const void* id);
 void            GUI_ModalClose(void);
+bool            GUI_ModalIsDrawing(void);
 void            GUI_BeginModal(void);
 void            GUI_EndModal(bool close);
 
@@ -157,6 +159,14 @@ bool GUI_OverlayIsDrawing(void)
     return GUI_CTX.temp->overlay.is_drawing;
 }
 
+// An open overlay (a dropdown or the modal) to close in GUI_EndDraw: closing
+// (the wheel), or its owner was not drawn this frame
+bool GUI_OverlayOwnerGone(const GUI_Overlay *overlay)
+{
+    bool open = overlay->id_ptr != NULL;
+    return overlay->closing || (open && !overlay->owner_drawn);
+}
+
 void GUI_BeginOverlay(bool force_overflow, bool restore_grid)
 {
     GUI_Overlay *overlay    = &GUI_CTX.temp->overlay;
@@ -210,6 +220,11 @@ void GUI_ModalOpenFor(const void* id)
 void GUI_ModalClose(void)
 {
     GUI_CTX.temp->modal = GUI_MakeOverlay();
+}
+
+bool GUI_ModalIsDrawing(void)
+{
+    return GUI_CTX.temp->modal.is_drawing;
 }
 
 void GUI_BeginModal(void)

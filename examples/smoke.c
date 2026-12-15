@@ -686,7 +686,7 @@ int main(void)
             snprintf(layout_label, sizeof(layout_label), "Layout: %s", GUI_GetDockLayout(gui_state.dock_layout)->name);
             if (GUI_Button(GUI_MakeBox((Rectangle){ 790, 5, 220, 30 }), layout_label, NULL)) {
                 EGUI_DockLayout layout = gui_state.dock_layout;
-                if (layout == EGUI_DockLayout_TopMain)      GUI_SetDockLayoutCustom(&EditorDockLayout);
+                if (layout == EGUI_DockLayout_Count - 1)    GUI_SetDockLayoutCustom(&EditorDockLayout);
                 else if (layout == EGUI_DockLayout_Custom)  GUI_SetDockLayout(EGUI_DockLayout_Free);
                 else                                        GUI_SetDockLayout((EGUI_DockLayout)(layout + 1));
             }

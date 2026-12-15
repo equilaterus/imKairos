@@ -482,6 +482,7 @@ typedef enum {
     EGUI_DockLayout_Grid2x2,        // top_left, top_right, bottom_left, bottom_right
     EGUI_DockLayout_ThreeColumns,   // left, center, right
     EGUI_DockLayout_LeftMain,       // main (left 2/3), top_right, bottom_right
+    EGUI_DockLayout_RightMain,      // main (right 2/3), top_left, bottom_left
     EGUI_DockLayout_TopMain,        // main (top 2/3), bottom_left, bottom_right
     EGUI_DockLayout_Count,
     EGUI_DockLayout_Custom          // The application's (GUI_SetDockLayoutCustom), not a built-in one

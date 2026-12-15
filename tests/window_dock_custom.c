@@ -1,9 +1,9 @@
 // Dock layouts on the grid (07-D): a layout is columns x rows of grid cells
-// and each slot a range of them. The built-in ones keep their slots; an
-// application sets its own (GUI_SetDockLayoutCustom), a window docks in its
-// slots and an edge between them resizes; an invalid one (cells outside the
-// grid, an empty range, too many slots, no columns) is rejected and the
-// current layout stays.
+// and each slot a range of them. The built-in ones keep their slots (Right
+// main mirrors Left main); an application sets its own
+// (GUI_SetDockLayoutCustom), a window docks in its slots and an edge between
+// them resizes; an invalid one (cells outside the grid, an empty range, too
+// many slots, no columns) is rejected and the current layout stays.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -88,6 +88,13 @@ int main(void)
     TEST_Expect("left main: main is two thirds", SameRect(GUI_GetDockSlotShape(0, limits), (Rectangle){ 0, 40, 533, 360 }));
     TEST_Expect("left main: top right", SameRect(GUI_GetDockSlotShape(1, limits), (Rectangle){ 533, 40, 267, 180 }));
     TEST_Expect("left main: bottom right", SameRect(GUI_GetDockSlotShape(2, limits), (Rectangle){ 533, 220, 267, 180 }));
+
+    // Right main, its mirror: main on the right, two slots on the left
+    GUI_SetDockLayout(EGUI_DockLayout_RightMain);
+    TEST_ExpectString("right main: its name", GUI_GetDockLayout(gui_state.dock_layout)->name, "Right main");
+    TEST_Expect("right main: main is two thirds", SameRect(GUI_GetDockSlotShape(0, limits), (Rectangle){ 267, 40, 533, 360 }));
+    TEST_Expect("right main: top left", SameRect(GUI_GetDockSlotShape(1, limits), (Rectangle){ 0, 40, 267, 180 }));
+    TEST_Expect("right main: bottom left", SameRect(GUI_GetDockSlotShape(2, limits), (Rectangle){ 0, 220, 267, 180 }));
 
     // A custom layout
     TEST_Expect("the custom layout is set", GUI_SetDockLayoutCustom(&ide));

@@ -22,8 +22,8 @@ buttons of `examples/smoke.c`)
 
 - Done: `src/_dock.h`. The built-in layouts of `simpler`
   (`EGUI_DockLayout`: Free, Single, TwoColumns, TwoRows, Grid2x2,
-  ThreeColumns, LeftMain, TopMain), `GUI_SetDockLayout` (windows in slots the
-  new layout lacks float again), `GUI_GetDockSlotShape` (whole pixels, so
+  ThreeColumns, LeftMain, TopMain) and RightMain, Left main's mirror (#93),
+  `GUI_SetDockLayout` (windows in slots the new layout lacks float again), `GUI_GetDockSlotShape` (whole pixels, so
   neighbor slots share their edge), `GUI_GetDockedWindow`,
   `GUI_DockWindow` (a window already in the slot takes the docked window's
   previous slot, or floats), `GUI_UndockWindow` (returns the shape it had

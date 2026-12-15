@@ -122,6 +122,21 @@ const GUI_DockLayout *GUI_GetDockLayout(EGUI_DockLayout layout)
             },
         },
 
+        // +--------------+-----------+
+        // |   top_left   |           |
+        // +--------------+   main    |
+        // | bottom_left  |           |
+        // +--------------+-----------+
+        [EGUI_DockLayout_RightMain] = {
+            .name       = "Right main",
+            .columns    = 3,   .rows = 2,   .slot_count = 3,
+            .slots = {
+                { .id = "main",         .x = 1, .y = 0,     .x_end = 2, .y_end = 1 },
+                { .id = "top_left",     .x = 0, .y = 0,     .x_end = 0, .y_end = 0 },
+                { .id = "bottom_left",  .x = 0, .y = 1,     .x_end = 0, .y_end = 1 },
+            },
+        },
+
         // +-------------+--------------+
         // |                            |
         // |            main            |

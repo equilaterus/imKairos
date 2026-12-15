@@ -103,8 +103,8 @@ In order of priority (the task number):
   fullscreen modes and one window over several monitors, as `simpler`.
 - [13 — Built-in workspace persistence](13-workspace-persistence.md): save
   and restore windows, docking (07-G), monitors and theme; after 07 and 12.
-- [20 — Code editor](20-code-editor.md): syntax highlighting in multiline
-  inputs and a dark editor window. Numbered after the low priority tasks so
+- [20 — Code editor](20-code-editor.md): `GUI_Editor`, a multiline input of
+  code highlighted line by line, and a dark editor window. Numbered after the low priority tasks so
   that 14 to 19 keep their numbers; 20-A done before 05 at the user's
   request.
 

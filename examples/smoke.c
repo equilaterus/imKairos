@@ -5,7 +5,6 @@
 #include "global.h"
 #include "gui.h"
 #include "voronoi.h"
-#include "highlight_c.h"
 
 // Splash: the ImKairos image over everything when the example starts (not a
 // window); it fades out by itself, or at once with a click
@@ -341,7 +340,7 @@ static GUI_WindowOpt TabsWindowOpt(void)
 }
 
 // A code editor: a multiline input of C in the dark editor theme, with
-// syntax highlighting (highlight_c.h)
+// syntax highlighting (GUI_Editor)
 #define EDITOR_WINDOW_ID 8
 static char editor_text[4096] =
     "#pragma once\n"
@@ -368,9 +367,8 @@ static void EditorWindowContents(GUI_Window *window)
     (void)window;
     GUI_GridForXY(0, 0, 0);
     GUI_Box box         = GUI_MakeBox(GUI_GridNextY());
-    box.opt.highlight   = HighlightC;
     box.opt.font        = EGUI_Font_Default;     // Unifont: monospaced, the columns line up
-    GUI_Input(box, editor_text, editor_text, sizeof(editor_text), EGUI_Input_Multi);
+    GUI_Editor(box, editor_text, editor_text, sizeof(editor_text), EGUI_Lang_C);
 }
 
 static GUI_WindowOpt EditorWindowOpt(void)

@@ -215,15 +215,9 @@ typedef struct {
 
 // > TYPES
 //   SUBMODULE: CONTROLS
-// Colors of a text by spans (syntax highlighting): the length of the span
-// that starts at byte `at` of `text`, its color set in `color` (the text color
-// when left as is)
-typedef int (*GUI_Highlight)(const char *text, int at, Color *color);
-
 typedef struct {
     EGUI_ThemeColor colors;
     EGUI_Font       font;
-    GUI_Highlight   highlight;  // Of an input's text; NULL draws it in one color
 } GUI_Opt;
 
 // Feedback inspector (_inspector.h): the control under the mouse
@@ -316,6 +310,44 @@ GUI_Pin GUI_MakePin(Vector2 position, float height)
 }
 #endif
 // < END SUBMODULE: CONTROLS
+
+// > TYPES
+//   SUBMODULE: HIGHLIGHT
+// The language of a text, for syntax highlighting (GUI_Editor)
+typedef enum {
+    EGUI_Lang_Text,         // One color
+    EGUI_Lang_C,
+    EGUI_Lang_Cpp,
+    EGUI_Lang_Json,
+    EGUI_Lang_Markdown,
+    EGUI_Lang_Shell,
+    EGUI_Lang_Config,       // INI, TOML, YAML, Makefiles...
+    EGUI_Lang_Count
+} EGUI_Lang;
+
+// The class of a byte of highlighted text; GUI_SyntaxColor gives its color
+typedef enum {
+    EGUI_Syntax_Text,
+    EGUI_Syntax_Keyword,    // Keywords; in C also macros (ALL_CAPS)
+    EGUI_Syntax_Type,       // int, void...
+    EGUI_Syntax_String,
+    EGUI_Syntax_Number,
+    EGUI_Syntax_Comment,
+    EGUI_Syntax_Preproc,    // C: # and its word; Markdown: a code fence
+    EGUI_Syntax_Punct,      // Brackets and separators
+    EGUI_Syntax_Heading,    // Markdown heading, INI section
+    EGUI_Syntax_Key,        // JSON / INI key, shell variable
+    EGUI_Syntax_Function,   // C: a name followed by (
+    EGUI_Syntax_Name,       // C: a type by its name (Capitalized)
+    EGUI_Syntax_Operator,   // C: = + - * < > ! & | ...
+    EGUI_Syntax_Count
+} EGUI_Syntax;
+
+// States a line starts in (GUI_HighlightLine)
+#define GUI_SYNTAX_NORMAL       0
+#define GUI_SYNTAX_IN_COMMENT   1   // C: inside /* */
+#define GUI_SYNTAX_IN_FENCE     2   // Markdown: inside ``` ```
+// < END SUBMODULE: HIGHLIGHT
 
 // > TYPES
 //   SUBMODULE: WINDOW

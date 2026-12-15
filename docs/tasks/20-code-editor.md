@@ -13,31 +13,41 @@ numbers, used in many docs and tests, do not change.
 
 ---
 
-## Subtask 20-A — Syntax highlighting in inputs and an Editor window
+## Subtask 20-A — Syntax highlighting and an Editor window
 
-Status: done (#80, `tests/input_highlight.c`; the Editor window in
-`examples/smoke.c`)
+Status: done (#80, #83; reworked into `GUI_Editor` in the pull request of
+branch `editor-control`; the Editor window in `examples/smoke.c`)
 
-- Done: `GUI_Opt.highlight`, a `GUI_Highlight` callback: given the text and
-  a byte offset it returns the length of the span that starts there and sets
-  its color (left as is: the text color). `GUI_DrawInput` draws the text span
-  by span when it is set; a span never crosses a line and covers at least one
-  whole UTF-8 character. A span is drawn where the whole line draws its
-  first character (the line up to that character, less the character), so
-  the caret, selection and hit tests are unchanged.
-- The C highlighter is an example, not library code:
-  `examples/highlight_c.h` (`HighlightC`): comments, strings, directives,
-  numbers, keywords and basic types, macros (all caps), types (capitalized),
-  functions (followed by `(`), brackets and operators. A `/* */` comment
-  of several lines is green on every line (`CodeInBlockComment`: the input
-  cuts spans at newlines, so the highlighter looks back for an open comment;
-  `tests/editor_highlight_c.c`).
-- The smoke demo's Editor window: a multiline input that fills the window, in
-  `EGUI_ThemeColor_KairosEditor`, with Unifont (monospaced, so columns line
-  up).
-- Verify: `tests/input_highlight.c` draws an input whole and in
-  one-character spans and expects the same pixels (Unifont), and a
-  highlighter's color drawn.
+- `GUI_Editor(box, owner, buffer, buffer_size, lang)`: a multiline input of
+  code. It edits as an `EGUI_Input_Multi` input and draws its text
+  highlighted as `lang` (`EGUI_Lang`). `GUI_Input` draws in one color: the
+  span callback (`GUI_Opt.highlight`, `GUI_Highlight`) was removed, and so
+  was the example `examples/highlight_c.h`.
+- The highlighter is library code, `src/_highlight.h`, from Kairos
+  Commander's editor: `GUI_HighlightLine(lang, line, length, state,
+  classes)` gives the class of each byte of a line (`EGUI_Syntax`) and
+  returns the state the next line starts in (inside a `/* */` comment,
+  inside a Markdown fence). The editor goes through its text line by line
+  in order, so a comment of several lines needs no looking back.
+  `GUI_SyntaxColor` gives each class its color (a VS Code-like palette for
+  `EGUI_ThemeColor_KairosEditor`); `GUI_LangForPath` and `GUI_LangName`
+  pick and name a language by its file.
+- Languages: C (keywords, basic and raylib types, macros in ALL_CAPS,
+  Capitalized types, functions followed by `(`, directives with the
+  `<file>` of an `#include` as a string, numbers such as `.5f`, brackets
+  and operators), C++ (and its keywords), JSON, Markdown, shell and
+  configuration files (INI, TOML, YAML, Makefiles).
+- Drawing: a span of one class draws where the whole line draws its first
+  character (the line up to that character, less the character), so the
+  caret, selection and hit tests are unchanged. A line longer than
+  `GUI_EDITOR_MAX_LINE` (4096 bytes) has its rest in the text color.
+- The smoke demo's Editor window: a `GUI_Editor` of C that fills the window,
+  in `EGUI_ThemeColor_KairosEditor`, with Unifont (monospaced, so columns
+  line up).
+- Verify: `tests/highlight_line.c` (the classes and states of every
+  language), `tests/editor_draw.c` (plain text draws as an input; C covers
+  the same pixels as plain text, in its colors; Unifont),
+  `tests/editor_highlight.c` (a block comment green on every line).
 
 ## Subtask 20-B — Line numbers
 
@@ -58,5 +68,5 @@ Status: pending
 - Scope: with ShareTech a span can land 1 px away from where the whole line
   draws its first character: the line's start is snapped once, a span's
   start is snapped again. Draw spans from the line's pen position instead.
-- Verify: `tests/input_highlight.c` also expects the same pixels with
+- Verify: `tests/editor_draw.c` also expects the same pixels with
   ShareTech.

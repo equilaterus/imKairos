@@ -26,6 +26,13 @@
 #ifndef GUI_BORDERS
  #define GUI_BORDERS        1
 #endif
+// Docked windows: 1, always behind the floating ones, as a desktop (a click
+// on a docked window gives it the focus, floating windows stay over it); 0,
+// in the z-order with the floating ones (a click raises either). The
+// default of setup.docked_behind.
+#ifndef GUI_DOCKED_BEHIND
+ #define GUI_DOCKED_BEHIND  1
+#endif
 
 
 // > ENUMS
@@ -226,6 +233,7 @@ typedef struct {
     GUI_FontSetup       fonts[EGUI_Font_Count];
     GUI_CursorSetup     cursors[EGUI_Cursor_Count];
     EGUI_Font           font;           // The whole GUI's font: windows, titles and outside them
+    bool                docked_behind;  // Docked windows behind the floating ones (GUI_DOCKED_BEHIND)
 } GUI_Setup;
 // < END SUBMODULE: SETUP
 

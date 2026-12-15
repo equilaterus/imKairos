@@ -1,6 +1,6 @@
 # Task 07 — Docking
 
-Status: in progress (4/8 done)
+Status: in progress (5/8 done)
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
@@ -87,7 +87,8 @@ Status: done (#93, `tests/window_dock_custom.c`; the smoke demo's Editor layout)
 
 ## Subtask 07-E — Docked and floating windows together
 
-Status: pending
+Status: done (pull request of branch `docked-behind`,
+`tests/window_dock_behind.c`)
 
 - Depends on: 07-A, 05-A.
 - Scope: decide and implement the z-order of docked windows against floating
@@ -96,6 +97,14 @@ Status: pending
 - Accept: a floating window over a docked one takes the input where they
   overlap.
 - Verify: overlap floating windows above several docked ones and open menus.
+- Done: both, as a setting (the user's choice): `GUI_DOCKED_BEHIND`, a
+  compile-time define, is the default of `GUI_Setup.docked_behind`. 0 keeps
+  the common z-order: a click raises a docked window over a floating one. 1
+  (the default, the user's choice) draws the docked windows behind every
+  floating one and gives them the mouse after them; a click on a docked window still gives it
+  the focus (the z-order's first window), so its title shows it. The window
+  bar keeps the z-order; menus and modals are overlays, over every window in
+  both modes. Loading the setting from a `.ini` is task 21.
 
 ## Subtask 07-F — Dock tab groups
 

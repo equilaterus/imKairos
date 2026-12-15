@@ -133,9 +133,9 @@ void GUI_ProcessWindow(GUI_Window* window, Rectangle limits)
     Assert(window->id > 0);
     Assert(window->contents != NULL);
     // Grant min dimensions
-    Rectangle min_size      = GUI_MIN_WIN_RECT;
-    window->shape.width     = FloatMax(min_size.width, window->shape.width);
-    window->shape.height    = FloatMax(min_size.height, window->shape.height);
+    Vector2 min_size        = GUI_CTX.setup->window_min;
+    window->shape.width     = FloatMax(min_size.x, window->shape.width);
+    window->shape.height    = FloatMax(min_size.y, window->shape.height);
 
     // The frame (title, panel) is drawn out of the workspace
     GUI_CTX.temp->window_current_id     = window->id;
@@ -168,7 +168,7 @@ void GUI_AfterWindowContents(GUI_Window* window)
                               !GUI_IsCursorOverOverlay();              // Nor under an open overlay
     if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
         float wheel = GetMouseWheelMove();
-        if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_SCROLL_SPEED;
+        if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_CTX.setup->scroll_speed;
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - window->workspace.height);
     }
 

@@ -60,6 +60,13 @@ int         GUI_DocSyntaxState(GUI_Document *doc, int line);
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
 
+// The editor's settings: the setup's, or the defines' without a GUI context
+// (a document alone)
+static GUI_EditorSettings GUI_DocSettings(void)
+{
+    return GUI_CTX.setup != NULL ? GUI_CTX.setup->editor : GUI_MakeEditorSettingsDefault();
+}
+
 static uint64_t GUI_DocHash(const void *bytes, size_t size)
 {
     const unsigned char *data = bytes;
@@ -169,8 +176,9 @@ static char *GUI_DocReadFile(const char *path, size_t *length, bool *crlf, char 
         fclose(file);
         return NULL;
     }
-    if (size > GUI_DOC_MAX_BYTES) {
-        snprintf(error, (size_t)error_size, "File too large (over %d MiB)", GUI_DOC_MAX_BYTES / (1024 * 1024));
+    int max_mib = GUI_DocSettings().max_file_mib;
+    if (size > (long long)max_mib * 1024 * 1024) {
+        snprintf(error, (size_t)error_size, "File too large (over %d MiB)", max_mib);
         fclose(file);
         return NULL;
     }
@@ -422,7 +430,7 @@ static size_t GUI_DocPrevChar(const GUI_Document *doc, size_t pos)
 
 static int GUI_DocNextColumn(char c, int column)
 {
-    return c == '\t' ? (column / GUI_DOC_TAB_WIDTH + 1) * GUI_DOC_TAB_WIDTH : column + 1;
+    return c == '\t' ? (column / GUI_DocSettings().tab_width + 1) * GUI_DocSettings().tab_width : column + 1;
 }
 
 int GUI_DocColumnOf(const GUI_Document *doc, size_t pos)
@@ -483,7 +491,7 @@ void GUI_DocReplace(GUI_Document *doc, size_t start, size_t end, const char *tex
     GUI_DocEdit *last   = doc->undo_count > 0 ? &doc->undo[doc->undo_count - 1] : NULL;
     bool typing = start == end && length == 1 && text[0] != '\n' && text[0] != ' ';
     bool join   = typing && doc->coalesce && last != NULL && last->removed_length == 0 &&
-                  start == last->pos + last->inserted_length && now - last->time < GUI_DOC_COALESCE_S;
+                  start == last->pos + last->inserted_length && now - last->time < GUI_DocSettings().undo_coalesce;
     if (join) {
         char *grown = realloc(last->inserted, last->inserted_length + 2);
         if (grown != NULL) {
@@ -535,7 +543,7 @@ void GUI_DocNewline(GUI_Document *doc)
     while (before > line_start && doc->text[before - 1] == ' ') before--;
     if (before > line_start && doc->text[before - 1] == '{') {
         if (doc->use_tabs) text[length++] = '\t';
-        else for (int i = 0; i < GUI_DOC_TAB_WIDTH; i++) text[length++] = ' ';
+        else for (int i = 0; i < GUI_DocSettings().tab_width; i++) text[length++] = ' ';
     }
     GUI_DocReplace(doc, start, end, text, length);
 }
@@ -551,14 +559,14 @@ void GUI_DocTab(GUI_Document *doc, bool outdent)
     if (!outdent && first == last && (start == end || GUI_DocLineOf(doc, end) == first)) {
         if (doc->use_tabs) { GUI_DocReplace(doc, start, end, "\t", 1); return; }
         int column  = GUI_DocColumnOf(doc, start);
-        int spaces  = GUI_DOC_TAB_WIDTH - column % GUI_DOC_TAB_WIDTH;
+        int spaces  = GUI_DocSettings().tab_width - column % GUI_DocSettings().tab_width;
         GUI_DocReplace(doc, start, end, "        ", (size_t)spaces);
         return;
     }
     // Rebuild the block of lines with one level more or less
     size_t block_start  = GUI_DocLineStart(doc, first);
     size_t block_end    = GUI_DocLineEnd(doc, last);
-    size_t capacity     = (block_end - block_start) + (size_t)(last - first + 1) * GUI_DOC_TAB_WIDTH + 1;
+    size_t capacity     = (block_end - block_start) + (size_t)(last - first + 1) * GUI_DocSettings().tab_width + 1;
     char *block         = malloc(capacity);
     size_t length       = 0;
     if (block == NULL) return;
@@ -566,10 +574,10 @@ void GUI_DocTab(GUI_Document *doc, bool outdent)
         size_t i = GUI_DocLineStart(doc, line), line_end = GUI_DocLineEnd(doc, line);
         if (outdent) {
             if (i < line_end && doc->text[i] == '\t') i++;
-            else for (int n = 0; n < GUI_DOC_TAB_WIDTH && i < line_end && doc->text[i] == ' '; n++) i++;
+            else for (int n = 0; n < GUI_DocSettings().tab_width && i < line_end && doc->text[i] == ' '; n++) i++;
         } else if (i < line_end) {
             if (doc->use_tabs) block[length++] = '\t';
-            else for (int n = 0; n < GUI_DOC_TAB_WIDTH; n++) block[length++] = ' ';
+            else for (int n = 0; n < GUI_DocSettings().tab_width; n++) block[length++] = ' ';
         }
         memcpy(block + length, doc->text + i, line_end - i);
         length += line_end - i;
@@ -617,7 +625,7 @@ void GUI_DocBackspace(GUI_Document *doc, bool word)
     for (size_t i = line_start; indentation && i < start; i++) indentation = doc->text[i] == ' ';
     if (indentation) {
         int column = GUI_DocColumnOf(doc, start);
-        int spaces = column % GUI_DOC_TAB_WIDTH ? column % GUI_DOC_TAB_WIDTH : GUI_DOC_TAB_WIDTH;
+        int spaces = column % GUI_DocSettings().tab_width ? column % GUI_DocSettings().tab_width : GUI_DocSettings().tab_width;
         from = start - (size_t)spaces;
     }
     doc->coalesce = false;

@@ -388,9 +388,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
             // Resizing
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Resizing) {
                 Vector2 mouse_valid     = LimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
-                Rectangle min_size      = GUI_MIN_WIN_RECT;
-                window->shape.width     = FloatMax(mouse_valid.x - window->shape.x, min_size.width);
-                window->shape.height    = FloatMax(mouse_valid.y - window->shape.y, min_size.height);
+                Vector2 min_size        = GUI_CTX.setup->window_min;
+                window->shape.width     = FloatMax(mouse_valid.x - window->shape.x, min_size.x);
+                window->shape.height    = FloatMax(mouse_valid.y - window->shape.y, min_size.y);
             }
             GUI_CTX.temp->cursor_over_gui = GUI_CTX.temp->window_current_action != EGUI_WindowAction_None;
         }

@@ -252,35 +252,44 @@ docked window in its slot.
 ## Settings
 
 The GUI's settings have compile-time defaults (`GUI_SHADOWS`, `GUI_BORDERS`,
-`GUI_DOCKED_BEHIND`, ...: define them before including the GUI). A settings
-file, read once after `GUI_LoadSetupDefault`, changes them without
-rebuilding:
+`GUI_DOCKED_BEHIND`, `GUI_MODAL_DIM`, `GUI_SCROLL_SPEED`, `GUI_MIN_WIN_RECT`,
+`GUI_DOC_*`: define them before including the GUI). A settings file, read
+once after `GUI_LoadSetupDefault` and the application's own choices, changes
+them without rebuilding:
 
 ```c
+GUI_State state = GUI_MakeStateDefault(screen);
 GUI_Setup setup = GUI_LoadSetupDefault();
-GUI_LoadSettings(&setup, "gui.ini");    // No file: the defaults
+GUI_LoadSettings(&setup, &state, "gui.ini");    // No file: the defaults
 ```
 
-```ini
-[theme]
-shadows=false           ; Shadows of windows and menus (GUI_SHADOWS)
-borders=true            ; The outline around windows (GUI_BORDERS)
-bg_alpha=1.0            ; Alpha of the windows' background, 0 to 1
-color_change=0.05       ; Brightness change of hovered and focused controls, -1 to 1
+`examples/gui.ini` lists every key, commented out, with its range; the smoke
+demo reads it:
 
-[dock]
-docked_behind=true      ; Docked windows behind the floating ones (GUI_DOCKED_BEHIND)
-```
+| Section    | Keys                                                        |
+|------------|-------------------------------------------------------------|
+| `[gui]`    | `font` (by its menu name: Default, GUI, ShareTech), `scale` (into the state; NULL state skips it) |
+| `[theme]`  | `shadows`, `borders`, `bg_alpha`, `color_change`            |
+| `[window]` | `min_width`, `min_height`                                   |
+| `[dock]`   | `docked_behind`                                             |
+| `[modal]`  | `dim`                                                       |
+| `[scroll]` | `speed`                                                     |
+| `[cursor]` | `scale`, `alpha`: factors of each cursor's own              |
+| `[editor]` | `tab_width`, `undo_coalesce`, `disk_poll`, `max_file_mib`   |
 
 - Every key is optional. A missing key keeps its default; an invalid value
-  (not `true` / `false`, a number out of range) keeps it too, and is logged;
-  unknown keys are ignored.
+  (not `true` / `false`, a number out of range, an unknown font) keeps it
+  too, and is logged; unknown keys are ignored.
 - A file that cannot be parsed keeps every default: `GUI_LoadSettings`
   returns false and logs the line.
 - The format is the library's INI (`src/_ini.h`, as `simpler`'s): `[section]`,
   `key=value`, and `;` or `#` comments on their own line or after a value
-  (after a space). `examples/gui.ini` lists every key, commented out; the
-  smoke demo reads it.
+  (after a space).
+- The values live in `GUI_Setup` (`modal_dim`, `scroll_speed`, `window_min`,
+  `editor`, ...), so the application can also change them while it runs.
+  A `GUI_Document` used without a GUI context takes the `GUI_DOC_*` defines.
+- Array sizes (`GUI_MAX_OPEN_WINS`, `GUI_DOC_UNDO_MAX`, `GUI_DOCK_MAX_SLOTS`,
+  ...) stay compile-time only.
 
 ## Pitfalls
 

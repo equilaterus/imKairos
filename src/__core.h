@@ -413,7 +413,7 @@ typedef enum {
 // > TYPES
 //   SUBMODULE: DOCUMENT
 #define GUI_DOC_PATH_MAX    4096
-#define GUI_DOC_MAX_BYTES   (16 * 1024 * 1024)
+#define GUI_DOC_MAX_BYTES   (2048LL * 1024 * 1024)
 #define GUI_DOC_TAB_WIDTH   4
 #define GUI_DOC_UNDO_MAX    512
 #define GUI_DOC_COALESCE_S  1.0     // Typing within this many seconds is one undo step

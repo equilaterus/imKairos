@@ -573,7 +573,7 @@ GUI_EditorSettings GUI_MakeEditorSettingsDefault(void)
         .tab_width      = GUI_DOC_TAB_WIDTH,
         .undo_coalesce  = GUI_DOC_COALESCE_S,
         .disk_poll      = GUI_DOC_POLL_S,
-        .max_file_mib   = GUI_DOC_MAX_BYTES / (1024 * 1024)
+        .max_file_mib   = (int)(GUI_DOC_MAX_BYTES / (1024 * 1024))
     };
 }
 
@@ -683,7 +683,7 @@ bool GUI_LoadSettings(GUI_Setup *setup, GUI_State *state, const char *path)
     GUI_SettingInt(&ini, "editor", "tab_width", 1, 16, &editor->tab_width);
     GUI_SettingFloat(&ini, "editor", "undo_coalesce", 0, 60, &undo_coalesce);
     GUI_SettingFloat(&ini, "editor", "disk_poll", 0.1f, 3600, &disk_poll);
-    GUI_SettingInt(&ini, "editor", "max_file_mib", 1, 1024, &editor->max_file_mib);
+    GUI_SettingInt(&ini, "editor", "max_file_mib", 1, 65536, &editor->max_file_mib);
     if (undo_coalesce != (float)editor->undo_coalesce)  editor->undo_coalesce   = undo_coalesce;
     if (disk_poll != (float)editor->disk_poll)          editor->disk_poll       = disk_poll;
 

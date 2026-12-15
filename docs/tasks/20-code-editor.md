@@ -101,7 +101,7 @@ Status: done (#91, `tests/document_file.c`)
 - Depends on: 20-D.
 - Scope: `GUI_DocOpen` reads a text file (`\r\n` becomes `\n` and is
   written back on save; a file with NUL bytes, a directory or one over
-  16 MiB is refused with a message) and guesses the language from its name
+  2048 MiB (`[editor] max_file_mib`, task 21) is refused with a message) and guesses the language from its name
   (`GUI_LangForPath`). `GUI_DocSave` writes a copy beside the file first,
   then the file itself (in place: a link stays a link, the mode stays) and
   removes the copy, so a failed save leaves the text on disk. Changes on

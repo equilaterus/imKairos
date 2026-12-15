@@ -23,7 +23,7 @@ Status: pending
 
 Status: pending
 
-- Depends on: 07-I, 08-A.
+- Depends on: 07-G, 08-A.
 - Scope: demonstrate several floating windows, minimize/restore, maximize,
   docking/undocking and layout save/restore.
 - Accept: switching tabs or docking cannot corrupt control contents/state.

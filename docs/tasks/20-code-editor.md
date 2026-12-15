@@ -28,7 +28,9 @@ Status: done (#80, `tests/input_highlight.c`; the Editor window in
 - The C highlighter is an example, not library code:
   `examples/highlight_c.h` (`HighlightC`): comments, strings, directives,
   numbers, keywords and basic types, macros (all caps), types (capitalized),
-  functions (followed by `(`), brackets and operators. A `/* */` comment
+  functions (followed by `(`), brackets and operators; the `<file>` of an
+  `#include` is a string and a number may start with a point (`.5f`), as in
+  Kairos Commander's highlighter. A `/* */` comment
   of several lines is green on every line (`CodeInBlockComment`: the input
   cuts spans at newlines, so the highlighter looks back for an open comment;
   `tests/editor_highlight_c.c`).

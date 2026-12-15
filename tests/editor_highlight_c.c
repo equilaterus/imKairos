@@ -1,6 +1,8 @@
 // The smoke demo's C highlighter (examples/highlight_c.h) in an input: a /* */
 // comment of several lines is green on every line, and the code after it is
 // not; a "/*" inside a string or a line comment does not open a comment.
+// The <file> of an #include is a string, a number may start with a point and
+// goto is a keyword.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -21,7 +23,10 @@ static char         text[]  =
     "int x;\n"                  // 3
     "char *s = \"/*\";\n"       // 4
     "// not /* a block\n"       // 5
-    "int y;\n";                 // 6
+    "int y;\n"                  // 6
+    "#include <stdio.h>\n"      // 7
+    "f(.5);\n"                  // 8
+    "goto end;\n";              // 9
 
 static Image Draw(void)
 {
@@ -82,6 +87,11 @@ int main(void)
     TEST_Expect("line comment green", LineHas(image, 5, CODE_COMMENT));
     TEST_Expect("\"/*\" in a line comment opens nothing",
         LineHas(image, 6, CODE_KEYWORD) && !LineHas(image, 6, CODE_COMMENT));
+    TEST_Expect("#include <file>: a string, no operators",
+        LineHas(image, 7, CODE_DIRECTIVE) && !LineHas(image, 7, CODE_KEYWORD));
+    TEST_Expect(".5 is a number, its point no operator",
+        LineHas(image, 8, CODE_NUMBER) && !LineHas(image, 8, CODE_KEYWORD));
+    TEST_Expect("goto is a keyword", LineHas(image, 9, CODE_KEYWORD));
     UnloadImage(image);
 
     GUI_UnloadSetup(&gui_setup);

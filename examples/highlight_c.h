@@ -26,6 +26,7 @@ static bool CodeIsKeyword(const char *word, int size)
         "signed", "const", "static", "inline", "extern", "struct", "union", "enum",
         "typedef", "return", "if", "else", "for", "while", "do", "switch", "case",
         "default", "break", "continue", "sizeof", "true", "false", "NULL",
+        "goto", "volatile", "register", "restrict", "auto", "_Bool",
         "Rectangle", "Vector2", "Color", "Texture2D", "Font",
     };
     for (int i = 0; i < (int)(sizeof(keywords) / sizeof(keywords[0])); i++) {
@@ -70,6 +71,19 @@ static bool CodeInBlockComment(const char *text, int at)
     return in_block && pos == at;
 }
 
+// Whether byte `at` follows "#include" on its line: a <file> there is a
+// string, not operators around words
+static bool CodeAfterInclude(const char *text, int at)
+{
+    int start = at;
+    while (start > 0 && text[start - 1] != '\n') start--;
+    const char *c = text + start;
+    while (*c == ' ' || *c == '\t') c++;
+    if (*c++ != '#') return false;
+    while (*c == ' ' || *c == '\t') c++;
+    return strncmp(c, "include", 7) == 0 && c + 7 <= text + at;
+}
+
 static int HighlightC(const char *text, int at, Color *color)
 {
     const char *s = text + at;
@@ -108,7 +122,15 @@ static int HighlightC(const char *text, int at, Color *color)
         *color = CODE_DIRECTIVE;
         return n;
     }
-    if (isdigit((unsigned char)s[0])) {
+    // #include <file>, to its closing >
+    if (s[0] == '<' && CodeAfterInclude(text, at)) {
+        n = 1;
+        while (s[n] != '\0' && s[n] != '\n' && s[n] != '>') n++;
+        *color = CODE_DIRECTIVE;
+        return s[n] == '>' ? n + 1 : n;
+    }
+    // Numbers, also those that start with a point (.5f)
+    if (isdigit((unsigned char)s[0]) || (s[0] == '.' && isdigit((unsigned char)s[1]))) {
         while (CodeIsWord(s[n]) || s[n] == '.') n++;
         *color = CODE_NUMBER;
         return n;

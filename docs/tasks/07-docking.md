@@ -1,6 +1,6 @@
 # Task 07 — Docking
 
-Status: in progress (2/7 done)
+Status: in progress (3/8 done)
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
@@ -70,10 +70,9 @@ Status: pending
 - Depends on: 07-A.
 - Scope: layouts given by the application (slots with id and normalized
   rectangle, checked: inside 0..1, positive size, at most
-  `GUI_DOCK_MAX_SLOTS`), besides the built-in ones; optionally a splitter
-  between two neighbor slots that moves their shared edge.
-- Verify: a GUI test sets a custom layout, rejects an invalid one and moves
-  a splitter.
+  `GUI_DOCK_MAX_SLOTS`), besides the built-in ones (resizing slots is
+  07-H).
+- Verify: a GUI test sets a custom layout and rejects an invalid one.
 
 ## Subtask 07-E — Docked and floating windows together
 
@@ -115,3 +114,20 @@ Status: pending
 - Note: at the user's request, task
   [13](13-workspace-persistence.md) builds the rest of the workspace (windows,
   monitors, theme) on this format.
+
+## Subtask 07-H — Resize docked slots
+
+Status: done (#86, at the user's request before 07-C; `tests/window_dock_resize.c`)
+
+- Added at the user's request: resize a docked window by dragging the edge it
+  shares with its neighbors, which adjust.
+- Done: `GUI_State.dock_rects` keeps the slots as resized
+  (`GUI_SetDockLayout` resets them to the layout's). `GUI_UpdateDockSplit`
+  runs before the windows take the mouse: over an edge between docked slots
+  (a line that is a slot's right or bottom side and another's left or top
+  side, within 4 px) it shows the resize cursor and takes the press
+  (`EGUI_WindowAction_DockSplit`: no window is raised, moved or undocked);
+  dragging moves every slot side on that line, each slot keeping half the
+  minimum window size. A floating window over the edge keeps the mouse.
+  `GUI_DrawDockSplit` draws the edge, over the windows.
+- Save the resized slots with the layout: 07-G.

@@ -59,6 +59,7 @@ GUI_Temp GUI_MakeTempDefault(void)
     GUI_Temp temp = {
         .status                     = EGUI_Status_Off,
         .dock_left_slot             = -1,
+        .dock_split_at              = -1,
         .control_focus_ptr          = NULL,
         .control_focus_last         = NULL,
         .control_focus_drawn        = false,

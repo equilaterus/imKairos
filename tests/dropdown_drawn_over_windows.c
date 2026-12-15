@@ -118,7 +118,7 @@ int main(void)
     Click((Vector2){ 100, menu_shape.y + ROW_H / 2 });
     Frame();
     TEST_Expect("the screen menu opens", GUI_OverlayOpenedBy(&menu_owner));
-    Vector2 point = ListPointIn(gui_temp.overlays[gui_temp.overlay_button_menu].final_shape, front);
+    Vector2 point = ListPointIn(gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape, front);
     TEST_Expect("the screen menu list is drawn over the windows", IsRed(point));
     Click((Vector2){ 760, 420 });   // Close it
     Frame();
@@ -135,7 +135,7 @@ int main(void)
     Frame();
     Frame();
     TEST_Expect("the front window is in front", gui_state.z_index[0] == WIN_FRONT);
-    Rectangle list = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("the back window list reaches the front window", CheckCollisionRecs(list, front->shape));
     if (CheckCollisionRecs(list, front->shape)) {
         Vector2 back_point = ListPointIn(list, front);

@@ -40,7 +40,7 @@ static void ModalContents(void)
 {
     if (GUI_Button(GUI_MakeBox(modal_button), "Close", NULL)) {
         modal_presses++;
-        if (modal_presses > 1) GUI_OverlayClose(GUI_CTX.temp->overlay_modal);
+        if (modal_presses > 1) GUI_OverlayClose(EGUI_Overlay_Modal);
     }
 }
 
@@ -122,7 +122,7 @@ int main(void)
     Color before        = PixelAt(dim_point);
 
     // Open the modal
-    GUI_OverlayOpenFor(gui_temp.overlay_modal, &modal_owner);
+    GUI_OverlayOpenFor(EGUI_Overlay_Modal, &modal_owner);
     Frame();
     Frame();
     TEST_Expect("the input loses the focus", !GUI_IsFocused(text));

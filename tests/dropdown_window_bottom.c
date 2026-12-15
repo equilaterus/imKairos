@@ -102,7 +102,7 @@ int main(void)
     // Open: the list ends on the button's top edge, at its x, on the screen
     Click(Center(owner));
     Frame();
-    Rectangle list = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("menu open", GUI_OverlayOpenedBy(&menu_owner));
     TEST_Expect("the list is above the button", list.y + list.height == owner.y);
     TEST_Expect("the list is at the button's x", list.x == owner.x && list.width == owner.width);
@@ -130,7 +130,7 @@ int main(void)
     TEST_Expect("the workspace cuts the button", owner.y < bottom && owner.y + owner.height > bottom + 4);
     Click(Center((Rectangle){ owner.x, owner.y, owner.width, bottom - owner.y }));
     Frame();
-    list = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("menu open with the button cut", GUI_OverlayOpenedBy(&menu_owner));
     TEST_Expect("the list touches the button",
         list.y == owner.y + owner.height || list.y + list.height == owner.y);

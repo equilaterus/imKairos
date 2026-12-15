@@ -127,12 +127,12 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     bool is_open                = GUI_OverlayOpenedBy(window);
     bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosOrange, .font = font }), EGUI_MiniButton_Down);
     if (just_clicked) {
-        if (is_open)    GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
-        else            GUI_OverlayOpenFor(GUI_CTX.temp->overlay_button_menu, window);
+        if (is_open)    GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
+        else            GUI_OverlayOpenFor(EGUI_Overlay_ButtonMenu, window);
     }
     if (GUI_OverlayOpenedBy(window)) {
-        GUI_OverlaySetDrawCall(GUI_CTX.temp->overlay_button_menu, just_clicked, window->colors, GUI_WindowPanelMenu);
-        GUI_OverlaySetOwnerShape(GUI_CTX.temp->overlay_button_menu, shape_menu);
+        GUI_OverlaySetDrawCall(EGUI_Overlay_ButtonMenu, just_clicked, window->colors, GUI_WindowPanelMenu);
+        GUI_OverlaySetOwnerShape(EGUI_Overlay_ButtonMenu, shape_menu);
     }
 }
 
@@ -675,7 +675,7 @@ static void GUI_ForgetWindow(int id)
 {
     if (GUI_CTX.state->z_index[0] != id) return;
     GUI_CTX.temp->control_focus_ptr = NULL;
-    GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
+    GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
 }
 
 // Cancels a pending raise (GUI_ForceZindex) of window `id`

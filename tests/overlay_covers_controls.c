@@ -80,7 +80,7 @@ int main(void)
     Click(over_menu);
     Frame();
     TEST_Expect("menu open", GUI_OverlayOpenedBy(&menu_owner));
-    TEST_Expect("overlay over the button", CheckCollisionPointRec(over_under, gui_temp.overlays[gui_temp.overlay_button_menu].final_shape));
+    TEST_Expect("overlay over the button", CheckCollisionPointRec(over_under, gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape));
     TEST_IN.mouse = over_under;     Frame();
     TEST_Expect("no hover under the overlay", !under_hovered);
 

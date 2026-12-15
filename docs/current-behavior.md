@@ -158,15 +158,15 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   `input_multiline_wheel.c`, `tabs_overflow.c`, `input_focus.c`,
   `input_focus_owner_gone.c`, `modal_blocks_below.c`.
 - `GUI_Modal(owner, contents)` (`_overlay.h`): a full-screen modal on the
-  overlay `GUI_Temp.overlay_modal`. A control opens it in its `if` with
-  `GUI_OverlayOpenFor(GUI_CTX.temp->overlay_modal, &owner)`; the
+  overlay `EGUI_Overlay_Modal`. A control opens it in its `if` with
+  `GUI_OverlayOpenFor(EGUI_Overlay_Modal, &owner)`; the
   application calls `GUI_Modal` every frame after the windows, and while it
   is open it dims the screen with black at `GUI_MODAL_DIM` alpha and draws
   `contents` on the screen's grid, in the caller's style. Its final shape is
   the screen, so nothing under it takes the mouse or the wheel; the frame it
   opens drops the keyboard focus. It never closes on a click
   (`GUI_EndOverlay(..., false)`): its contents close it with
-  `GUI_OverlayClose(GUI_CTX.temp->overlay_modal)`, and `GUI_EndDraw` closes
+  `GUI_OverlayClose(EGUI_Overlay_Modal)`, and `GUI_EndDraw` closes
   it when `GUI_Modal` was not called. A dropdown in it opens over it
   (`modal_blocks_below.c`, `modal_dropdown.c`).
 - `GUI_TabView` draws a tab strip and a panel, and runs only the contents
@@ -177,10 +177,10 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   scrolls the window back up to the strip when it is scrolled past it; a
   tab view lower in a window keeps the scroll (`tabs_api.c`, `tabs_draw.c`,
   `tabs_overflow.c`, `tabs_focus.c`).
-- Overlays (`GUI_Temp.overlays`, `GUI_MAX_OVERLAYS`): each open for one
+- Overlays (`GUI_Temp.overlays`, indexed by `EGUI_Overlay`): each open for one
   owner at a time, drawn in their order, so a later one is over an earlier
-  one: `overlay_modal` (0), then `overlay_button_menu` (1, every dropdown
-  and window menu); the others are free for the application. Opening,
+  one: `EGUI_Overlay_Modal` (0), then `EGUI_Overlay_ButtonMenu` (1, every dropdown
+  and window menu); an application adds its own before `EGUI_Overlay_Count`. Opening,
   closing and queuing the draw take the overlay
   (`GUI_OverlayOpenFor(overlay, owner)`); what a draw function calls
   (`GUI_OverlayColors`, `GUI_OverlayFitOffset`, `GUI_BeginOverlay`,

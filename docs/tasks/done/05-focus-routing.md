@@ -71,7 +71,7 @@ Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Op
 - Scope: additive `GUI_Modal(owner, contents)`, a wrapper on the overlay
   as `GUI_ButtonMenu` (the user's design): the overlay holds several open
   at once (`GUI_Temp.overlays`, one owner each, drawn in order), with
-  `overlay_modal` under `overlay_button_menu`, so a dropdown in the modal
+  `EGUI_Overlay_Modal` under `EGUI_Overlay_ButtonMenu`, so a dropdown in the modal
   is over it; `GUI_EndOverlay` takes `close_on_click` (the modal: false,
   its contents close it). The application opens it with
   `GUI_OverlayOpenFor` in the `if` of a control and calls `GUI_Modal` after

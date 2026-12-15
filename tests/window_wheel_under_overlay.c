@@ -83,7 +83,7 @@ int main(void)
     // Open the menu: its list covers the window
     TEST_Click((Vector2){ 80, menu_shape.y + ROW_H / 2 });  Frame();
     Frame();
-    Rectangle list = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("the menu opens", GUI_OverlayOpenedBy(&menu_owner));
     Vector2 over_list = { list.x + 20, list.y + list.height / 2 };
     TEST_Expect("the list covers the window", CheckCollisionPointRec(over_list, list) &&

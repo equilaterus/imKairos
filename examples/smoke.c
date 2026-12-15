@@ -84,7 +84,7 @@ static void ButtonsWindowContents(GUI_Window *window)
     snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
     if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Open modal", NULL))
-        GUI_OverlayOpenFor(GUI_CTX.temp->overlay_modal, &demo_modal);
+        GUI_OverlayOpenFor(EGUI_Overlay_Modal, &demo_modal);
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;
@@ -134,7 +134,7 @@ static void DemoModalContents(void)
         GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
     GUI_GridNextY();
     if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL))
-        GUI_OverlayClose(GUI_CTX.temp->overlay_modal);
+        GUI_OverlayClose(EGUI_Overlay_Modal);
 }
 
 // Window manager: the windows front to back (Order) and the selected one
@@ -395,7 +395,7 @@ static char editor_text[4096] =
     "void            GUI_DrawOverlay(void);\n"
     "bool            GUI_OverlayOpenedBy(const void* owner_id);\n"
     "EGUI_ThemeColor GUI_OverlayColors(void);\n"
-    "void            GUI_OverlaySetOwnerShape(GUI_CTX.temp->overlay_button_menu, Rectangle shape);\n"
+    "void            GUI_OverlaySetOwnerShape(EGUI_Overlay_ButtonMenu, Rectangle shape);\n"
     "Vector2         GUI_OverlayFitOffset(Rectangle shape);\n"
     "\n"
     "/* Opened for 2 frames at most:\n"

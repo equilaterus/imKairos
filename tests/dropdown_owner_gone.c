@@ -83,7 +83,7 @@ int main(void)
     show_menu = false;      Frame();
     TEST_Expect("list closed", !GUI_OverlayOpenedBy(&menu_owner));
     TEST_Expect("list not drawn", !list_drawn);
-    TEST_Expect("no area left over the button", !CheckCollisionPointRec(over_under, gui_temp.overlays[gui_temp.overlay_button_menu].final_shape));
+    TEST_Expect("no area left over the button", !CheckCollisionPointRec(over_under, gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape));
     TEST_Click(over_under); Frame();
     TEST_Expect("the button under it takes the click", under_pressed);
 

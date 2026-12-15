@@ -58,7 +58,7 @@ static void MenuItem(GUI_Window *window, int row)
 {
     Click(PanelButton(window, EGUI_WindowButton_Menu));
     Frame();
-    Rectangle menu  = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    Rectangle menu  = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     float row_h     = menu.height / 2;
     Click((Vector2){ menu.x + menu.width / 2, menu.y + row_h * row + row_h / 2 });
     Frame();
@@ -87,7 +87,7 @@ int main(void)
     // The arrow opens the menu under it, and closes it
     Click(PanelButton(window, EGUI_WindowButton_Menu));
     Frame();
-    Rectangle menu = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    Rectangle menu = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("arrow: menu open", GUI_OverlayOpenedBy(window) && menu.height > 0);
     TEST_Expect("menu under the arrow", menu.y >= PanelButton(window, EGUI_WindowButton_Menu).y);
     Click(PanelButton(window, EGUI_WindowButton_Menu));

@@ -84,7 +84,7 @@ int main(void)
     // A window under the modal and its dropdown
     GUI_Window *window = GUI_OpenWindow(1, "Window", EGUI_ThemeColor_Gray, NULL, true, WindowContents);
     window->shape = (Rectangle){ 20, 20, 700, 400 };
-    GUI_OverlayOpenFor(gui_temp.overlay_modal, &modal_owner);
+    GUI_OverlayOpenFor(EGUI_Overlay_Modal, &modal_owner);
     Frame();
     Frame();
     TEST_Expect("the modal is open", GUI_OverlayOpenedBy(&modal_owner));
@@ -94,7 +94,7 @@ int main(void)
     Frame();
     TEST_Expect("the dropdown opens", GUI_OverlayOpenedBy(&menu_owner));
     TEST_Expect("the modal stays open", GUI_OverlayOpenedBy(&modal_owner));
-    Rectangle list = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     Vector2 item   = { modal_button.x + modal_button.width - 30, modal_button.y + ROW_H / 2 };
     TEST_Expect("the list covers the modal's button", CheckCollisionPointRec(item, list));
 

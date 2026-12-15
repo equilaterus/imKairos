@@ -13,7 +13,6 @@
 #define GUI_MAX_TEXTBOXES   256
 #define GUI_SCROLL_SPEED    16
 #define GUI_NO_WIN          (-1)
-#define GUI_MAX_OVERLAYS    4       // Overlays open at once (GUI_Temp.overlays)
 
 // Shadows (windows, menus) and the outline around windows: on unless the
 // application defines them as 0 before including the GUI. They are the
@@ -610,6 +609,15 @@ const GUI_MenuItem *GUI_MenuItemGetSelected(GUI_MenuItems *items)
 }
 #endif
 
+// The overlays open at once, one owner each, drawn in this order (a later one
+// is over an earlier one): a dropdown in the modal is over it. An application
+// adds its own before EGUI_Overlay_Count.
+typedef enum {
+    EGUI_Overlay_Modal,             // GUI_Modal
+    EGUI_Overlay_ButtonMenu,        // GUI_ButtonMenu, the window menus
+    EGUI_Overlay_Count
+} EGUI_Overlay;
+
 typedef struct {
     const void      *id_ptr;            // Control Owner. A unique pointer representing the control owner
     GUI_DrawState   draw_state;         // Style and grid when the overlay draw was queued
@@ -677,10 +685,8 @@ typedef struct {
 
     // Submodules
     GUI_GridTemp    grid;
-    GUI_Overlay     overlays[GUI_MAX_OVERLAYS];     // Drawn in this order: a later one is over an earlier one
-    int             overlay_drawing;                // The overlay being drawn, -1 if none
-    int             overlay_modal;                  // GUI_Modal's overlay
-    int             overlay_button_menu;            // GUI_ButtonMenu's (and the window menus'), over the modal
+    GUI_Overlay     overlays[EGUI_Overlay_Count];   // Drawn in this order: a later one is over an earlier one
+    int             overlay_drawing;                // The EGUI_Overlay being drawn, -1 if none
     // Cursor
     EGUI_Cursor     cursor;
     Vector2         cursor_last;

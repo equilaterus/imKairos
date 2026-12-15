@@ -80,7 +80,7 @@ static void GUI_WindowBarMenu(void)
 {
     GUI_Window *window      = GUI_GetWindowByZindex(0);
     if (window == NULL) {   // Closed while its menu was open
-        GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
+        GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
         return;
     }
     EGUI_Font font          = GUI_GetFont();
@@ -120,7 +120,7 @@ void GUI_WindowBar(GUI_Box box)
         count++;
     }
     if (count == 0) {
-        if (GUI_OverlayOpenedBy(tabs)) GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
+        if (GUI_OverlayOpenedBy(tabs)) GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
         return;
     }
 
@@ -141,7 +141,7 @@ void GUI_WindowBar(GUI_Box box)
     bool right_clicked = tabs->right_clicked >= 0;
     if (right_clicked) {
         GUI_RestoreWindow(ids[tabs->right_clicked]);     // To the front: the menu acts on it
-        GUI_OverlayOpenFor(GUI_CTX.temp->overlay_button_menu, tabs);
+        GUI_OverlayOpenFor(EGUI_Overlay_ButtonMenu, tabs);
     }
     if (GUI_OverlayOpenedBy(tabs)) {
         // Under the front window's tab
@@ -151,8 +151,8 @@ void GUI_WindowBar(GUI_Box box)
             if (ids[k] == GUI_CTX.state->z_index[0]) break;
             tab.x += tab.width;
         }
-        GUI_OverlaySetDrawCall(GUI_CTX.temp->overlay_button_menu, right_clicked, box.opt.colors, GUI_WindowBarMenu);
-        GUI_OverlaySetOwnerShape(GUI_CTX.temp->overlay_button_menu, tab);
+        GUI_OverlaySetDrawCall(EGUI_Overlay_ButtonMenu, right_clicked, box.opt.colors, GUI_WindowBarMenu);
+        GUI_OverlaySetOwnerShape(EGUI_Overlay_ButtonMenu, tab);
     }
 }
 

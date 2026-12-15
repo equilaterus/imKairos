@@ -42,6 +42,11 @@ Status: pending
 - Scope: derive thumb size/position, drag the thumb and support track clicks.
 - Accept: minimum thumb size and offset conversion remain stable at extremes.
 - Verify: drag slowly/quickly, resize viewport and click above/below the thumb.
+- Review first: `GUI_FileEditor` (`src/_file_editor.h`, task 20-F) already
+  drags its vertical and horizontal scrollbars (`EGUI_DocDrag_VBar`/`HBar`),
+  while windows and the multiline input only draw theirs. Either build this
+  scrollbar from the editor's or move the editor onto this one: in the end
+  every scrollbar looks and drags the same (see 16-D).
 
 ## Subtask 14-D — Add horizontal scrolling
 

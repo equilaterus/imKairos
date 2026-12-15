@@ -1,6 +1,6 @@
 # Task 16 — Enhance scrolls
 
-Status: in progress (1/3 done; low priority: internal cleanup)
+Status: in progress (1/4 done; low priority: internal cleanup)
 
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
@@ -11,7 +11,10 @@ three implementations draw their own scrollbar:
   `GUI_AfterWindowContents`, scrollbar in `GUI_DrawWindow`;
 - the multiline input: `GUI_FocusStatus.scroll_x/scroll_y`, moved by the
   caret and the wheel (`GUI_InputScrollY`), scrollbar in `GUI_DrawInput`;
-- scroll regions (task 14).
+- scroll regions (task 14);
+- `GUI_FileEditor` (task 20-F): `GUI_Document.scroll_x/scroll_y`, its own
+  vertical and horizontal scrollbars, the only ones that can be dragged
+  (16-D).
 
 ---
 
@@ -58,3 +61,21 @@ Status: done (#87, at the user's request before 05; `tests/input_scroll_kept.c`,
   text drawn under the mouse.
 - Windows already kept their scroll on a focus change
   (`tests/window_scroll_focus.c` checks it).
+
+## Subtask 16-D — One scrollbar for GUI_FileEditor and the rest
+
+Status: pending
+
+- Added at the user's request (after #91): the scrollbars of
+  `GUI_FileEditor` can be clicked and dragged (from Kairos Commander's
+  editor), and those of windows and the multiline input cannot. Do not lose
+  this difference: review both and make them standard, either taking the
+  editor's drag into the shared scrollbar (14-C, 16-A, 16-B) or moving the
+  editor onto the shared one, whichever is better.
+- Scope: `GUI_FileEditor` draws and drags its two scrollbars with the same
+  code as windows, regions and the input; its offsets stay in
+  `GUI_Document`.
+- Accept: every scrollbar looks the same and drags the same, vertical and
+  horizontal.
+- Verify: `tests/file_editor.c` and the window and input scroll tests pass;
+  drag the File window's and a window's scrollbar in the smoke demo.

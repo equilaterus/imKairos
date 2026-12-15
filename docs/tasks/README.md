@@ -118,7 +118,8 @@ them):
 - [15 — Multiline wrapping](low-priority/15-multiline-wrap.md), at the user's
   request.
 - [16 — Enhance scrolls](low-priority/16-enhance-scrolls.md): move the window
-  and multiline input scrolls onto the scroll region of 14.
+  and multiline input scrolls onto the scroll region of 14; 16-D makes
+  `GUI_FileEditor`'s draggable scrollbars and the rest standard.
 - [17 — Dropdown scroll](low-priority/17-dropdown-scroll.md): long dropdown
   lists scroll inside the screen, on the scroll region of 14.
 - [18 — Keyboard and gamepad navigation](low-priority/18-keyboard-gamepad.md):

@@ -470,7 +470,8 @@ typedef struct {
 #define MAX_WINDOW_TITLE 16
 
 // Dock layouts, as in `simpler` (docs/references/simpler-docking.md): named
-// slots, each a rectangle normalized (0..1) to the windows' limits
+// slots on a grid of columns x rows over the windows' limits, each slot a
+// range of its cells
 #define GUI_DOCK_MAX_SLOTS 4
 
 typedef enum {
@@ -481,17 +482,21 @@ typedef enum {
     EGUI_DockLayout_Grid2x2,        // top_left, top_right, bottom_left, bottom_right
     EGUI_DockLayout_ThreeColumns,   // left, center, right
     EGUI_DockLayout_LeftMain,       // main (left 2/3), top_right, bottom_right
+    EGUI_DockLayout_RightMain,      // main (right 2/3), top_left, bottom_left
     EGUI_DockLayout_TopMain,        // main (top 2/3), bottom_left, bottom_right
-    EGUI_DockLayout_Count
+    EGUI_DockLayout_Count,
+    EGUI_DockLayout_Custom          // The application's (GUI_SetDockLayoutCustom), not a built-in one
 } EGUI_DockLayout;
 
 typedef struct {
     const char      *id;
-    Rectangle       rect;           // Normalized to the limits
+    int             x, y;           // Its first cell (column, row)
+    int             x_end, y_end;   // Its last cell, included
 } GUI_DockSlot;
 
 typedef struct {
     const char      *name;
+    int             columns, rows;  // The grid's cells over the limits
     int             slot_count;
     GUI_DockSlot    slots[GUI_DOCK_MAX_SLOTS];
 } GUI_DockLayout;
@@ -728,6 +733,7 @@ typedef struct {
     int             open_list[GUI_MAX_OPEN_WINS];
     // The slots windows dock in (_dock.h); Free (the default) has none
     EGUI_DockLayout dock_layout;
+    GUI_DockLayout  dock_custom;        // EGUI_DockLayout_Custom (GUI_SetDockLayoutCustom)
     // Its slots as the user resized them (GUI_SetDockLayout resets them)
     Rectangle       dock_rects[GUI_DOCK_MAX_SLOTS];
     // Scroll of the inputs while not focused, by text (GUI_Input); the least

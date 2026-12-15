@@ -164,6 +164,86 @@ GUI_EndDraw();
   `GUI_ButtonMenu`'s is `EGUI_Overlay_ButtonMenu`; opening it for another
   owner replaces it.
 
+## Dock layouts
+
+A dock layout puts a grid of cells over the limits of
+`GUI_UpdateAndDrawWindows`; each slot is a rectangle of those cells, and a
+docked window fills its slot (`src/_dock.h`). The built-in ones are
+`EGUI_DockLayout` (`GUI_SetDockLayout`); an application gives its own with
+`GUI_SetDockLayoutCustom`.
+
+### How a layout is written
+
+`columns` x `rows` split the limits into equal cells, counted from 0. A slot
+is the rectangle from its first cell (`x`, `y`: column, row) to its last
+(`x_end`, `y_end`), both included. A slot of one cell has the same first and
+last cell. The smoke demo's "Editor" layout, 4 columns x 3 rows:
+
+```
+           col 0   col 1   col 2   col 3
+         +-------+-----------------------+
+ row 0   |       |                       |
+ row 1   | side  |         main          |
+         |       +-----------------------+
+ row 2   |       |         panel         |
+         +-------+-----------------------+
+```
+
+```c
+static const GUI_DockLayout editor = {
+    .name       = "Editor",
+    .columns    = 4,
+    .rows       = 3,
+    .slot_count = 3,
+    .slots      = {
+        // Slot 0: column 0, every row
+        { .id = "side",     .x = 0, .y = 0,     .x_end = 0, .y_end = 2 },
+        // Slot 1: columns 1 to 3, rows 0 and 1
+        { .id = "main",     .x = 1, .y = 0,     .x_end = 3, .y_end = 1 },
+        // Slot 2: columns 1 to 3, row 2
+        { .id = "panel",    .x = 1, .y = 2,     .x_end = 3, .y_end = 2 },
+    },
+};
+```
+
+On limits 800 wide and 360 high, a cell is 200 x 120: `side` is 200 x 360,
+`main` 600 x 240, `panel` 600 x 120.
+
+### Using it
+
+```c
+// In the `if` of the control that sets it
+if (GUI_Button(box, "Editor layout", NULL)) {
+    if (!GUI_SetDockLayoutCustom(&editor)) {
+        // Not valid: the current layout stays
+    }
+}
+
+// The slots are numbered in the order they are written
+GUI_DockWindow(EXPLORER_ID, 0);     // side
+GUI_DockWindow(CODE_ID,     1);     // main
+GUI_DockWindow(CONSOLE_ID,  2);     // panel
+// Or GUI_DockWindows(): the open windows fill the free slots in order
+
+// Back to a built-in layout
+GUI_SetDockLayout(EGUI_DockLayout_LeftMain);
+```
+
+Nothing changes in the frame: `GUI_UpdateAndDrawWindows(limits)` puts each
+docked window in its slot.
+
+- The layout is copied; its names must outlive it.
+  `GUI_GetDockLayout(EGUI_DockLayout_Custom)` returns the copy, and
+  `GUI_GetDockLayout(state.dock_layout)->name` the current layout's name.
+- It is rejected without columns or rows, with more than
+  `GUI_DOCK_MAX_SLOTS` slots, or with a slot whose last cell comes before its
+  first or lies out of the grid.
+- Dragging the edge between two docked windows resizes their slots freely;
+  setting a layout again puts them back on its cells.
+- Windows docked in a slot the new layout lacks float again.
+- `GUI_GetDockSlotShape(slot, limits)` is a slot's rectangle,
+  `GUI_GetDockedWindow(slot)` the window in it.
+
 ## Pitfalls
 
 Mistakes seen in a real program that uses the library, and what to do

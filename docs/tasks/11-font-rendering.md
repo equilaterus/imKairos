@@ -1,6 +1,6 @@
 # Task 11 — Font rendering
 
-Status: in progress (0/6 done)
+Status: in progress (1/6 done)
 
 Added at the user's request: improve how text is drawn. Today there are two
 paths (`_font.h`, `_setup.h`):
@@ -82,7 +82,7 @@ Status: pending
 
 ## Subtask 11-D — Pixel fonts at whole multiples
 
-Status: in progress (#71)
+Status: done (#71, `tests/font_sharp.c`)
 
 - Depends on: none (done first, at the user's request).
 - Scope: Unifont and raylib's built-in font are pixel fonts: they draw with

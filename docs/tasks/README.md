@@ -127,6 +127,7 @@ them):
 - [19 — Avoid redraws](low-priority/19-redraw-performance.md): skip idle
   frames and cache windows; not a bottleneck yet.
 - 06-E — Tab icon animation (optional), inside task 06.
+- 07-C — Dock and undock from the menus, inside task 07.
 
 The "Depends on" lines of each subtask decide what can start. Later tasks
 assume the APIs accepted in earlier reviews.

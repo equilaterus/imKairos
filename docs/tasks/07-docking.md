@@ -57,7 +57,8 @@ Status: done (#82, at the user's request in the same pull request as 07-A;
 
 ## Subtask 07-C — Dock and undock from the menus
 
-Status: pending
+Status: pending (low priority, at the user's request: the title drag and the
+application's own buttons already dock and undock)
 
 - Depends on: 07-A.
 - Scope: "Dock" (first free slot) and "Undock" in the window's menu and the

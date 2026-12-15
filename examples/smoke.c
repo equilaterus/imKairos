@@ -481,8 +481,10 @@ int main(void)
         static Vector2 arranged_for;
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
             // The splash, while still shown, starts to fade (once gone, a
-            // click must not bring it back)
-            if (!clicked && GetTime() - splash_start < SPLASH_SHOW_S) splash_start = GetTime() - SPLASH_SHOW_S;
+            // click must not bring it back). GetTime is raylib's: seconds
+            // since InitWindow.
+            double shown = GetTime() - splash_start;
+            if (!clicked && shown < SPLASH_SHOW_S) splash_start -= SPLASH_SHOW_S - shown;
             clicked = true;
         }
         if (!clicked && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {

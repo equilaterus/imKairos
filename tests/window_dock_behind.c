@@ -1,9 +1,9 @@
 // Docked and floating windows together (07-E). By default (GUI_DOCKED_BEHIND
-// 0) docked windows are in the z-order with the floating ones: a click on a
-// docked window raises it over a floating one, which it then covers. With
-// setup.docked_behind they stay behind every floating window, as a desktop: a
-// click on a docked window gives it the focus, but a floating window over it
-// is still drawn on top and takes the input where they overlap.
+// 1) docked windows stay behind every floating window, as a desktop: a click
+// on a docked window gives it the focus, but a floating window over it is
+// still drawn on top and takes the input where they overlap. Without
+// setup.docked_behind they are in the z-order with the floating ones: a click
+// on a docked window raises it over a floating one, which it then covers.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -76,7 +76,8 @@ int main(void)
     GUI_Setup gui_setup = GUI_LoadSetupDefault();
     gui_temp            = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
-    TEST_Expect("by default docked windows share the z-order", !gui_setup.docked_behind);
+    TEST_Expect("by default docked windows are behind", gui_setup.docked_behind);
+    gui_setup.docked_behind = false;    // First the shared z-order
 
     // The docked window fills the left half; the floating one covers its right part
     GUI_SetDockLayout(EGUI_DockLayout_TwoColumns);

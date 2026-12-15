@@ -26,12 +26,12 @@
 #ifndef GUI_BORDERS
  #define GUI_BORDERS        1
 #endif
-// Docked windows: 0, in the z-order with the floating ones (a click raises
-// either); 1, always behind the floating ones, as a desktop (a click on a
-// docked window gives it the focus, floating windows stay over it). The
+// Docked windows: 1, always behind the floating ones, as a desktop (a click
+// on a docked window gives it the focus, floating windows stay over it); 0,
+// in the z-order with the floating ones (a click raises either). The
 // default of setup.docked_behind.
 #ifndef GUI_DOCKED_BEHIND
- #define GUI_DOCKED_BEHIND  0
+ #define GUI_DOCKED_BEHIND  1
 #endif
 
 

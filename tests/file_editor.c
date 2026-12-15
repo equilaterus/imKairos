@@ -3,7 +3,7 @@
 // caret's brighter) and a click there selects the line; keys move and
 // repeat while held; Ctrl+End scrolls to the caret; the wheel scrolls;
 // GUI_SetFocus gives it the keyboard; a change on disk reloads the shown
-// document within a second.
+// document within a second; doc.zoom sizes the text alone.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -152,6 +152,28 @@ int main(void)
     TEST_HoldKey(KEY_LEFT_CONTROL);
     TEST_Key(KEY_Z);                            Frame();
     TEST_ReleaseKeys();
+
+    // doc.zoom sizes the cells (and the gutter) as the font at twice the
+    // scale, not the border
+    doc.zoom        = 2;
+    float zoomed_cell_y = GUI_MeasureText("a\na", EGUI_Font_Default, scale * 2).y - GUI_MeasureText("a", EGUI_Font_Default, scale * 2).y;
+    TEST_Expect("zoom 2: the cells are larger", zoomed_cell_y > cell.y * 1.5f);
+    cell            = (Vector2){
+        GUI_MeasureText("00", EGUI_Font_Default, scale * 2).x - GUI_MeasureText("0", EGUI_Font_Default, scale * 2).x,
+        zoomed_cell_y
+    };
+    text_area.x     = shape.x + border + SnapFloat(5 * cell.x);
+    TEST_HoldKey(KEY_LEFT_CONTROL);
+    TEST_Key(KEY_HOME);                         Frame();
+    TEST_ReleaseKeys();
+    TEST_Click(At(3, 1));                       Frame();
+    TEST_Expect("zoom 2: the click lands on the larger cell, line 1, column 3",
+        GUI_DocLineOf(&doc, doc.cursor) == 1 && GUI_DocColumnOf(&doc, doc.cursor) == 3);
+    Image zoomed = LoadImageFromTexture(gui_state.buffer.texture);
+    TEST_Expect("zoom 2: the caret's line number in the larger row",
+        Has(zoomed, (Rectangle){ shape.x + border, text_area.y + cell.y, text_area.x - shape.x - border, cell.y }, colors.tx_color_0));
+    UnloadImage(zoomed);
+    doc.zoom        = 0;
 
     // A change on disk, reloaded within a second
     content[0] = 'I';

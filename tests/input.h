@@ -27,6 +27,32 @@ static TEST_Input TEST_IN = { 0 };
 
 Vector2 __wrap_GetMousePosition(void)   { return TEST_IN.mouse; }
 float   __wrap_GetMouseWheelMove(void)  { return TEST_IN.wheel; }
+// Tests draw frames as fast as they can (no wait for 60 FPS) on a clock of
+// their own: each TEST_EndFrame is 1/60 s, so timing (double clicks, the
+// caret's blink) is the same on any machine
+#define TEST_FRAME_TIME (1.0 / 60.0)
+static double TEST_CLOCK = 1.0;
+void    __wrap_SetTargetFPS(int fps)    { (void)fps; }
+double  __wrap_GetTime(void)            { return TEST_CLOCK; }
+
+// The unity build of every test (run/tests-unity.sh) opens one window for
+// all of them: InitWindow only sets the title and size once one is open, and
+// CloseWindow waits for TEST_CloseWindow, at the end
+void __real_InitWindow(int width, int height, const char *title);
+void __real_CloseWindow(void);
+static bool TEST_ONE_WINDOW = false;
+void __wrap_InitWindow(int width, int height, const char *title)
+{
+    if (TEST_ONE_WINDOW && IsWindowReady()) {
+        SetWindowTitle(title);
+        SetWindowSize(width, height);
+        return;
+    }
+    __real_InitWindow(width, height, title);
+}
+void __wrap_CloseWindow(void)           { if (!TEST_ONE_WINDOW) __real_CloseWindow(); }
+void TEST_CloseWindow(void)             { __real_CloseWindow(); }
+float   __wrap_GetFrameTime(void)       { return (float)TEST_FRAME_TIME; }
 
 bool __wrap_IsMouseButtonDown(int button)
 {
@@ -82,6 +108,7 @@ void TEST_EndFrame(void)
     TEST_IN.char_next       = 0;
     TEST_IN.key_count       = 0;
     TEST_IN.wheel           = 0.0f;
+    TEST_CLOCK             += TEST_FRAME_TIME;
 }
 
 void TEST_Click(Vector2 position)

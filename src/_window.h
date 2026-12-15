@@ -488,9 +488,12 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
     // This variable allows to set force the z_index during the current frame
     bool is_cursor_overlay = GUI_IsCursorOverOverlay();
     bool force_z_index      = state->force_z_index > 0;
+    // An edge between docked slots under the mouse takes the press (_dock.h)
+    bool on_dock_split      = GUI_UpdateDockSplit(limits);
     bool interacting        = !force_z_index
                                 && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)
-                                && is_cursor_overlay == false;
+                                && is_cursor_overlay == false
+                                && !on_dock_split;
 
     if (interacting || force_z_index) {
         // Find ID
@@ -563,6 +566,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
         }
     }
     GUI_DrawDockPreview(limits);
+    GUI_DrawDockSplit(limits);
 }
 // < END WINDOW RUNTIME
 

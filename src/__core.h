@@ -351,7 +351,8 @@ typedef struct {
 typedef enum {
     EGUI_WindowAction_None,
     EGUI_WindowAction_Moving,
-    EGUI_WindowAction_Resizing
+    EGUI_WindowAction_Resizing,
+    EGUI_WindowAction_DockSplit     // Dragging the edge between docked slots (_dock.h)
 } EGUI_WindowAction;
 
 typedef struct GUI_Window {
@@ -550,6 +551,10 @@ typedef struct {
     GUI_InspectorTemp   inspector;
     // Docking: the slot the dragged window left (it takes a swapped window), -1
     int                 dock_left_slot;
+    // Docking: the edge between slots under the mouse or dragged (_dock.h)
+    bool                dock_split_vertical;        // A vertical edge: it moves in x
+    float               dock_split_at;              // Its normalized position; < 0 none
+    bool                dock_splitting;             // Being dragged
 } GUI_Temp;
 
 typedef struct {
@@ -565,6 +570,8 @@ typedef struct {
     int             open_list[GUI_MAX_OPEN_WINS];
     // The slots windows dock in (_dock.h); Free (the default) has none
     EGUI_DockLayout dock_layout;
+    // Its slots as the user resized them (GUI_SetDockLayout resets them)
+    Rectangle       dock_rects[GUI_DOCK_MAX_SLOTS];
     // Scroll of the inputs while not focused, by text (GUI_Input); the least
     // recently focused entry is reused
     GUI_InputScroll input_scrolls[GUI_INPUT_SCROLLS];

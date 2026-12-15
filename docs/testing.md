@@ -6,17 +6,35 @@ Every change to GUI behavior comes with a test that runs the real GUI.
 sh run/test-linux.sh
 ```
 
-The script builds each `tests/*.c` file as its own program and runs it. A test
-opens a real raylib window, draws the GUI frame by frame and checks the result
-(buffer contents, state). It prints `PASS`/`FAIL` per check and exits with 1 if
-any check failed.
+The script writes every `tests/*.c` into one unity build
+(`run/tests-unity.sh` → `bin/tests-linux/all.c`), compiles it once and runs
+it as one program: the whole suite takes a few seconds. Arguments run only the
+tests whose names contain them (`sh run/test-linux.sh dock tabs_`). A test
+draws the GUI frame by frame in a real raylib window and checks the result
+(buffer contents, state). It prints `PASS`/`FAIL` per check and returns 1 if
+any check failed; the runner prints `== <test>` for each and `FAILED <test>`
+for those that failed.
+
+Each test stays a program of its own (`tests/<test>.c` with its `main`), so it
+can be read and written alone. In the unity build, `run/tests-unity.sh`
+renames, with the test's name, every name that more than one test defines
+(found with `ctags`), including `main`, and undefines each test's macros
+after it. A test's file-scope variables start as they are written: each test
+runs once per program.
+
+The program opens one window for all the tests: `InitWindow` (wrapped) only
+sets the title and size when a window is already open, and `CloseWindow` waits
+for the end. Tests draw frames as fast as they can: `SetTargetFPS` does
+nothing, and `GetTime` / `GetFrameTime` follow a clock of the tests' own,
+1/60 s per `TEST_EndFrame`, so timing (double clicks, the caret's blink) is
+the same on any machine.
 
 When `gamescope` is available (on the host too, from a flatpak editor through
-`flatpak-spawn --host`), each test runs inside `gamescope --backend headless`:
-no window shows up and the tests do not take the keyboard or mouse. gamescope
-does not return the test's exit code, so the script reads it from
-`bin/tests-linux/<test>.status`; stderr goes to `bin/tests-linux/<test>.log`.
-Without gamescope, or with `TEST_VISIBLE=1`, the windows are shown.
+`flatpak-spawn --host`), the program runs inside `gamescope --backend
+headless`: no window shows up and the tests do not take the keyboard or
+mouse. gamescope does not return the exit code, so the script reads it from
+`bin/tests-linux/all.status`; the output goes to `bin/tests-linux/all.log`.
+Without gamescope, or with `TEST_VISIBLE=1`, the window is shown.
 
 ## Scripted input
 

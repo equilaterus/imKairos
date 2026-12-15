@@ -20,18 +20,12 @@ Rectangle               GUI_GetDockSlotTarget(Rectangle slot_shape);
 int                     GUI_GetDockTargetAt(Vector2 point, Rectangle limits);
 void                    GUI_DockDrop(int id, Vector2 point, Rectangle limits);
 void                    GUI_DrawDockPreview(Rectangle limits);
+bool                    GUI_UpdateDockSplit(Rectangle limits);
+void                    GUI_DrawDockSplit(Rectangle limits);
 
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
-
-static GUI_Window *GUI_DockFindWindow(int id)
-{
-    for (int i = 0; i < GUI_MAX_OPEN_WINS && id != 0; i++) {
-        if (GUI_CTX.state->window_s[i].id == id) return &GUI_CTX.state->window_s[i];
-    }
-    return NULL;
-}
 
 const GUI_DockLayout *GUI_GetDockLayout(EGUI_DockLayout layout)
 {
@@ -63,6 +57,8 @@ void GUI_SetDockLayout(EGUI_DockLayout layout)
 {
     GUI_CTX.state->dock_layout = layout;
     int slot_count = GUI_GetDockLayout(layout)->slot_count;
+    for (int slot = 0; slot < slot_count; slot++)
+        GUI_CTX.state->dock_rects[slot] = GUI_GetDockLayout(layout)->slots[slot].rect;
     for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {
         GUI_Window *window = &GUI_CTX.state->window_s[i];
         if (window->id != 0 && window->docked && window->dock_slot >= slot_count) GUI_UndockWindow(window->id);
@@ -75,7 +71,7 @@ Rectangle GUI_GetDockSlotShape(int slot, Rectangle limits)
 {
     const GUI_DockLayout *layout = GUI_GetDockLayout(GUI_CTX.state->dock_layout);
     if (slot < 0 || slot >= layout->slot_count) return limits;
-    Rectangle rect  = layout->slots[slot].rect;
+    Rectangle rect  = GUI_CTX.state->dock_rects[slot];
     float x0        = SnapFloat(limits.x + rect.x * limits.width);
     float y0        = SnapFloat(limits.y + rect.y * limits.height);
     float x1        = SnapFloat(limits.x + (rect.x + rect.width) * limits.width);
@@ -98,10 +94,10 @@ int GUI_GetDockedWindow(int slot)
 // the window is not open or the layout has no such slot.
 bool GUI_DockWindow(int id, int slot)
 {
-    GUI_Window *window = GUI_DockFindWindow(id);
+    GUI_Window *window = GUI_GetWindow(id);
     if (window == NULL || slot < 0 || slot >= GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count) return false;
 
-    GUI_Window *other = GUI_DockFindWindow(GUI_GetDockedWindow(slot));
+    GUI_Window *other = GUI_GetWindow(GUI_GetDockedWindow(slot));
     if (other != NULL && other != window) {
         if (window->docked) other->dock_slot = window->dock_slot;
         else                GUI_UndockWindow(other->id);
@@ -116,7 +112,7 @@ bool GUI_DockWindow(int id, int slot)
 // Floats window `id` again, with the shape it had before it was docked
 void GUI_UndockWindow(int id)
 {
-    GUI_Window *window = GUI_DockFindWindow(id);
+    GUI_Window *window = GUI_GetWindow(id);
     if (window == NULL || !window->docked) return;
     window->docked  = false;
     window->shape   = window->float_shape;
@@ -129,7 +125,7 @@ int GUI_DockWindows(void)
     int docked      = 0;
     int slot_count  = GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count;
     for (int z = 0; z < GUI_MAX_OPEN_WINS; z++) {
-        GUI_Window *window = GUI_DockFindWindow(GUI_CTX.state->z_index[z]);
+        GUI_Window *window = GUI_GetWindow(GUI_CTX.state->z_index[z]);
         if (window == NULL || window->docked || window->minimized) continue;
         int slot = 0;
         while (slot < slot_count && GUI_GetDockedWindow(slot) != 0) slot++;
@@ -193,6 +189,110 @@ void GUI_DrawDockPreview(Rectangle limits)
         DrawRectangleRec(target, ColorAlpha(SKYBLUE, slot == hovered ? 0.35f : 0.18f));
         if (slot == hovered) DrawRectangleLinesEx(target, px * 3, SKYBLUE);
     }
+}
+
+// > RESIZE
+#define GUI_DOCK_EDGE_EPSILON 0.0001f
+
+// A slot's side, normalized: its left (or top) edge, or its right (or bottom)
+static float GUI_DockSide(Rectangle rect, bool vertical, bool far)
+{
+    if (vertical)   return far ? rect.x + rect.width : rect.x;
+    else            return far ? rect.y + rect.height : rect.y;
+}
+
+// The edge between docked slots under `point`: the normalized position of a
+// line that is a slot's right (bottom) side and another's left (top) side,
+// within a few pixels; -1 if none. Sets whether it is vertical.
+static float GUI_DockEdgeAt(Vector2 point, Rectangle limits, bool *vertical)
+{
+    int slot_count  = GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count;
+    float grab      = 4 * GUI_CTX.state->scale;
+    for (int a = 0; a < slot_count; a++) {
+        for (int v = 0; v < 2; v++) {
+            Rectangle shape = GUI_GetDockSlotShape(a, limits);
+            float edge      = GUI_DockSide(GUI_CTX.state->dock_rects[a], v, true);
+            float at        = v ? limits.x + edge * limits.width : limits.y + edge * limits.height;
+            bool along      = v ? point.y >= shape.y && point.y < shape.y + shape.height
+                                : point.x >= shape.x && point.x < shape.x + shape.width;
+            if (!along || fabsf((v ? point.x : point.y) - at) > grab) continue;
+            for (int b = 0; b < slot_count; b++) {
+                if (fabsf(GUI_DockSide(GUI_CTX.state->dock_rects[b], v, false) - edge) < GUI_DOCK_EDGE_EPSILON) {
+                    *vertical = v;
+                    return edge;
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+// Dragging an edge between docked slots (before the windows take the mouse):
+// it moves every slot side on that line, each slot keeping half the minimum
+// window size. A floating window over the edge keeps the mouse. True while
+// the mouse is on an edge or drags one: the windows do not take that press.
+bool GUI_UpdateDockSplit(Rectangle limits)
+{
+    GUI_Temp *temp  = GUI_CTX.temp;
+    Vector2 mouse   = temp->cursor_current;
+    if (temp->dock_splitting && !IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+        temp->dock_splitting        = false;
+        temp->window_current_action = EGUI_WindowAction_None;
+    }
+    if (!temp->dock_splitting) {
+        temp->dock_split_at = -1;
+        bool free_action    = temp->window_current_action == EGUI_WindowAction_None;
+        int front           = 0;    // The window under the mouse, front first
+        for (int z = 0; z < GUI_MAX_OPEN_WINS && front == 0; z++) {
+            GUI_Window *window = GUI_GetWindow(GUI_CTX.state->z_index[z]);
+            if (window != NULL && !window->minimized && CheckCollisionPointRec(mouse, window->shape)) front = window->id;
+        }
+        GUI_Window *under   = GUI_GetWindow(front);
+        if (!free_action || GUI_IsCursorOverOverlay() || (under != NULL && !under->docked)) return false;
+        temp->dock_split_at = GUI_DockEdgeAt(mouse, limits, &temp->dock_split_vertical);
+        if (temp->dock_split_at < 0) return false;
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            temp->dock_splitting        = true;
+            temp->window_current_action = EGUI_WindowAction_DockSplit;
+        }
+    }
+    temp->cursor            = EGUI_Cursor_Resize;
+    temp->cursor_over_gui   = true;
+    if (!temp->dock_splitting) return true;
+
+    // The new position, clamped so every slot on the line keeps its minimum
+    bool  v         = temp->dock_split_vertical;
+    float old       = temp->dock_split_at;
+    float min_size  = (v ? GUI_MIN_WIN_RECT.width / limits.width : GUI_MIN_WIN_RECT.height / limits.height) / 2 * GUI_CTX.state->scale;
+    float at        = v ? (mouse.x - limits.x) / limits.width : (mouse.y - limits.y) / limits.height;
+    Rectangle *rects = GUI_CTX.state->dock_rects;
+    int slot_count  = GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count;
+    for (int s = 0; s < slot_count; s++) {
+        if (fabsf(GUI_DockSide(rects[s], v, true) - old) < GUI_DOCK_EDGE_EPSILON)
+            at = FloatMax(at, GUI_DockSide(rects[s], v, false) + min_size);
+        if (fabsf(GUI_DockSide(rects[s], v, false) - old) < GUI_DOCK_EDGE_EPSILON)
+            at = FloatMin(at, GUI_DockSide(rects[s], v, true) - min_size);
+    }
+    for (int s = 0; s < slot_count; s++) {
+        float *start    = v ? &rects[s].x : &rects[s].y;
+        float *size     = v ? &rects[s].width : &rects[s].height;
+        if (fabsf(*start + *size - old) < GUI_DOCK_EDGE_EPSILON)    *size = at - *start;
+        else if (fabsf(*start - old) < GUI_DOCK_EDGE_EPSILON)       { *size += *start - at; *start = at; }
+    }
+    temp->dock_split_at = at;
+    return true;
+}
+
+// The edge under the mouse or dragged, over the windows
+void GUI_DrawDockSplit(Rectangle limits)
+{
+    if (GUI_CTX.temp->dock_split_at < 0) return;
+    float px    = SnapFloat(FloatMax(1, GUI_CTX.state->scale));
+    float at    = GUI_CTX.temp->dock_split_at;
+    Rectangle line = GUI_CTX.temp->dock_split_vertical
+        ? (Rectangle){ SnapFloat(limits.x + at * limits.width) - px, limits.y, px * 2, limits.height }
+        : (Rectangle){ limits.x, SnapFloat(limits.y + at * limits.height) - px, limits.width, px * 2 };
+    DrawRectangleRec(line, ColorAlpha(SKYBLUE, GUI_CTX.temp->dock_splitting ? 0.9f : 0.6f));
 }
 
 #endif

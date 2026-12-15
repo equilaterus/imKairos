@@ -23,6 +23,8 @@ bool            GUI_OverlayIsDrawing(void);
 bool            GUI_OverlayIsClosing(EGUI_Overlay overlay);
 void            GUI_BeginOverlay(bool force_overflow, bool restore_grid);
 void            GUI_EndOverlay(Rectangle final_shape, bool close_on_click);
+void            GUI_ModalOpen(const void *owner);
+void            GUI_ModalClose(void);
 void            GUI_Modal(const void *owner, void (*contents)(void));
 
 // > IMPLEMENTATION
@@ -214,13 +216,25 @@ void GUI_EndOverlay(Rectangle final_shape, bool close_on_click)
     GUI_OverlayCurrent()->is_drawing = false;
 }
 
-// A full-screen modal over everything, while EGUI_Overlay_Modal is open
-// for `owner` (GUI_OverlayOpenFor in the if of the control that opens it):
-// call it after GUI_UpdateAndDrawWindows. It dims the screen and draws
-// `contents` on the screen's grid; nothing under it takes the mouse, the
-// wheel or the keyboard. The contents close
-// it with GUI_OverlayClose(EGUI_Overlay_Modal); a dropdown in it
-// opens over it.
+// A full-screen modal over everything, on the overlay EGUI_Overlay_Modal:
+//   static int owner;                              // Its owner, as a dropdown's
+//   if (GUI_Button(...)) GUI_ModalOpen(&owner);    // In the if of a control
+//   GUI_Modal(&owner, Contents);                   // Every frame, after GUI_UpdateAndDrawWindows
+//   if (GUI_Button(...)) GUI_ModalClose();         // In Contents
+// While open, GUI_Modal dims the screen and draws `contents` on the screen's
+// grid, in the caller's style; nothing under it takes the mouse, the wheel
+// or the keyboard, and a dropdown in it opens over it. It closes with
+// GUI_ModalClose, or when GUI_Modal is not called in a frame.
+void GUI_ModalOpen(const void *owner)
+{
+    GUI_OverlayOpenFor(EGUI_Overlay_Modal, owner);
+}
+
+void GUI_ModalClose(void)
+{
+    GUI_OverlayClose(EGUI_Overlay_Modal);
+}
+
 void GUI_Modal(const void *owner, void (*contents)(void))
 {
     GUI_Temp *temp      = GUI_CTX.temp;

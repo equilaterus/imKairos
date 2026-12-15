@@ -2,7 +2,7 @@
 // wheel and the keyboard: under it a window does not move, raise nor scroll,
 // an input loses the focus and the keys, and a button outside the windows is
 // not pressed. Its own button is, and it dims what is under it. Once
-// its contents close it (GUI_OverlayClose), all of that works again.
+// its contents close it (GUI_ModalClose), all of that works again.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -40,7 +40,7 @@ static void ModalContents(void)
 {
     if (GUI_Button(GUI_MakeBox(modal_button), "Close", NULL)) {
         modal_presses++;
-        if (modal_presses > 1) GUI_OverlayClose(EGUI_Overlay_Modal);
+        if (modal_presses > 1) GUI_ModalClose();
     }
 }
 
@@ -122,7 +122,7 @@ int main(void)
     Color before        = PixelAt(dim_point);
 
     // Open the modal
-    GUI_OverlayOpenFor(EGUI_Overlay_Modal, &modal_owner);
+    GUI_ModalOpen(&modal_owner);
     Frame();
     Frame();
     TEST_Expect("the input loses the focus", !GUI_IsFocused(text));

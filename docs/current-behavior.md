@@ -159,16 +159,17 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   `input_focus_owner_gone.c`, `modal_blocks_below.c`.
 - `GUI_Modal(owner, contents)` (`_overlay.h`): a full-screen modal on the
   overlay `EGUI_Overlay_Modal`. A control opens it in its `if` with
-  `GUI_OverlayOpenFor(EGUI_Overlay_Modal, &owner)`; the
+  `GUI_ModalOpen(&owner)`; the
   application calls `GUI_Modal` every frame after the windows, and while it
   is open it dims the screen with black at `GUI_MODAL_DIM` alpha and draws
   `contents` on the screen's grid, in the caller's style. Its final shape is
   the screen, so nothing under it takes the mouse or the wheel; the frame it
   opens drops the keyboard focus. It never closes on a click
   (`GUI_EndOverlay(..., false)`): its contents close it with
-  `GUI_OverlayClose(EGUI_Overlay_Modal)`, and `GUI_EndDraw` closes
+  `GUI_ModalClose()`, and `GUI_EndDraw` closes
   it when `GUI_Modal` was not called. A dropdown in it opens over it
-  (`modal_blocks_below.c`, `modal_dropdown.c`).
+  (`modal_blocks_below.c`, `modal_dropdown.c`). How an application uses it:
+  [integration.md](integration.md#a-modal).
 - `GUI_TabView` draws a tab strip and a panel, and runs only the contents
   callback of the selected tab, on a grid reset to the panel; the caller's
   grid and style are restored. The panel grows to contents taller than the box (their height from

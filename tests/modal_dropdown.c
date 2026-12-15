@@ -84,7 +84,7 @@ int main(void)
     // A window under the modal and its dropdown
     GUI_Window *window = GUI_OpenWindow(1, "Window", EGUI_ThemeColor_Gray, NULL, true, WindowContents);
     window->shape = (Rectangle){ 20, 20, 700, 400 };
-    GUI_OverlayOpenFor(EGUI_Overlay_Modal, &modal_owner);
+    GUI_ModalOpen(&modal_owner);
     Frame();
     Frame();
     TEST_Expect("the modal is open", GUI_OverlayOpenedBy(&modal_owner));

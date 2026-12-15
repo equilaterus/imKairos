@@ -62,5 +62,5 @@ GUI_BeginOverlay(false, false);
     Rectangle list = ...;
     GUI_GridReset(list);
     ...
-GUI_EndOverlay(list);
+GUI_EndOverlay(list, true);
 ```

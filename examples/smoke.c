@@ -84,7 +84,7 @@ static void ButtonsWindowContents(GUI_Window *window)
     snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
     if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Open modal", NULL))
-        GUI_OverlayOpenFor(EGUI_Overlay_Modal, &demo_modal);
+        GUI_ModalOpen(&demo_modal);
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;
@@ -136,7 +136,7 @@ static void DemoModalContents(void)
     // Close on the right: the last row in two columns
     GUI_GridForCols(2, 35);
     if (GUI_Button(GUI_MakeBox(GUI_GridAt(1, 0)), "Close", NULL))
-        GUI_OverlayClose(EGUI_Overlay_Modal);
+        GUI_ModalClose();
 }
 
 // Window manager: the windows front to back (Order) and the selected one

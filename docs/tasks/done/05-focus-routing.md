@@ -73,8 +73,8 @@ Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Op
   at once (`GUI_Temp.overlays`, one owner each, drawn in order), with
   `EGUI_Overlay_Modal` under `EGUI_Overlay_ButtonMenu`, so a dropdown in the modal
   is over it; `GUI_EndOverlay` takes `close_on_click` (the modal: false,
-  its contents close it). The application opens it with
-  `GUI_OverlayOpenFor` in the `if` of a control and calls `GUI_Modal` after
+  its contents close it with `GUI_ModalClose`). The application opens it
+  with `GUI_ModalOpen` in the `if` of a control and calls `GUI_Modal` after
   `GUI_UpdateAndDrawWindows`, so it is over every window; it dims the
   screen with a translucent backdrop, and its final shape (the screen)
   blocks everything that already yields to an overlay (controls, window

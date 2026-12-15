@@ -186,7 +186,7 @@ void GUI_EndOverlay(Rectangle final_shape)
 // A full-screen modal: call it after GUI_UpdateAndDrawWindows, so it is drawn
 // over every window, and every frame while it is open; it closes when the
 // application stops drawing it. It dims the screen and resets the grid to
-// it; GUI_EndModal sets back the caller's style and grid. Until it closes nothing under it takes the mouse, the wheel or the
+// it. Until it closes nothing under it takes the mouse, the wheel or the
 // keyboard (GUI_IsCursorOverOverlayOrModal is true outside its Begin / End); its
 // own controls do, and a dropdown in it opens over it.
 void GUI_BeginModal(void)
@@ -200,7 +200,6 @@ void GUI_BeginModal(void)
     temp->modal_open    = true;
     temp->modal_drawn   = true;
     temp->modal_drawing = true;
-    temp->modal_caller  = GUI_GetDrawState();
     DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_MODAL_DIM));
     GUI_GridResetForScreen();
 }
@@ -208,6 +207,5 @@ void GUI_BeginModal(void)
 void GUI_EndModal(void)
 {
     GUI_CTX.temp->modal_drawing = false;
-    GUI_SetDrawState(GUI_CTX.temp->modal_caller);
 }
 #endif

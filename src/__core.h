@@ -701,7 +701,6 @@ typedef struct {
     bool                modal_open;                 // Drawn this frame or the last one: what is under it yields
     bool                modal_drawn;                // GUI_BeginModal ran this frame; GUI_EndDraw closes it if not
     bool                modal_drawing;              // Between GUI_BeginModal and GUI_EndModal: its controls take the mouse
-    GUI_DrawState       modal_caller;               // Style and grid before GUI_BeginModal: GUI_EndModal sets them back
     // Docking: the slot the dragged window left (it takes a swapped window), -1
     int                 dock_left_slot;
     // Docking: the edge between slots under the mouse or dragged (_dock.h)

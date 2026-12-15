@@ -110,8 +110,8 @@ In order of priority (the task number):
   request.
 - [21 — Engine settings from a `.ini`](21-engine-config.md): the
   compile-time settings (`GUI_SHADOWS`, `GUI_DOCKED_BEHIND`, ...) stay the
-  defaults; a file read with rini overrides them. At the user's request, next
-  after 07-E.
+  defaults; an INI file (our own, as `simpler`'s) overrides them. At the
+  user's request, next after 07-E.
 
 Low priority (`low-priority/`: technical or optional; no other task waits for
 them):

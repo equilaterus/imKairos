@@ -6,7 +6,8 @@ At the user's request, next after 07-E (numbered after 20 so that the other
 tasks keep their numbers). The GUI's settings are compile-time defines today
 (`GUI_SHADOWS`, `GUI_BORDERS`, `GUI_MODAL_DIM`, `GUI_DOCKED_BEHIND`, ...).
 They stay as the defaults; an `.ini` file, when it exists, overrides them at
-start, so the same build runs with other settings.
+start, so the same build runs with other settings. The INI is also the
+format of the workspace (07-G, task 13).
 
 - Rule: a setting is a value read while the GUI runs (a field of
   `GUI_Setup`), never the size of an array: capacities (`GUI_MAX_OPEN_WINS`,
@@ -18,59 +19,88 @@ start, so the same build runs with other settings.
 - Every define that becomes a setting keeps its `#ifndef` default: no file,
   a missing key or an invalid value gives the define's value.
 
-## The parser: rini
+## The parser: `simpler`'s INI
 
-[raysan5/rini](https://github.com/raysan5/rini) (v3.0, zlib license, one
-header, only the C library; by raylib's author) was reviewed for this task:
+The user's choice: our own INI, as `simpler` (`~/source/simpler`,
+`src/ini.h`, `src/ini.c`, 268 lines; syntax in
+`simpler/docs/project-format.md`). [raysan5/rini](https://github.com/raysan5/rini)
+was reviewed first and set aside: it has no `[sections]`, which the
+workspace of task 13 (`simpler`'s `[window]`, `[monitor.<id>]`) needs.
 
-- Fits: `key = value` lines, `#` comments, integer and text values,
-  `rini_get_value_fallback` / `rini_get_value_text_fallback` give the default
-  when a key is missing. It also writes files (`rini_save`) and keeps their
-  comments (`rini_load_full`), for a later "save settings".
-- Limits: no `[sections]` (their lines are skipped), so keys carry a prefix
-  (`theme.shadows`, `dock.docked_behind`); floats are text (`atof` on
-  `rini_get_value_text`); the value delimiter is a space unless
-  `RINI_VALUE_DELIMITER` is `'='`; at most 256 entries and a 4 KiB file by
-  default (`RINI_MAX_ENTRY_CAPACITY`, `RINI_MAX_TEXT_FILE_SIZE`); it uses
-  `malloc`. No releases are tagged: vendor a pinned copy.
-- Enough for these settings (a few dozen flat keys). The workspace of task 13
-  (windows, slots, monitors: the `simpler` format with `[window]` sections)
-  does not fit it as is; decide there whether to use prefixed keys, rini's
-  sections when it has them, or another parser.
+- Syntax: `[section]`, `key=value`, `;` and `#` comments. Keys and values
+  are trimmed; values are literal (no quotes, no escapes). Any other line
+  makes the file unreadable: it is reported and never rewritten.
+- Model: a document that keeps every line it read (`Ini_Line`: blank,
+  comment, section, pair), so saving keeps comments, blank lines and unknown
+  keys; hand edits are never lost.
+- API to bring: `Ini_Parse`, `Ini_Load`, `Ini_LoadOrEmpty`, `Ini_Get`,
+  `Ini_GetOr`, `Ini_GetInt64`, `Ini_HasSection` to read; `Ini_Set`,
+  `Ini_Serialize`, `Ini_Save` (atomic: temporary file and rename),
+  `Ini_Remove`, ... to write. `GUI_` names (`GUI_IniLoad`, ...) and a
+  `src/_ini.h` in the unity build; its `Util_` and `Error_` helpers become
+  the library's own.
+- Booleans are `true` / `false` and floats `0.5`, as `simpler`'s workspace;
+  the settings code parses them over `Ini_Get`.
+
+A settings file:
+
+```ini
+; gui.ini: every key is optional, a missing one keeps its default
+[theme]
+shadows=true
+borders=true
+
+[dock]
+docked_behind=true
+```
 
 ---
 
-## Subtask 21-A — Load the settings file
+## Subtask 21-A — Read INI files
 
 Status: pending
 
-- Depends on: 07-E (`GUI_DOCKED_BEHIND`).
-- Scope: vendor `rini.h` in `3rd/` (as `stb_truetype.h`, with
-  `RINI_VALUE_DELIMITER '='`). `GUI_LoadSettings(GUI_Setup *setup, const char
-  *path)` reads the file over the setup's defaults; no file changes nothing
-  and is not an error. Its first keys are the settings already in
-  `GUI_Setup`:
+- Depends on: none.
+- Scope: `src/_ini.h`, the reading half of `simpler`'s INI (above): the
+  document, `GUI_IniParse`, `GUI_IniLoad`, `GUI_IniLoadOrEmpty`,
+  `GUI_IniGet`, `GUI_IniGetOr`, `GUI_IniGetInt64`, `GUI_IniHasSection`,
+  `GUI_IniFree`. Brought over with its history noted (`simpler` commit),
+  adapted to the library's names; no other change. Writing is 21-D, so the
+  pull request stays under 200 lines.
+- Accept: the line kinds and errors of `simpler` (a section without `]`, a
+  line without `=`); a key of another section is not found.
+- Verify: a test parses a sample with every line kind, reads keys of two
+  sections, and rejects the malformed lines.
 
-  | Key                   | Field                   | Define              |
-  |-----------------------|-------------------------|---------------------|
-  | `theme.shadows`       | `theme.shadows`         | `GUI_SHADOWS`       |
-  | `theme.borders`       | `theme.borders`         | `GUI_BORDERS`       |
-  | `theme.bg_alpha`      | `theme.bg_alpha`        | (1.0, in code)      |
-  | `theme.color_change`  | `theme.color_change`    | (0.05, in code)     |
-  | `dock.docked_behind`  | `docked_behind`         | `GUI_DOCKED_BEHIND` |
+## Subtask 21-B — Load the settings file
+
+Status: pending
+
+- Depends on: 21-A, 07-E (`GUI_DOCKED_BEHIND`).
+- Scope: `GUI_LoadSettings(GUI_Setup *setup, const char *path)` reads the
+  file over the setup's defaults; no file changes nothing and is not an
+  error. Its first keys are the settings already in `GUI_Setup`:
+
+  | Section, key              | Field                   | Default             |
+  |---------------------------|-------------------------|---------------------|
+  | `[theme]` `shadows`       | `theme.shadows`         | `GUI_SHADOWS`       |
+  | `[theme]` `borders`       | `theme.borders`         | `GUI_BORDERS`       |
+  | `[theme]` `bg_alpha`      | `theme.bg_alpha`        | 1.0, in code        |
+  | `[theme]` `color_change`  | `theme.color_change`    | 0.05, in code       |
+  | `[dock]` `docked_behind`  | `docked_behind`         | `GUI_DOCKED_BEHIND` |
 
 - Accept: unknown keys are ignored; an invalid value (text for a number, out
-  of range) keeps the default and is logged; the smoke demo reads
-  `gui.ini` next to it.
+  of range) keeps the default and is logged; an unreadable file keeps every
+  default; the smoke demo reads `gui.ini` next to it.
 - Verify: a GUI test loads a file that sets each key and checks the drawing
-  or behavior changes (shadows off, docked windows behind); a missing file
-  and a malformed one keep the defaults.
+  or behavior changes (shadows off, docked windows in the z-order); a
+  missing file and a malformed one keep the defaults.
 
-## Subtask 21-B — Move the runtime constants into the setup
+## Subtask 21-C — Move the runtime constants into the setup
 
 Status: pending
 
-- Depends on: 21-A.
+- Depends on: 21-B.
 - Scope: the defines read while the GUI runs become `GUI_Setup` fields with
   the define as default, and keys of the file:
 
@@ -86,14 +116,28 @@ Status: pending
 
 - Accept: with no file every behavior is as today (the existing tests pass
   unchanged).
-- Verify: the test of 21-A also sets these keys (a faster wheel scrolls
+- Verify: the test of 21-B also sets these keys (a faster wheel scrolls
   further, a wider tab, a smaller minimum window).
 
-## Subtask 21-C — Choices of the setup
+## Subtask 21-D — Write INI files
 
 Status: pending
 
 - Depends on: 21-A.
+- Scope: the writing half of `simpler`'s INI: `GUI_IniSet`,
+  `GUI_IniSetInt64`, `GUI_IniRemove`, `GUI_IniClearSection`,
+  `GUI_IniRemoveSection`, `GUI_IniEnsureSection`, `GUI_IniSerialize`,
+  `GUI_IniSave` (atomic). Needed by 07-G and task 13, which save the
+  workspace; the settings themselves are only read.
+- Accept: a loaded file saved again is byte for byte the same; a set key
+  keeps the comments and unknown keys around it.
+- Verify: a test round-trips a commented sample and edits two keys.
+
+## Subtask 21-E — Choices of the setup
+
+Status: pending
+
+- Depends on: 21-B.
 - Scope: the choices the application makes at start that are not defines:
   the GUI's font (`setup.font`, by name: `font = unifont`), the scale
   (`GUI_State.scale`), the cursor's scale and alpha. Theme palettes stay in

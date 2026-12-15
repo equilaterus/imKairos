@@ -1,6 +1,6 @@
 # Task 21 — Engine settings from a `.ini`
 
-Status: pending
+Status: in progress (1/5 done)
 
 At the user's request, next after 07-E (numbered after 20 so that the other
 tasks keep their numbers). The GUI's settings are compile-time defines today
@@ -58,19 +58,22 @@ docked_behind=true
 
 ## Subtask 21-A — Read INI files
 
-Status: pending
+Status: done (#98, `tests/ini_parse.c`)
 
 - Depends on: none.
 - Scope: `src/_ini.h`, the reading half of `simpler`'s INI (above): the
-  document, `GUI_IniParse`, `GUI_IniLoad`, `GUI_IniLoadOrEmpty`,
-  `GUI_IniGet`, `GUI_IniGetOr`, `GUI_IniGetInt64`, `GUI_IniHasSection`,
-  `GUI_IniFree`. Brought over with its history noted (`simpler` commit),
-  adapted to the library's names; no other change. Writing is 21-D, so the
-  pull request stays under 200 lines.
+  document (`GUI_Ini`, its lines in `__core.h`), `GUI_IniInit`,
+  `GUI_IniFree`, `GUI_IniParse`, `GUI_IniLoad`, `GUI_IniLoadOrEmpty` and
+  `GUI_IniGet`, what the settings need. Adapted to the library's names; errors
+  go to the caller's buffer (as `GUI_Document`) instead of `simpler`'s
+  `Error_Set`, and files are read with raylib. Its other queries and the
+  writing are 21-D, so the pull request stays under 200 lines.
 - Accept: the line kinds and errors of `simpler` (a section without `]`, a
-  line without `=`); a key of another section is not found.
-- Verify: a test parses a sample with every line kind, reads keys of two
-  sections, and rejects the malformed lines.
+  line without `=`, with the line's number); a key of another section is not
+  found.
+- Verify: `tests/ini_parse.c` parses a sample with every line kind, reads
+  keys of two sections, rejects the malformed lines, and loads a file, a
+  malformed one and a missing one.
 
 ## Subtask 21-B — Load the settings file
 
@@ -124,11 +127,12 @@ Status: pending
 Status: pending
 
 - Depends on: 21-A.
-- Scope: the writing half of `simpler`'s INI: `GUI_IniSet`,
+- Scope: the rest of `simpler`'s INI: the queries `GUI_IniGetOr`,
+  `GUI_IniGetInt64`, `GUI_IniHasSection`, and the writing: `GUI_IniSet`,
   `GUI_IniSetInt64`, `GUI_IniRemove`, `GUI_IniClearSection`,
   `GUI_IniRemoveSection`, `GUI_IniEnsureSection`, `GUI_IniSerialize`,
-  `GUI_IniSave` (atomic). Needed by 07-G and task 13, which save the
-  workspace; the settings themselves are only read.
+  `GUI_IniSave` (atomic). Needed by 07-G and task 13, which read and save
+  the workspace; the settings themselves only need 21-A.
 - Accept: a loaded file saved again is byte for byte the same; a set key
   keeps the comments and unknown keys around it.
 - Verify: a test round-trips a commented sample and edits two keys.

@@ -1,13 +1,12 @@
-// The smoke demo's C highlighter (examples/highlight_c.h) in an input: a /* */
-// comment of several lines is green on every line, and the code after it is
-// not; a "/*" inside a string or a line comment does not open a comment.
+// GUI_Editor of C carries the state from line to line (GUI_HighlightLine): a
+// /* */ comment of several lines is green on every line, and the code after
+// it is not; a "/*" inside a string or a line comment does not open a comment.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "3rd/stb_truetype.h"
 #include "global.h"
 #include "gui.h"
-#include "examples/highlight_c.h"
 #include "tests/input.h"
 
 static GUI_State    gui_state;
@@ -33,8 +32,7 @@ static Image Draw(void)
             GUI_Box box         = GUI_MakeBox(shape);
             box.opt.font        = EGUI_Font_Default;
             box.opt.colors      = EGUI_ThemeColor_KairosEditor;
-            box.opt.highlight   = HighlightC;
-            GUI_Input(box, text, text, sizeof(text), EGUI_Input_Multi);
+            GUI_Editor(box, text, text, sizeof(text), EGUI_Lang_C);
         GUI_EndDraw();
         EndTextureMode();
         BeginDrawing();
@@ -72,16 +70,19 @@ int main(void)
     gui_temp    = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 
-    Image image = Draw();
-    TEST_Expect("comment: first line green", LineHas(image, 0, CODE_COMMENT));
-    TEST_Expect("comment: second line green", LineHas(image, 1, CODE_COMMENT));
-    TEST_Expect("comment: last line green", LineHas(image, 2, CODE_COMMENT));
+    Color tint          = GUI_GetThemeColors(EGUI_ThemeColor_KairosEditor).tx_color_0;
+    Color comment       = GUI_SyntaxColor(EGUI_Syntax_Comment, tint);
+    Color keyword       = GUI_SyntaxColor(EGUI_Syntax_Keyword, tint);
+    Image image         = Draw();
+    TEST_Expect("comment: first line green", LineHas(image, 0, comment));
+    TEST_Expect("comment: second line green", LineHas(image, 1, comment));
+    TEST_Expect("comment: last line green", LineHas(image, 2, comment));
     TEST_Expect("after the comment: a keyword, not a comment",
-        LineHas(image, 3, CODE_KEYWORD) && !LineHas(image, 3, CODE_COMMENT));
-    TEST_Expect("\"/*\" in a string opens nothing", !LineHas(image, 4, CODE_COMMENT));
-    TEST_Expect("line comment green", LineHas(image, 5, CODE_COMMENT));
+        LineHas(image, 3, keyword) && !LineHas(image, 3, comment));
+    TEST_Expect("\"/*\" in a string opens nothing", !LineHas(image, 4, comment));
+    TEST_Expect("line comment green", LineHas(image, 5, comment));
     TEST_Expect("\"/*\" in a line comment opens nothing",
-        LineHas(image, 6, CODE_KEYWORD) && !LineHas(image, 6, CODE_COMMENT));
+        LineHas(image, 6, keyword) && !LineHas(image, 6, comment));
     UnloadImage(image);
 
     GUI_UnloadSetup(&gui_setup);

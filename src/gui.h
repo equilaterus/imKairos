@@ -14,6 +14,7 @@
 #include "_setup.h"
 #include "_grid.h"
 #include "_overlay.h"
+#include "_highlight.h"
 #include "_controls.h"
 #include "_dock.h"
 #include "_window.h"

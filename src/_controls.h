@@ -6,6 +6,7 @@
  #include "_overlay.h"
  #include "_font.h"
  #include "_text.h"
+ #include "_highlight.h"
 #endif
 
 // > SUBMODULE: CONTROLS
@@ -51,7 +52,7 @@ bool GUI_ButtonMenuContents(int x, int x_end, int start_row, EGUI_ThemeColor col
 void GUI_DrawText(GUI_Box box, const char* text);
 void GUI_Text(GUI_Box box, const char* text);
 // > INPUTS
-void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStatus status, bool blink);
+void GUI_DrawInput(GUI_Box box, char* buffer, int blink_cursor, EGUI_ControlStatus status, bool blink, EGUI_Lang lang);
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font);
 float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scroll_x, float margin, float target, EGUI_Font font);
@@ -62,6 +63,9 @@ int  GUI_InputLineAt(const char *buffer, int line);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, float scroll_y, EGUI_Font font);
 bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
+// A multiline input of code: its text highlighted as `lang`, line by line
+// (_highlight.h). Edits as an EGUI_Input_Multi input.
+void GUI_Editor(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_Lang lang);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
 void GUI_DrawCheck(GUI_Box box, bool value, const char *on_txt, const char *off_txt, EGUI_ControlStatus status);
@@ -795,37 +799,47 @@ int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, f
     return start + GUI_InputHitTest(buffer + start, mouse_x + scroll_x, font);
 }
 
-// The text of an input in the colors of `highlight`, span by span. A span
-// draws where the whole line would draw its first character: the line up to
-// that character, less the character (it keeps the font's spacing).
-static void GUI_DrawHighlightedText(char *text, Vector2 position, GUI_Highlight highlight, Color tint, EGUI_Font font)
+// The text of an input, highlighted as `lang` (EGUI_Lang_Text: in `tint`).
+// Line by line, each line with the state the previous one ended in; a span of
+// one class draws where the whole line would draw its first character: the
+// line up to that character, less the character (it keeps the font's
+// spacing). A line longer than GUI_EDITOR_MAX_LINE has its rest in `tint`.
+#define GUI_EDITOR_MAX_LINE 4096
+static void GUI_DrawInputText(char *text, Vector2 position, Color tint, EGUI_Font font, EGUI_Lang lang)
 {
-    float scale     = GUI_CTX.state->scale;
+    float scale = GUI_CTX.state->scale;
+    if (lang == EGUI_Lang_Text) {
+        GUI_DrawAdjustedTextEx(text, position, tint, scale, font);
+        return;
+    }
+    static unsigned char classes[GUI_EDITOR_MAX_LINE];
     float line_h    = GUI_InputCaretY("\n", 1, font);
     float y         = 0;
-    int   line      = 0;    // Start of the current line
-    for (int at = 0; text[at] != '\0'; ) {
-        if (text[at] == '\n') {
-            line = ++at;
-            y   += line_h;
-            continue;
+    int   state     = GUI_SYNTAX_NORMAL;
+    for (int line = 0; ; ) {
+        int length = 0;
+        while (text[line + length] != '\0' && text[line + length] != '\n') length++;
+        int colored = IntMin(length, GUI_EDITOR_MAX_LINE);
+        state = GUI_HighlightLine(lang, text + line, colored, state, classes);
+        for (int at = line; at < line + length; ) {
+            int first = 0;      // Bytes of the first character
+            GetCodepointNext(text + at, &first);
+            int   syntax    = at - line < colored ? classes[at - line] : EGUI_Syntax_Text;
+            int   end       = at + first;
+            while (end < line + length && (end - line < colored ? classes[end - line] : EGUI_Syntax_Text) == syntax) end++;
+            char  keep      = text[at + first];
+            text[at + first] = '\0';
+            float x         = GUI_MeasureText(text + line, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
+            text[at + first] = keep;
+            keep            = text[end];
+            text[end]       = '\0';
+            GUI_DrawAdjustedTextEx(text + at, (Vector2){ position.x + x, position.y + y }, GUI_SyntaxColor(syntax, tint), scale, font);
+            text[end]       = keep;
+            at              = end;
         }
-        int   first = 0;    // Bytes of the first character
-        GetCodepointNext(text + at, &first);
-        Color color = tint;
-        int   end   = at + IntMax(first, highlight(text, at, &color));
-        for (int i = at; i < end; i++) {
-            if (text[i] == '\n' || text[i] == '\0') { end = i; break; }
-        }
-        char  keep  = text[at + first];
-        text[at + first] = '\0';
-        float x     = GUI_MeasureText(text + line, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
-        text[at + first] = keep;
-        keep        = text[end];
-        text[end]   = '\0';
-        GUI_DrawAdjustedTextEx(text + at, (Vector2){ position.x + x, position.y + y }, color, scale, font);
-        text[end]   = keep;
-        at          = end;
+        if (text[line + length] == '\0') break;
+        line   += length + 1;
+        y      += line_h;
     }
 }
 
@@ -852,7 +866,7 @@ static GUI_InputScroll *GUI_InputScrollOf(const char *buffer, bool create)
 
 void GUI_DrawInput(
     GUI_Box box, char* buffer, int blink_cursor,
-    EGUI_ControlStatus status, bool blink)
+    EGUI_ControlStatus status, bool blink, EGUI_Lang lang)
 {
     Rectangle       shape           = box.shape;
     GUI_State       *state          = GUI_CTX.state;
@@ -929,10 +943,7 @@ void GUI_DrawInput(
         }
 
         Vector2 text_position = { shape.x + border * scale - scroll_x, shape.y + border * scale - scroll_y };
-        if (box.opt.highlight == NULL)
-            GUI_DrawAdjustedTextEx(buffer, text_position, theme_colors.tx_color_0, scale, font);
-        else
-            GUI_DrawHighlightedText(buffer, text_position, box.opt.highlight, theme_colors.tx_color_0, font);
+        GUI_DrawInputText(buffer, text_position, theme_colors.tx_color_0, font, lang);
 
 
         if (status == EGUI_ControlStatus_Focused && blink) {
@@ -986,16 +997,18 @@ bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot)
     return false;
 }
 
-void GUI_Input(
+// An input of `type`, its text drawn highlighted as `lang` (GUI_Input,
+// GUI_Editor); `kind` names it in the inspector
+static void GUI_InputEdit(
     GUI_Box box, void *owner, char *buffer, int buffer_size,
-    EGUI_InputType type)
+    EGUI_InputType type, EGUI_Lang lang, const char *kind)
 {
     Rectangle shape = box.shape;
     Assert(buffer != NULL);
     Assert(buffer_size > 0);
 
     bool was_focused = GUI_CTX.temp->control_focus_last == owner;
-    GUI_BASE_CONTROL_FOCUSED(owner, shape, "Input", buffer, box.opt)
+    GUI_BASE_CONTROL_FOCUSED(owner, shape, kind, buffer, box.opt)
 
     // Cursor
     if (is_cursor_over) {
@@ -1308,7 +1321,21 @@ void GUI_Input(
     if (is_focused)
         focus_status->type                 = type;
 
-    GUI_DrawInput(box, buffer, blink_cursor, status, blink_state);
+    GUI_DrawInput(box, buffer, blink_cursor, status, blink_state, lang);
+}
+
+void GUI_Input(
+    GUI_Box box, void *owner, char *buffer, int buffer_size,
+    EGUI_InputType type)
+{
+    GUI_InputEdit(box, owner, buffer, buffer_size, type, EGUI_Lang_Text, "Input");
+}
+
+void GUI_Editor(
+    GUI_Box box, void *owner, char *buffer, int buffer_size,
+    EGUI_Lang lang)
+{
+    GUI_InputEdit(box, owner, buffer, buffer_size, EGUI_Input_Multi, lang, "Editor");
 }
 
 void GUI_Float(GUI_Box box, float *value, float min, float max)

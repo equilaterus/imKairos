@@ -211,8 +211,10 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
     // Shadow: a soft one down and to the right
     float px = SnapFloat(FloatMax(1, scale));
-    for (int i = 1; i <= 10; i++) {
-        DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.08f));
+    if (theme->shadows) {
+        for (int i = 1; i <= 10; i++) {
+            DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.08f));
+        }
     }
 
     // Background: lighter at the top, darker at the bottom
@@ -236,18 +238,20 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     // Outline: a dark line around the window, out of its shape, that follows
     // the cut top corners; inside it, a light edge up and left and a dark one
     // down and right, so the window looks raised
-    float b         = border * scale;
-    Color dark      = ColorAlpha(BLACK, 0.7f);
-    DrawRectangleRec((Rectangle){ shape.x + b, shape.y - px, shape.width - b * 2, px }, dark);
-    DrawRectangleRec((Rectangle){ shape.x - px, shape.y + b, px, shape.height - b + px }, dark);
-    DrawRectangleRec((Rectangle){ shape.x + shape.width, shape.y + b, px, shape.height - b + px }, dark);
-    DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height, shape.width, px }, dark);
-    DrawRectangleRec((Rectangle){ shape.x, shape.y, b, b }, dark);
-    DrawRectangleRec((Rectangle){ shape.x + shape.width - b, shape.y, b, b }, dark);
-    DrawRectangleRec((Rectangle){ shape.x + b, shape.y, shape.width - b * 2, px }, ColorAlpha(WHITE, 0.25f));
-    DrawRectangleRec((Rectangle){ shape.x, shape.y + b, px, shape.height - b - px }, ColorAlpha(WHITE, 0.25f));
-    DrawRectangleRec((Rectangle){ shape.x + shape.width - px, shape.y + b, px, shape.height - b }, ColorAlpha(BLACK, 0.3f));
-    DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height - px, shape.width - px, px }, ColorAlpha(BLACK, 0.3f));
+    if (theme->borders) {
+        float b         = border * scale;
+        Color dark      = ColorAlpha(BLACK, 0.7f);
+        DrawRectangleRec((Rectangle){ shape.x + b, shape.y - px, shape.width - b * 2, px }, dark);
+        DrawRectangleRec((Rectangle){ shape.x - px, shape.y + b, px, shape.height - b + px }, dark);
+        DrawRectangleRec((Rectangle){ shape.x + shape.width, shape.y + b, px, shape.height - b + px }, dark);
+        DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height, shape.width, px }, dark);
+        DrawRectangleRec((Rectangle){ shape.x, shape.y, b, b }, dark);
+        DrawRectangleRec((Rectangle){ shape.x + shape.width - b, shape.y, b, b }, dark);
+        DrawRectangleRec((Rectangle){ shape.x + b, shape.y, shape.width - b * 2, px }, ColorAlpha(WHITE, 0.25f));
+        DrawRectangleRec((Rectangle){ shape.x, shape.y + b, px, shape.height - b - px }, ColorAlpha(WHITE, 0.25f));
+        DrawRectangleRec((Rectangle){ shape.x + shape.width - px, shape.y + b, px, shape.height - b }, ColorAlpha(BLACK, 0.3f));
+        DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height - px, shape.width - px, px }, ColorAlpha(BLACK, 0.3f));
+    }
 
     bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
     float icon_w = reserve_icon_space ? shape_title.height - border * scale * 2 : 0;

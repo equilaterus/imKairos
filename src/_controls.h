@@ -126,6 +126,7 @@ void GUI_Check(GUI_Box box, bool *value, const char *on_txt, const char *off_txt
 // > DRAW PRIMITIVES
 void GUI_DrawShadow(Rectangle shape)
 {
+    if (!GUI_CTX.setup->theme.shadows) return;
     Rectangle shadow = shape;
     // TODO@dc: improve
     shadow.x -= 2.0f;

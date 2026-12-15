@@ -42,3 +42,21 @@ background): the windows `Gray`; the top bar, window bar and tabs
 `KairosEditor`; the front window in the Windows menu `KairosSky`.
 
 The Themes window still draws a row in every theme.
+
+## Shadows and window borders
+
+Shadows (the soft one under windows, the one under menus: `GUI_DrawShadow`)
+and the outline around windows (the dark line and the raised edge) can be
+turned off. Define them as 0 before including the GUI, or pass them to the
+compiler (`-DGUI_SHADOWS=0 -DGUI_BORDERS=0`):
+
+```c
+#define GUI_SHADOWS 0   // No shadows
+#define GUI_BORDERS 0   // No outline around windows
+#include "gui.h"
+```
+
+They are the defaults of the theme's `shadows` and `borders`
+(`GUI_GenerateTheme`), which can also change while running
+(`gui_setup.theme.shadows = false`). The bevels of controls and title bars
+(`GUI_DrawBorders`) stay.

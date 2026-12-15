@@ -13,6 +13,16 @@
 #define GUI_SCROLL_SPEED    16
 #define GUI_NO_WIN          (-1)
 
+// Shadows (windows, menus) and the outline around windows: on unless the
+// application defines them as 0 before including the GUI. They are the
+// defaults of the theme's shadows and borders.
+#ifndef GUI_SHADOWS
+ #define GUI_SHADOWS        1
+#endif
+#ifndef GUI_BORDERS
+ #define GUI_BORDERS        1
+#endif
+
 
 // > ENUMS
 //
@@ -120,6 +130,8 @@ typedef struct {
     GUI_ThemeColors     colors[EGUI_ThemeColor_Count];
     float               bg_alpha;
     float               color_change;
+    bool                shadows;        // Shadows of windows and menus (GUI_SHADOWS)
+    bool                borders;        // The outline around windows (GUI_BORDERS)
 } GUI_Theme;
 
 typedef enum {

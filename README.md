@@ -4,7 +4,7 @@
 
 # ImKairos
 
-A handmade immediate-mode GUI library written in C, on top of raylib.
+An immediate-mode GUI library written in C and built on top of raylib, originally crafted by hand and now evolving through AI-assisted development.
 
 ImKairos brings the spirit of old-school desktop and game interfaces to modern development: expressive controls, simple drawing code, and direct access to the implementation.
 

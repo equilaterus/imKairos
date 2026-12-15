@@ -401,7 +401,7 @@ bool GUI_UpdateDockSplit(Rectangle limits)
     // The new position, clamped so every slot on the line keeps its minimum
     bool  v         = temp->dock_split_vertical;
     float old       = temp->dock_split_at;
-    float min_size  = (v ? GUI_MIN_WIN_RECT.width / limits.width : GUI_MIN_WIN_RECT.height / limits.height) / 2 * GUI_CTX.state->scale;
+    float min_size  = (v ? GUI_CTX.setup->window_min.x / limits.width : GUI_CTX.setup->window_min.y / limits.height) / 2 * GUI_CTX.state->scale;
     float at        = v ? (mouse.x - limits.x) / limits.width : (mouse.y - limits.y) / limits.height;
     Rectangle *rects = GUI_CTX.state->dock_rects;
     int slot_count  = GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count;

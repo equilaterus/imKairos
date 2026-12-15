@@ -45,7 +45,8 @@ float               GUI_GetIconWidthForShape(Rectangle shape, float border);
 float               GUI_GetIconSmallWidth(void);
 // > COMMON
 GUI_Setup           GUI_LoadSetupDefault(void);
-bool                GUI_LoadSettings(GUI_Setup *setup, const char *path);
+GUI_EditorSettings  GUI_MakeEditorSettingsDefault(void);
+bool                GUI_LoadSettings(GUI_Setup *setup, GUI_State *state, const char *path);
 void                GUI_UnloadSetup(GUI_Setup *setup);
 
 // > IMPLEMENTATION
@@ -566,13 +567,27 @@ float GUI_GetIconSmallWidth(void)
 // < ICONS
 
 // > COMMON
+GUI_EditorSettings GUI_MakeEditorSettingsDefault(void)
+{
+    return (GUI_EditorSettings){
+        .tab_width      = GUI_DOC_TAB_WIDTH,
+        .undo_coalesce  = GUI_DOC_COALESCE_S,
+        .disk_poll      = GUI_DOC_POLL_S,
+        .max_file_mib   = (int)(GUI_DOC_MAX_BYTES / (1024 * 1024))
+    };
+}
+
 GUI_Setup GUI_LoadSetupDefault(void)
 {
     GUI_Setup setup = {
         .theme      = GUI_GenerateTheme(),
         .icons      = GUI_MakeIconSetup(GUI_LoadIcons()),
         .font       = EGUI_Font_Default,    // Unifont: Latin-1, € and UTF-8 text
-        .docked_behind = GUI_DOCKED_BEHIND
+        .docked_behind = GUI_DOCKED_BEHIND,
+        .modal_dim  = GUI_MODAL_DIM,
+        .scroll_speed = GUI_SCROLL_SPEED,
+        .window_min = { GUI_MIN_WIN_RECT.width, GUI_MIN_WIN_RECT.height },
+        .editor     = GUI_MakeEditorSettingsDefault()
     };
 
     // Fonts
@@ -611,11 +626,39 @@ static void GUI_SettingFloat(const GUI_Ini *ini, const char *section, const char
         *out = number;
 }
 
+// [section] key of a settings file: a whole number from `min` to `max`
+static void GUI_SettingInt(const GUI_Ini *ini, const char *section, const char *key, int min, int max, int *out)
+{
+    int64_t number  = 0;
+    const char *value = GUI_IniGet(ini, section, key);
+    if (value == NULL) return;
+    if (!GUI_IniGetInt64(ini, section, key, &number) || number < min || number > max)
+        TraceLog(LOG_WARNING, "GUI settings: [%s] %s=%s is not a whole number from %d to %d", section, key, value, min, max);
+    else
+        *out = (int)number;
+}
+
+// [gui] font: a font by the name its menu shows (GUI_GetFontMenuItems), any case
+static void GUI_SettingFont(const GUI_Ini *ini, EGUI_Font *out)
+{
+    const char *value = GUI_IniGet(ini, "gui", "font");
+    if (value == NULL) return;
+    GUI_MenuItems fonts = GUI_GetFontMenuItems(NULL);
+    char name[64];
+    snprintf(name, sizeof(name), "%s", TextToLower(value));
+    for (int i = 0; i < fonts.count; i++) {
+        if (strcmp(name, TextToLower(fonts.elements[i].label)) != 0) continue;
+        *out = (EGUI_Font)fonts.elements[i].value;
+        return;
+    }
+    TraceLog(LOG_WARNING, "GUI settings: [gui] font=%s is not a font", value);
+}
+
 // Reads the settings file at `path` over `setup`'s defaults (the defines,
-// docs/integration.md): no file changes nothing; a missing key or an invalid
-// value keeps its default (logged). False if the file cannot be read or
-// parsed: every default stays.
-bool GUI_LoadSettings(GUI_Setup *setup, const char *path)
+// docs/integration.md) and the scale of `state` (may be NULL): no file
+// changes nothing; a missing key or an invalid value keeps its default
+// (logged). False if the file cannot be read or parsed: every default stays.
+bool GUI_LoadSettings(GUI_Setup *setup, GUI_State *state, const char *path)
 {
     GUI_Ini ini;
     char error[512];
@@ -628,6 +671,32 @@ bool GUI_LoadSettings(GUI_Setup *setup, const char *path)
     GUI_SettingFloat(&ini, "theme", "bg_alpha", 0, 1, &setup->theme.bg_alpha);
     GUI_SettingFloat(&ini, "theme", "color_change", -1, 1, &setup->theme.color_change);
     GUI_SettingBool(&ini, "dock", "docked_behind", &setup->docked_behind);
+    GUI_SettingFloat(&ini, "modal", "dim", 0, 1, &setup->modal_dim);
+    GUI_SettingFloat(&ini, "scroll", "speed", 1, 1000, &setup->scroll_speed);
+    GUI_SettingFloat(&ini, "window", "min_width", 1, 10000, &setup->window_min.x);
+    GUI_SettingFloat(&ini, "window", "min_height", 1, 10000, &setup->window_min.y);
+
+    // The editor; its times are doubles
+    GUI_EditorSettings *editor  = &setup->editor;
+    float undo_coalesce         = (float)editor->undo_coalesce;
+    float disk_poll             = (float)editor->disk_poll;
+    GUI_SettingInt(&ini, "editor", "tab_width", 1, 16, &editor->tab_width);
+    GUI_SettingFloat(&ini, "editor", "undo_coalesce", 0, 60, &undo_coalesce);
+    GUI_SettingFloat(&ini, "editor", "disk_poll", 0.1f, 3600, &disk_poll);
+    GUI_SettingInt(&ini, "editor", "max_file_mib", 1, 65536, &editor->max_file_mib);
+    if (undo_coalesce != (float)editor->undo_coalesce)  editor->undo_coalesce   = undo_coalesce;
+    if (disk_poll != (float)editor->disk_poll)          editor->disk_poll       = disk_poll;
+
+    // The setup's choices: the font, the scale, the cursors (factors of each cursor's own)
+    GUI_SettingFont(&ini, &setup->font);
+    if (state != NULL) GUI_SettingFloat(&ini, "gui", "scale", 0.5f, 8, &state->scale);
+    float cursor_scale = 1, cursor_alpha = 1;
+    GUI_SettingFloat(&ini, "cursor", "scale", 0.25f, 8, &cursor_scale);
+    GUI_SettingFloat(&ini, "cursor", "alpha", 0, 1, &cursor_alpha);
+    for (int i = 1; i < EGUI_Cursor_Count; i++) {
+        setup->cursors[i].scale *= cursor_scale;
+        setup->cursors[i].alpha *= cursor_alpha;
+    }
     GUI_IniFree(&ini);
     return true;
 }

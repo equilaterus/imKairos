@@ -592,8 +592,6 @@ int main(void)
     static GUI_Temp  gui_temp;
     gui_state = GUI_MakeStateDefault(screen_max);
     gui_setup = GUI_LoadSetupDefault();
-    // The settings file over the defaults (docs/integration.md, Settings)
-    GUI_LoadSettings(&gui_setup, "examples/gui.ini");
     // Trying ShareTech everywhere (user request): 20 px and Latin-1, as Unifont
     GUI_FontSetup *share = &gui_setup.fonts[EGUI_Font_ShareTech];
     GUI_UnloadFontAtlas(&share->atlas);
@@ -601,6 +599,8 @@ int main(void)
     share->custom = GUI_LoadFontLatin1(BROKY_FNT_ROOT "/ShareTech-Regular.ttf", 20);
     SetTextureFilter(share->custom.texture, share->texture_filter);
     gui_setup.font = EGUI_Font_ShareTech;
+    // The settings file over the defaults (docs/integration.md, Settings)
+    GUI_LoadSettings(&gui_setup, &gui_state, "examples/gui.ini");
     gui_temp  = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
 

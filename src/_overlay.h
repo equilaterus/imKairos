@@ -247,7 +247,7 @@ void GUI_Modal(const void *owner, void (*contents)(void))
     modal->draw_state       = GUI_GetDrawState();   // The caller's style, as a dropdown's
     temp->overlay_drawing   = EGUI_Overlay_Modal;
     GUI_BeginOverlay(false, false);
-        DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_MODAL_DIM));
+        DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_CTX.setup->modal_dim));
         contents();
     GUI_EndOverlay(GetScreenRect(), false);
     temp->overlay_drawing   = -1;

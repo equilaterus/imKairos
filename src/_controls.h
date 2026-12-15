@@ -1284,7 +1284,7 @@ static void GUI_InputEdit(
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
-            GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_SCROLL_SPEED, changed || just_focused, font) : 0.0f;
+            GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_CTX.setup->scroll_speed, changed || just_focused, font) : 0.0f;
         // Kept for when the focus moves away
         GUI_InputScroll *kept   = GUI_InputScrollOf(buffer, true);
         kept->scroll_x          = focus_status->scroll_x;

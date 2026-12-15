@@ -1,6 +1,6 @@
 # Task 21 — Engine settings from a `.ini`
 
-Status: in progress (3/5 done)
+Status: done
 
 At the user's request, next after 07-E (numbered after 20 so that the other
 tasks keep their numbers). The GUI's settings are compile-time defines today
@@ -83,11 +83,12 @@ Status: done (#98, `tests/ini_parse.c`, `tests/ini_write.c`)
 
 ## Subtask 21-B — Load the settings file
 
-Status: done (pull request of branch `settings-file`, `tests/settings_ini.c`;
-`examples/gui.ini`, read by the smoke demo)
+Status: done (#99, `tests/settings_ini.c`; `examples/gui.ini`, read by the
+smoke demo)
 
 - Depends on: 21-A, 07-E (`GUI_DOCKED_BEHIND`).
-- Scope: `GUI_LoadSettings(GUI_Setup *setup, const char *path)` reads the
+- Scope: `GUI_LoadSettings(GUI_Setup *setup, GUI_State *state, const char
+  *path)` (the state since 21-E) reads the
   file over the setup's defaults; no file changes nothing and is not an
   error. Its first keys are the settings already in `GUI_Setup`:
 
@@ -108,26 +109,31 @@ Status: done (pull request of branch `settings-file`, `tests/settings_ini.c`;
 
 ## Subtask 21-C — Move the runtime constants into the setup
 
-Status: pending
+Status: done (pull request of branch `settings-runtime`, with 21-E at the user's
+request; `tests/settings_ini.c`)
 
 - Depends on: 21-B.
 - Scope: the defines read while the GUI runs become `GUI_Setup` fields with
   the define as default, and keys of the file:
 
-  | Key                   | Define                | Used by                           |
-  |-----------------------|-----------------------|-----------------------------------|
-  | `modal.dim`           | `GUI_MODAL_DIM`       | `GUI_Modal`'s backdrop            |
-  | `scroll.speed`        | `GUI_SCROLL_SPEED`    | windows, multiline inputs, tabs   |
-  | `window.min_width`, `window.min_height` | `GUI_MIN_WIN_RECT` | window resize, docked slots |
-  | `editor.tab_width`    | `GUI_DOC_TAB_WIDTH`   | `GUI_Document` (Tab, columns)     |
-  | `editor.undo_coalesce`| `GUI_DOC_COALESCE_S`  | one undo step of typing           |
-  | `editor.disk_poll`    | `GUI_DOC_POLL_S`      | `GUI_FileEditor`'s disk check     |
-  | `editor.max_file_mib` | `GUI_DOC_MAX_BYTES`   | the largest file it opens         |
+  | Section, key              | Define                | Used by                           |
+  |---------------------------|-----------------------|-----------------------------------|
+  | `[modal]` `dim`           | `GUI_MODAL_DIM`       | `GUI_Modal`'s backdrop            |
+  | `[scroll]` `speed`        | `GUI_SCROLL_SPEED`    | windows, multiline inputs, tabs   |
+  | `[window]` `min_width`, `min_height` | `GUI_MIN_WIN_RECT` | window resize, docked slots |
+  | `[editor]` `tab_width`    | `GUI_DOC_TAB_WIDTH`   | `GUI_Document` (Tab, columns)     |
+  | `[editor]` `undo_coalesce`| `GUI_DOC_COALESCE_S`  | one undo step of typing           |
+  | `[editor]` `disk_poll`    | `GUI_DOC_POLL_S`      | `GUI_FileEditor`'s disk check     |
+  | `[editor]` `max_file_mib` | `GUI_DOC_MAX_BYTES`   | the largest file it opens         |
+
+  `GUI_MIN_WIN_RECT` stays the default shape of `GUI_MakeWindowOpt`. A
+  `GUI_Document` without a GUI context (it works alone) takes the defines.
 
 - Accept: with no file every behavior is as today (the existing tests pass
   unchanged).
-- Verify: the test of 21-B also sets these keys (a faster wheel scrolls
-  further, a wider tab, a smaller minimum window).
+- Verify: `tests/settings_ini.c` also sets these keys: a faster wheel
+  scrolls further, a narrower tab indents less, a smaller minimum window
+  keeps a small window small.
 
 ## Subtask 21-D — Write INI files
 
@@ -148,12 +154,15 @@ Status: done (#98, with 21-A at the user's request; `tests/ini_write.c`)
 
 ## Subtask 21-E — Choices of the setup
 
-Status: pending
+Status: done (pull request of branch `settings-runtime`, with 21-C;
+`tests/settings_ini.c`)
 
 - Depends on: 21-B.
 - Scope: the choices the application makes at start that are not defines:
-  the GUI's font (`setup.font`, by name: `font = unifont`), the scale
-  (`GUI_State.scale`), the cursor's scale and alpha. Theme palettes stay in
+  `[gui]` `font` (`setup.font`, by its menu name: `font=ShareTech`, any
+  case), `[gui]` `scale` (`GUI_State.scale`: `GUI_LoadSettings` takes the
+  state too, NULL skips it), `[cursor]` `scale` and `alpha` (factors of each
+  cursor's own, as they differ). Theme palettes stay in
   task 09 (palettes from a description), which can read them from this file
   later.
-- Verify: a test loads a font and a scale from the file.
+- Verify: `tests/settings_ini.c` loads a font, a scale and the cursors' factors, and rejects an unknown font and a scale out of range.

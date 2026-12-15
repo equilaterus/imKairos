@@ -251,6 +251,15 @@ typedef struct {
     int             cap;
 } GUI_Ini;
 
+// The settings of GUI_Document and GUI_FileEditor (GUI_DOC_* defines,
+// [editor] in the settings file)
+typedef struct {
+    int                 tab_width;      // Columns of a tab (GUI_DOC_TAB_WIDTH)
+    double              undo_coalesce;  // Typing within this many seconds is one undo step (GUI_DOC_COALESCE_S)
+    double              disk_poll;      // GUI_FileEditor checks the disk this often, in seconds (GUI_DOC_POLL_S)
+    int                 max_file_mib;   // The largest file opened (GUI_DOC_MAX_BYTES)
+} GUI_EditorSettings;
+
 typedef struct {
     GUI_Theme           theme;
     GUI_IconSetup       icons;
@@ -258,6 +267,10 @@ typedef struct {
     GUI_CursorSetup     cursors[EGUI_Cursor_Count];
     EGUI_Font           font;           // The whole GUI's font: windows, titles and outside them
     bool                docked_behind;  // Docked windows behind the floating ones (GUI_DOCKED_BEHIND)
+    float               modal_dim;      // Alpha of GUI_Modal's backdrop (GUI_MODAL_DIM)
+    float               scroll_speed;   // Pixels a wheel step scrolls (GUI_SCROLL_SPEED)
+    Vector2             window_min;     // The smallest window (GUI_MIN_WIN_RECT's size)
+    GUI_EditorSettings  editor;
 } GUI_Setup;
 // < END SUBMODULE: SETUP
 
@@ -400,7 +413,7 @@ typedef enum {
 // > TYPES
 //   SUBMODULE: DOCUMENT
 #define GUI_DOC_PATH_MAX    4096
-#define GUI_DOC_MAX_BYTES   (16 * 1024 * 1024)
+#define GUI_DOC_MAX_BYTES   (2048LL * 1024 * 1024)
 #define GUI_DOC_TAB_WIDTH   4
 #define GUI_DOC_UNDO_MAX    512
 #define GUI_DOC_COALESCE_S  1.0     // Typing within this many seconds is one undo step

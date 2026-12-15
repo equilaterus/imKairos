@@ -198,7 +198,7 @@ static void GUI_FileEditorDrawLine(
     int column = 0;
     for (size_t at = 0; at < length; ) {
         if (chars[at] == '\t') {
-            column = (column / GUI_DOC_TAB_WIDTH + 1) * GUI_DOC_TAB_WIDTH;
+            column = (column / GUI_CTX.setup->editor.tab_width + 1) * GUI_CTX.setup->editor.tab_width;
             at++;
             continue;
         }
@@ -234,7 +234,7 @@ static void GUI_FileEditorScrollbar(Rectangle track, float offset, float content
     DrawRectangleRec(shape, ColorAlpha(colors.tx_color_0, 0.6f));
 }
 
-// Edits `doc` in `box`; checks the disk once every GUI_DOC_POLL_S and
+// Edits `doc` in `box`; checks the disk once every setup.editor.disk_poll and
 // returns what it found (EGUI_DocDisk_Same otherwise)
 EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
 {
@@ -254,7 +254,7 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
 
     // The disk
     EGUI_DocDisk disk = EGUI_DocDisk_Same;
-    if (GetTime() - doc->disk_polled >= GUI_DOC_POLL_S) {
+    if (GetTime() - doc->disk_polled >= GUI_CTX.setup->editor.disk_poll) {
         doc->disk_polled = GetTime();
         disk = GUI_DocPollDisk(doc);
     }

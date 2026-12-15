@@ -57,6 +57,7 @@ OUT="bin/tests-linux/all.c"
 int main(int argc, char **argv)
 {
     int failed = 0, run = 0;
+    TEST_ONE_WINDOW = true;
     for (int i = 0; i < (int)(sizeof(TESTS) / sizeof(TESTS[0])); i++) {
         bool selected = argc < 2;
         for (int a = 1; a < argc; a++) if (strstr(TESTS[i].name, argv[a]) != NULL) selected = true;
@@ -73,6 +74,7 @@ int main(int argc, char **argv)
         }
         fflush(stdout);
     }
+    if (IsWindowReady()) TEST_CloseWindow();
     printf("%d of %d tests failed\n", failed, run);
     return failed == 0 ? 0 : 1;
 }

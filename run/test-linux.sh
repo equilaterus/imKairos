@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Builds and runs every tests/*.c program. Each test opens a real raylib
-# window, drives the GUI with scripted input and exits with 1 on failure.
+# Builds and runs every tests/*.c. Each test opens a real raylib window,
+# drives the GUI with scripted input and returns 1 on failure.
 
 set -e
 
@@ -27,7 +27,7 @@ fi
 WRAP="-Wl,--wrap=GetMousePosition,--wrap=GetMouseWheelMove"
 WRAP="${WRAP},--wrap=IsMouseButtonDown,--wrap=IsMouseButtonPressed"
 WRAP="${WRAP},--wrap=GetCharPressed,--wrap=IsKeyPressed,--wrap=IsKeyDown"
-WRAP="${WRAP},--wrap=GetClipboardText,--wrap=SetClipboardText"
+WRAP="${WRAP},--wrap=GetClipboardText,--wrap=SetClipboardText,--wrap=SetTargetFPS,--wrap=GetTime,--wrap=GetFrameTime,--wrap=InitWindow,--wrap=CloseWindow"
 
 # Tests run inside a headless gamescope when it is available (also from a
 # flatpak, through the host), so no window shows up. TEST_VISIBLE=1 shows them.
@@ -38,24 +38,23 @@ if [ -z "${TEST_VISIBLE:-}" ] && ${HOST} sh -c "command -v gamescope" >/dev/null
     RUNNER="${HOST} gamescope --backend headless -W 800 -H 450 --"
 fi
 
-FAILED=0
-for TEST in tests/*.c; do
-    [ -e "${TEST}" ] || continue
-    NAME="$(basename "${TEST}" .c)"
-    gcc -Wall -Wextra -Wno-unused-function -Wno-unused-value \
-        "${TEST}" -g -o "bin/tests-linux/${NAME}" -std=c17 -pedantic \
-        ${RAYLIB_CFLAGS} -Isrc -I. ${RAYLIB_LIBS} ${WRAP} -lm -pthread
-    echo "== ${NAME}"
-    # gamescope does not return the test's exit code, so it goes through a file
-    STATUS="bin/tests-linux/${NAME}.status"
-    rm -f "${STATUS}"
-    ${RUNNER} sh -c "./bin/tests-linux/${NAME}; echo \$? > ${STATUS}" \
-        2> "bin/tests-linux/${NAME}.log" || true
-    [ "$(cat "${STATUS}" 2>/dev/null)" = "0" ] || FAILED=1
-done
+# Every test in one unity build (run/tests-unity.sh writes it): one compile,
+# one program, one gamescope. Arguments run only the tests whose names
+# contain them (sh run/test-linux.sh dock tabs_).
+bash run/tests-unity.sh
+gcc -Wall -Wextra -Wno-unused-function -Wno-unused-value \
+    bin/tests-linux/all.c -g -o bin/tests-linux/all -std=c17 -pedantic \
+    ${RAYLIB_CFLAGS} -Isrc -I. ${RAYLIB_LIBS} ${WRAP} -lm -pthread
 
-if [ "${FAILED}" -ne 0 ]; then
-    echo "Some tests failed." >&2
+# gamescope does not return the program's exit code, so it goes through a file
+STATUS="bin/tests-linux/all.status"
+rm -f "${STATUS}"
+${RUNNER} sh -c "./bin/tests-linux/all $* > bin/tests-linux/all.log 2>&1; echo \$? > ${STATUS}" \
+    > /dev/null 2>&1 || true
+grep -E "^(== |FAIL|FAILED|[0-9]+ of )" bin/tests-linux/all.log
+
+if [ "$(cat "${STATUS}" 2>/dev/null)" != "0" ]; then
+    echo "Some tests failed (bin/tests-linux/all.log)." >&2
     exit 1
 fi
 echo "All tests passed."

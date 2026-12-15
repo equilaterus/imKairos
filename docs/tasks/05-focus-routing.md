@@ -1,6 +1,6 @@
 # Task 05 — Focus and input routing
 
-Status: in progress (2/3 done)
+Status: done
 
 ---
 
@@ -62,7 +62,7 @@ Status: done
 
 ## Subtask 05-C — Modal layer
 
-Status: in progress (pull request of branch `modal-layer`)
+Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Open modal button in the smoke demo's Buttons window)
 
 - Note: `simpler` (an application on the library) blocks what is under its
   dialogs by moving the GUI cursor off the screen and emptying `z_index`

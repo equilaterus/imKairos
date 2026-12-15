@@ -82,9 +82,9 @@ In order of priority (the task number):
   `GUI_ButtonMenu`; keyboard moved to 18, long lists to 17.
 - [04 — Window lifecycle](done/04-windows.md) (done): window options,
   minimize, maximize, z-order, a window bar and a window manager (on tabs).
-- [05 — Focus and input routing](05-focus-routing.md): input precedence
-  and the wheel (05-A), focus of controls no longer drawn (05-B), a modal
-  layer (05-C).
+- [05 — Focus and input routing](done/05-focus-routing.md) (done): input
+  precedence and the wheel (05-A), focus of controls no longer drawn
+  (05-B), a full-screen modal on the overlay's blocking (05-C).
 - [06 — Immediate-mode tabs](06-tabs.md): 06-A to 06-D done before 05 at the
   user's request; 06-E (icon animation) is optional.
 - [07 — Docking](07-docking.md): slot layouts as in `simpler` (the user's

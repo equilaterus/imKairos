@@ -2,6 +2,7 @@
 #ifndef IDE_SYNTAX_HL
  #include "__core.h"
  #include "_font.h"
+ #include "_ini.h"
 #endif
 
 
@@ -44,6 +45,7 @@ float               GUI_GetIconWidthForShape(Rectangle shape, float border);
 float               GUI_GetIconSmallWidth(void);
 // > COMMON
 GUI_Setup           GUI_LoadSetupDefault(void);
+bool                GUI_LoadSettings(GUI_Setup *setup, const char *path);
 void                GUI_UnloadSetup(GUI_Setup *setup);
 
 // > IMPLEMENTATION
@@ -584,6 +586,50 @@ GUI_Setup GUI_LoadSetupDefault(void)
         setup.cursors[i] = GUI_LoadCursorSetupForType((EGUI_Cursor)i);
     }
     return setup;
+}
+
+// [section] key of a settings file: true or false
+static void GUI_SettingBool(const GUI_Ini *ini, const char *section, const char *key, bool *out)
+{
+    const char *value = GUI_IniGet(ini, section, key);
+    if (value == NULL) return;
+    if (strcmp(value, "true") == 0)         *out = true;
+    else if (strcmp(value, "false") == 0)   *out = false;
+    else TraceLog(LOG_WARNING, "GUI settings: [%s] %s=%s is not true or false", section, key, value);
+}
+
+// [section] key of a settings file: a number from `min` to `max`
+static void GUI_SettingFloat(const GUI_Ini *ini, const char *section, const char *key, float min, float max, float *out)
+{
+    const char *value = GUI_IniGet(ini, section, key);
+    if (value == NULL) return;
+    char *end       = NULL;
+    float number    = strtof(value, &end);
+    if (end == value || *end != '\0' || number < min || number > max)
+        TraceLog(LOG_WARNING, "GUI settings: [%s] %s=%s is not a number from %g to %g", section, key, value, min, max);
+    else
+        *out = number;
+}
+
+// Reads the settings file at `path` over `setup`'s defaults (the defines,
+// docs/integration.md): no file changes nothing; a missing key or an invalid
+// value keeps its default (logged). False if the file cannot be read or
+// parsed: every default stays.
+bool GUI_LoadSettings(GUI_Setup *setup, const char *path)
+{
+    GUI_Ini ini;
+    char error[512];
+    if (!GUI_IniLoadOrEmpty(&ini, path, error, sizeof(error))) {
+        TraceLog(LOG_WARNING, "GUI settings: %s", error);
+        return false;
+    }
+    GUI_SettingBool(&ini, "theme", "shadows", &setup->theme.shadows);
+    GUI_SettingBool(&ini, "theme", "borders", &setup->theme.borders);
+    GUI_SettingFloat(&ini, "theme", "bg_alpha", 0, 1, &setup->theme.bg_alpha);
+    GUI_SettingFloat(&ini, "theme", "color_change", -1, 1, &setup->theme.color_change);
+    GUI_SettingBool(&ini, "dock", "docked_behind", &setup->docked_behind);
+    GUI_IniFree(&ini);
+    return true;
 }
 
 // Unloads every texture and font the setup holds (see docs/current-behavior.md,

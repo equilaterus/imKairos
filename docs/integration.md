@@ -249,6 +249,39 @@ docked window in its slot.
 - `GUI_GetDockSlotShape(slot, limits)` is a slot's rectangle,
   `GUI_GetDockedWindow(slot)` the window in it.
 
+## Settings
+
+The GUI's settings have compile-time defaults (`GUI_SHADOWS`, `GUI_BORDERS`,
+`GUI_DOCKED_BEHIND`, ...: define them before including the GUI). A settings
+file, read once after `GUI_LoadSetupDefault`, changes them without
+rebuilding:
+
+```c
+GUI_Setup setup = GUI_LoadSetupDefault();
+GUI_LoadSettings(&setup, "gui.ini");    // No file: the defaults
+```
+
+```ini
+[theme]
+shadows=false           ; Shadows of windows and menus (GUI_SHADOWS)
+borders=true            ; The outline around windows (GUI_BORDERS)
+bg_alpha=1.0            ; Alpha of the windows' background, 0 to 1
+color_change=0.05       ; Brightness change of hovered and focused controls, -1 to 1
+
+[dock]
+docked_behind=true      ; Docked windows behind the floating ones (GUI_DOCKED_BEHIND)
+```
+
+- Every key is optional. A missing key keeps its default; an invalid value
+  (not `true` / `false`, a number out of range) keeps it too, and is logged;
+  unknown keys are ignored.
+- A file that cannot be parsed keeps every default: `GUI_LoadSettings`
+  returns false and logs the line.
+- The format is the library's INI (`src/_ini.h`, as `simpler`'s): `[section]`,
+  `key=value`, and `;` or `#` comments on their own line or after a value
+  (after a space). `examples/gui.ini` lists every key, commented out; the
+  smoke demo reads it.
+
 ## Pitfalls
 
 Mistakes seen in a real program that uses the library, and what to do

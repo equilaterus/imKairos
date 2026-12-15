@@ -592,6 +592,8 @@ int main(void)
     static GUI_Temp  gui_temp;
     gui_state = GUI_MakeStateDefault(screen_max);
     gui_setup = GUI_LoadSetupDefault();
+    // The settings file over the defaults (docs/integration.md, Settings)
+    GUI_LoadSettings(&gui_setup, "examples/gui.ini");
     // Trying ShareTech everywhere (user request): 20 px and Latin-1, as Unifont
     GUI_FontSetup *share = &gui_setup.fonts[EGUI_Font_ShareTech];
     GUI_UnloadFontAtlas(&share->atlas);

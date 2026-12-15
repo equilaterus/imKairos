@@ -15,6 +15,7 @@
 #include "_grid.h"
 #include "_overlay.h"
 #include "_controls.h"
+#include "_dock.h"
 #include "_window.h"
 #include "_tabs.h"
 #include "_window_manager.h"
@@ -57,6 +58,7 @@ GUI_Temp GUI_MakeTempDefault(void)
 {
     GUI_Temp temp = {
         .status                     = EGUI_Status_Off,
+        .dock_left_slot             = -1,
         .control_focus_ptr          = NULL,
         .control_focus_last         = NULL,
         .control_focus_drawn        = false,

@@ -329,6 +329,11 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
         window->shape           = limits;
         is_cursor_over_bottom   = false;
     }
+    // Docked: fills its slot, no resize; dragging the title undocks it (below)
+    else if (window->docked) {
+        window->shape           = GUI_GetDockSlotShape(window->dock_slot, limits);
+        is_cursor_over_bottom   = false;
+    }
     if (is_cursor_over_title && just_interacted && GUI_IsDoubleClick()) {
         if (is_maximized)   GUI_UnmaximizeWindow(window->id);
         else                GUI_MaximizeWindow(window->id);
@@ -350,6 +355,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     if (is_z_priority) {
         bool is_mouse_down = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
         if (is_mouse_down == false) {
+            // A drop on a slot's target docks the window (_dock.h)
+            if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving)
+                GUI_DockDrop(window->id, mouse, limits);
             GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
         } else {
             // Movement
@@ -357,9 +365,21 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
                 Vector2 mouse_current_valid     = LimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
                 Vector2 mouse_last_valid        = LimitVector2Rect(GUI_CTX.temp->cursor_last, limits);
                 Vector2 displacement            = Vector2Subtract(mouse_current_valid, mouse_last_valid);
+                bool    moved                   = displacement.x != 0 || displacement.y != 0;
 
-                window->shape.x += displacement.x;
-                window->shape.y += displacement.y;
+                // A docked window floats again once its title is dragged (a
+                // click only focuses it), under the mouse at the same fraction
+                // of its title
+                if (window->docked && moved) {
+                    float fraction  = (mouse.x - window->shape.x) / window->shape.width;
+                    GUI_CTX.temp->dock_left_slot = window->dock_slot;
+                    GUI_UndockWindow(window->id);
+                    window->shape.x = mouse.x - fraction * window->shape.width;
+                    window->shape.y = mouse.y - shape_title.height / 2;
+                } else if (!window->docked) {
+                    window->shape.x += displacement.x;
+                    window->shape.y += displacement.y;
+                }
             }
             // Resizing
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Resizing) {
@@ -542,6 +562,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             GUI_AfterWindowContents(window);
         }
     }
+    GUI_DrawDockPreview(limits);
 }
 // < END WINDOW RUNTIME
 
@@ -625,6 +646,8 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->minimized       = false;
             window->maximized       = false;
             window->restore_shape   = opt.shape;
+            window->docked          = false;
+            window->float_shape     = opt.shape;
             GUI_ForceZindex(opt.id);
             // Last in the opening order
             int k = 0;

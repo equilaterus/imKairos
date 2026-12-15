@@ -321,6 +321,33 @@ GUI_Pin GUI_MakePin(Vector2 position, float height)
 //   SUBMODULE: WINDOW
 #define MAX_WINDOW_TITLE 16
 
+// Dock layouts, as in `simpler` (docs/references/simpler-docking.md): named
+// slots, each a rectangle normalized (0..1) to the windows' limits
+#define GUI_DOCK_MAX_SLOTS 4
+
+typedef enum {
+    EGUI_DockLayout_Free,           // No slots: every window floats
+    EGUI_DockLayout_Single,         // main
+    EGUI_DockLayout_TwoColumns,     // left, right
+    EGUI_DockLayout_TwoRows,        // top, bottom
+    EGUI_DockLayout_Grid2x2,        // top_left, top_right, bottom_left, bottom_right
+    EGUI_DockLayout_ThreeColumns,   // left, center, right
+    EGUI_DockLayout_LeftMain,       // main (left 2/3), top_right, bottom_right
+    EGUI_DockLayout_TopMain,        // main (top 2/3), bottom_left, bottom_right
+    EGUI_DockLayout_Count
+} EGUI_DockLayout;
+
+typedef struct {
+    const char      *id;
+    Rectangle       rect;           // Normalized to the limits
+} GUI_DockSlot;
+
+typedef struct {
+    const char      *name;
+    int             slot_count;
+    GUI_DockSlot    slots[GUI_DOCK_MAX_SLOTS];
+} GUI_DockLayout;
+
 typedef enum {
     EGUI_WindowAction_None,
     EGUI_WindowAction_Moving,
@@ -335,6 +362,10 @@ typedef struct GUI_Window {
     bool            minimized;          // Not drawn, no contents nor input; in the window bar
     bool            maximized;          // Fills the limits of GUI_UpdateAndDrawWindows
     Rectangle       restore_shape;      // Floating shape to return to when unmaximized
+    // Docking (_dock.h): a docked window fills its slot of the dock layout
+    bool            docked;
+    int             dock_slot;          // Index in the layout's slots, when docked
+    Rectangle       float_shape;        // Floating shape to return to when undocked
     EGUI_ThemeColor colors;
     const char      *title;
     Texture2D       *icon;
@@ -507,6 +538,8 @@ typedef struct {
     int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
     // Feedback inspector
     GUI_InspectorTemp   inspector;
+    // Docking: the slot the dragged window left (it takes a swapped window), -1
+    int                 dock_left_slot;
 } GUI_Temp;
 
 typedef struct {
@@ -520,6 +553,8 @@ typedef struct {
     int             z_index[GUI_MAX_OPEN_WINS];
     // open_list stores the windows ids in opening order, or zero as empty.
     int             open_list[GUI_MAX_OPEN_WINS];
+    // The slots windows dock in (_dock.h); Free (the default) has none
+    EGUI_DockLayout dock_layout;
 } GUI_State;
 
 

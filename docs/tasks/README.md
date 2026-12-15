@@ -87,8 +87,9 @@ In order of priority (the task number):
   layer (05-C).
 - [06 — Immediate-mode tabs](06-tabs.md): 06-A to 06-D done before 05 at the
   user's request; 06-E (icon animation) is optional.
-- [07 — Docking](07-docking.md): after 04; dock tab groups (07-F) also need
-  tabs (06).
+- [07 — Docking](07-docking.md): slot layouts as in `simpler` (the user's
+  choice); 07-A done before 05 at the user's request; dock tab groups (07-F)
+  also need tabs (06).
 - [08 — Demo, verification and documentation](08-demo-verification-docs.md)
 - [09 — Theme construction](09-theme-construction.md): palettes from a
   description, runtime themes and style values.
@@ -101,7 +102,7 @@ In order of priority (the task number):
 - [12 — Multi-monitor and fullscreen](12-monitors.md): monitor regions,
   fullscreen modes and one window over several monitors, as `simpler`.
 - [13 — Built-in workspace persistence](13-workspace-persistence.md): save
-  and restore windows, docking (07-I), monitors and theme; after 07 and 12.
+  and restore windows, docking (07-G), monitors and theme; after 07 and 12.
 - [20 — Code editor](20-code-editor.md): syntax highlighting in multiline
   inputs and a dark editor window. Numbered after the low priority tasks so
   that 14 to 19 keep their numbers; 20-A done before 05 at the user's

@@ -359,7 +359,8 @@ static char editor_text[4096] =
     "void            GUI_OverlaySetOwnerShape(Rectangle shape);\n"
     "Vector2         GUI_OverlayFitOffset(Rectangle shape);\n"
     "\n"
-    "/* Opened for 2 frames at most */\n"
+    "/* Opened for 2 frames at most:\n"
+    "   a comment of several lines */\n"
     "static int frames = 2;\n";
 
 static void EditorWindowContents(GUI_Window *window)
@@ -480,7 +481,11 @@ int main(void)
         // screen changes (the window opens maximized a few frames late)
         static Vector2 arranged_for;
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-            if (!clicked) splash_start = GetTime() - SPLASH_SHOW_S;     // The splash starts to fade
+            // The splash, while still shown, starts to fade (once gone, a
+            // click must not bring it back). GetTime is raylib's: seconds
+            // since InitWindow.
+            double shown = GetTime() - splash_start;
+            if (!clicked && shown < SPLASH_SHOW_S) splash_start -= SPLASH_SHOW_S - shown;
             clicked = true;
         }
         if (!clicked && (arranged_for.x != screen_w || arranged_for.y != screen_h)) {

@@ -361,22 +361,25 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
             GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
         } else {
             // Movement
-            // A docked window dragged by its title floats again, under the
-            // mouse at the same fraction of its title
-            if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving && window->docked) {
-                float fraction  = (mouse.x - window->shape.x) / window->shape.width;
-                GUI_CTX.temp->dock_left_slot = window->dock_slot;
-                GUI_UndockWindow(window->id);
-                window->shape.x = mouse.x - fraction * window->shape.width;
-                window->shape.y = mouse.y - shape_title.height / 2;
-            }
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving) {
                 Vector2 mouse_current_valid     = LimitVector2Rect(GUI_CTX.temp->cursor_current, limits);
                 Vector2 mouse_last_valid        = LimitVector2Rect(GUI_CTX.temp->cursor_last, limits);
                 Vector2 displacement            = Vector2Subtract(mouse_current_valid, mouse_last_valid);
+                bool    moved                   = displacement.x != 0 || displacement.y != 0;
 
-                window->shape.x += displacement.x;
-                window->shape.y += displacement.y;
+                // A docked window floats again once its title is dragged (a
+                // click only focuses it), under the mouse at the same fraction
+                // of its title
+                if (window->docked && moved) {
+                    float fraction  = (mouse.x - window->shape.x) / window->shape.width;
+                    GUI_CTX.temp->dock_left_slot = window->dock_slot;
+                    GUI_UndockWindow(window->id);
+                    window->shape.x = mouse.x - fraction * window->shape.width;
+                    window->shape.y = mouse.y - shape_title.height / 2;
+                } else if (!window->docked) {
+                    window->shape.x += displacement.x;
+                    window->shape.y += displacement.y;
+                }
             }
             // Resizing
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Resizing) {

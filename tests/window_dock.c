@@ -1,5 +1,5 @@
 // Docking (_dock.h): a docked window fills its slot of the dock layout and
-// cannot be resized; docking in a taken slot swaps (or floats the other
+// cannot be resized (a click on its title keeps it docked); docking in a taken slot swaps (or floats the other
 // window); undocking returns the shape the window had before; a layout with
 // fewer slots floats the windows of the missing ones; GUI_DockWindows fills
 // the free slots front window first; dragging a docked window's title floats
@@ -117,6 +117,16 @@ int main(void)
     TEST_Drag((Vector2){ bottom.x - 100, bottom.y - 100 });             Frame();
     TEST_Release();                                                     Frame();
     TEST_Expect("docked: no resize", SameRect(a->shape, left));
+
+    // A click on a docked window's title (pressed and released without
+    // moving) only focuses it: it stays docked
+    Rectangle title_a = GUI_GetWindowTitle(a->shape);
+    Vector2 on_title  = { title_a.x + 30, title_a.y + title_a.height / 2 };
+    TEST_IN.mouse     = on_title;                                       Frame();    // The mouse gets there first
+    TEST_Click(on_title);                                               Frame();
+    TEST_Release();                                                     Frame();
+    Frame();
+    TEST_Expect("title clicked: still docked", a->docked && SameRect(a->shape, left));
 
     // B in A's slot: A was there and B floated, so A floats
     GUI_DockWindow(WIN_B, 0);

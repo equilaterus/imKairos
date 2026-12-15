@@ -16,7 +16,8 @@
 // The text is drawn in cells of one column (tabs to the next tab stop), so
 // the box's font should be monospaced (Unifont, EGUI_Font_Default). Colors
 // come from the box's theme (EGUI_ThemeColor_KairosEditor is made for it).
-// Saving, tabs of documents, a find bar and messages are the caller's.
+// doc->zoom sizes the text alone (an application's text zoom), not the
+// border and scrollbars. Saving, tabs of documents, a find bar and messages are the caller's.
 
 // > INDEX
 EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc);
@@ -144,13 +145,12 @@ static void GUI_FileEditorEnsureVisible(GUI_Document *doc, Rectangle text, Vecto
 
 // Draws `length` bytes of `chars` in the cells from `x`, `y`, in `color`
 // (without the font's delta, which places text inside a control's border)
-static void GUI_FileEditorDrawSpan(const char *chars, size_t length, float x, float y, Color color, EGUI_Font font)
+static void GUI_FileEditorDrawSpan(const char *chars, size_t length, float x, float y, Color color, EGUI_Font font, float scale)
 {
     static char span[GUI_EDITOR_MAX_LINE + 1];
     if (length > GUI_EDITOR_MAX_LINE) length = GUI_EDITOR_MAX_LINE;
     memcpy(span, chars, length);
     span[length] = '\0';
-    float   scale   = GUI_CTX.state->scale;
     Vector2 delta   = GUI_GetFontSetup(font)->delta;
     GUI_DrawAdjustedTextEx(span, (Vector2){ x - delta.x * scale, y - delta.y * scale }, color, scale, font);
 }
@@ -159,7 +159,7 @@ static void GUI_FileEditorDrawSpan(const char *chars, size_t length, float x, fl
 // text in spans of one class, each at the cell of its first column
 static void GUI_FileEditorDrawLine(
     GUI_Document *doc, int line, Rectangle text, float y, Vector2 cell,
-    GUI_ThemeColors colors, EGUI_Font font)
+    GUI_ThemeColors colors, EGUI_Font font, float text_scale)
 {
     static unsigned char classes[GUI_EDITOR_MAX_LINE];
     size_t start        = GUI_DocLineStart(doc, line);
@@ -214,7 +214,7 @@ static void GUI_FileEditorDrawLine(
             columns++;
         }
         if (x + columns * cell.x >= text.x)
-            GUI_FileEditorDrawSpan(chars + at, next - at, x, y, GUI_SyntaxColor(syntax, colors.tx_color_0), font);
+            GUI_FileEditorDrawSpan(chars + at, next - at, x, y, GUI_SyntaxColor(syntax, colors.tx_color_0), font, text_scale);
         if (x > right) break;
         column += columns;
         at      = next;
@@ -244,10 +244,12 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
     GUI_ThemeColors colors  = GUI_GetThemeColors(box.opt.colors);
     float           scale   = GUI_CTX.state->scale;
     float           border  = SnapFloat(GUI_GetFontSetup(font)->border * scale);
+    // The text alone grows with doc->zoom; the border and scrollbars do not
+    float   text_scale  = scale * (doc->zoom > 0 ? doc->zoom : 1.0f);
     // A cell: one column of a monospaced font, one line as the inputs draw it
-    Vector2 cell    = {
-        GUI_MeasureText("00", font, scale).x - GUI_MeasureText("0", font, scale).x,
-        GUI_InputCaretY("\n", 1, font)
+    Vector2 cell        = {
+        GUI_MeasureText("00", font, text_scale).x - GUI_MeasureText("0", font, text_scale).x,
+        GUI_MeasureText("a\na", font, text_scale).y - GUI_MeasureText("a", font, text_scale).y
     };
 
     // The disk
@@ -338,7 +340,7 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
             float y = text.y + line * cell.y - doc->scroll_y;
             const char *number = TextFormat("%*d", digits, line + 1);
             Color tint = line == current ? colors.tx_color_0 : colors.tx_color_1;
-            GUI_FileEditorDrawSpan(number, strlen(number), inner.x + cell.x / 2, y, tint, font);
+            GUI_FileEditorDrawSpan(number, strlen(number), inner.x + cell.x / 2, y, tint, font, text_scale);
         }
     EndScissorMode();
     BeginScissorModeRect(GUI_ControlShapeCut(text, 0, scale, clip_window));
@@ -346,7 +348,7 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
             float y = text.y + line * cell.y - doc->scroll_y;
             if (line == current && !GUI_DocHasSelection(doc))
                 DrawRectangleRec((Rectangle){ text.x, y, text.width, cell.y }, ColorBrightness(colors.bg_color_1, 0.08f));
-            GUI_FileEditorDrawLine(doc, line, text, y, cell, colors, font);
+            GUI_FileEditorDrawLine(doc, line, text, y, cell, colors, font, text_scale);
         }
         // Caret: blinks, steady while typing
         bool blink_on = fmod(GetTime() - doc->blink, 1.0) < 0.5;
@@ -354,7 +356,7 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
             GUI_FontSetup *setup = GUI_GetFontSetup(font);
             float x = text.x + GUI_DocColumnOf(doc, doc->cursor) * cell.x - doc->scroll_x;
             float y = text.y + current * cell.y - doc->scroll_y;
-            DrawRectangleRec((Rectangle){ x, y, setup->blink_size.x * scale, cell.y }, ColorAlpha(colors.tx_color_0, setup->blink_alpha));
+            DrawRectangleRec((Rectangle){ x, y, setup->blink_size.x * text_scale, cell.y }, ColorAlpha(colors.tx_color_0, setup->blink_alpha));
         }
     EndScissorMode();
     GUI_BeginControlScissor();

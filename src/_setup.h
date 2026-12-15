@@ -386,10 +386,10 @@ GUI_ThemeColors GUI_LoadThemeColorsDefault(EGUI_ThemeColor color)
         return GUI_MakeThemeColors(
             MakeColor(36, 34, 40), MakeColor(96, 92, 100),
             MakeColor(250, 248, 244), MakeColor(214, 210, 202), MakeColor(186, 182, 174), MakeColor(150, 164, 190));
-    case EGUI_ThemeColor_KairosEditor:  // The editor: flat charcoal, the day sky to focus
+    case EGUI_ThemeColor_KairosEditor:  // The editor: flat charcoal, a darker charcoal to focus
         return GUI_MakeThemeColors(
             MakeColor(212, 212, 212), MakeColor(150, 150, 150),
-            MakeColor(66, 68, 74), MakeColor(37, 37, 40), MakeColor(28, 28, 30), MakeColor(28, 84, 140));
+            MakeColor(66, 68, 74), MakeColor(37, 37, 40), MakeColor(28, 28, 30), MakeColor(18, 18, 20));
     case EGUI_ThemeColor_Gray:
     default:
         return GUI_GenerateThemeColors(180.0f);

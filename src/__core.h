@@ -456,6 +456,7 @@ typedef struct {
     float           scroll_y;
     bool            ensure_visible;         // Scroll to the caret next frame
     double          blink;                  // GetTime() of the last caret move: steady while typing
+    float           zoom;                   // Text size times the GUI's scale (0: 1), for the text only
     EGUI_DocDrag    drag;
     int             max_columns;            // Widest line, for the horizontal scroll
     uint64_t        max_columns_version;

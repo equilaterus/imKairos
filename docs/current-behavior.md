@@ -23,7 +23,7 @@ backlog still has to add; it is not a bug list.
 | Controls | `GUI_Button`, `GUI_ButtonMenu`, `GUI_ButtonMenuContents`, `GUI_Text`, `GUI_Input`, `GUI_Float`, `GUI_Check`, `GUI_Icon`, `GUI_IconButton`, `GUI_Face`, `GUI_Image` | [_controls.h:16-47](../src/_controls.h#L16-L47) |
 | Cursor drawing | `GUI_DrawCursor`, `GUI_DrawCursorFor`, `GUI_DrawCursorTrail` | [_controls.h:23-25](../src/_controls.h#L23-L25) |
 | Code | `GUI_Editor` (a multiline input highlighted), `GUI_HighlightLine`, `GUI_SyntaxColor`, `GUI_LangForPath` | [_controls.h](../src/_controls.h), [_highlight.h](../src/_highlight.h) |
-| Files | `GUI_Document` (`GUI_DocOpen`, `GUI_DocSave`, `GUI_DocPollDisk`, editing, undo, find) and `GUI_FileEditor`, a code editor of one, task 20 | [_document.h](../src/_document.h), [_file_editor.h](../src/_file_editor.h) |
+| Files | `GUI_Document` (`GUI_DocOpen`, `GUI_DocSave`, `GUI_DocPollDisk`, editing, undo, find) and `GUI_FileEditor`, a code editor of one (`doc->zoom` sizes its text alone), task 20 | [_document.h](../src/_document.h), [_file_editor.h](../src/_file_editor.h) |
 | Tabs | `GUI_TabView`, `GUI_TabStrip`, `GUI_DrawTab`, `GUI_TabStripHeight` | [_tabs.h](../src/_tabs.h) |
 | Windows | `GUI_OpenWindow`, `GUI_MakeWindowOpt`, `GUI_OpenWindowOpt`, `GUI_RemoveWindow`, `GUI_GetWindow`, `GUI_ForceZindex`, `GUI_UpdateAndDrawWindows` | [_window.h:12-39](../src/_window.h#L12-L39) |
 | Font atlas | `GUI_LoadFontAtlasASCII`, `GUI_UnloadFontAtlas` | [_font.h:8-9](../src/_font.h#L8-L9) |

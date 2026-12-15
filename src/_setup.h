@@ -449,7 +449,9 @@ GUI_Theme GUI_GenerateTheme(void)
 {
     GUI_Theme theme = {
         .bg_alpha       = 1.0f,
-        .color_change   = 0.05f
+        .color_change   = 0.05f,
+        .shadows        = GUI_SHADOWS,
+        .borders        = GUI_BORDERS
     };
 
     for (int i = 0; i < EGUI_ThemeColor_Count; i++) {

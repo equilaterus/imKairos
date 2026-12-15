@@ -16,6 +16,7 @@
 #include "_overlay.h"
 #include "_highlight.h"
 #include "_controls.h"
+#include "_document.h"
 #include "_dock.h"
 #include "_window.h"
 #include "_tabs.h"

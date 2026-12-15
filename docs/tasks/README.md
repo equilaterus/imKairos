@@ -108,6 +108,10 @@ In order of priority (the task number):
   Kairos Commander's editor of files (20-D to 20-F, at the user's request). Numbered after the low priority tasks so
   that 14 to 19 keep their numbers; 20-A done before 05 at the user's
   request.
+- [21 — Engine settings from a `.ini`](21-engine-config.md): the
+  compile-time settings (`GUI_SHADOWS`, `GUI_DOCKED_BEHIND`, ...) stay the
+  defaults; an INI file (our own, as `simpler`'s) overrides them. At the
+  user's request, next after 07-E.
 
 Low priority (`low-priority/`: technical or optional; no other task waits for
 them):

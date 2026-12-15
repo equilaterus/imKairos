@@ -5,6 +5,7 @@
  #include "global.h"
 #endif
 #include <stdint.h>
+#include <errno.h>
 
 
 #define GUI_MAX_TRAIL       30
@@ -226,6 +227,29 @@ typedef struct {
     Vector2         trail_delta_normalized;
     EGUI_Cursor     additional_cursor;
 } GUI_CursorSetup;
+
+// An INI document (_ini.h): every line it read, in order
+typedef enum {
+    EGUI_IniLine_Blank,
+    EGUI_IniLine_Comment,
+    EGUI_IniLine_Section,
+    EGUI_IniLine_Pair
+} EGUI_IniLine;
+
+typedef struct {
+    EGUI_IniLine    type;
+    char            *section;   // Section this line belongs to ("" before the first header)
+    char            *key;       // Pair only
+    char            *value;     // Pair only
+    char            *text;      // Comment text, or section name for headers
+    char            *comment;   // Pair or header: the comment at its end, with the spaces before it, or NULL
+} GUI_IniLine;
+
+typedef struct {
+    GUI_IniLine     *lines;
+    int             count;
+    int             cap;
+} GUI_Ini;
 
 typedef struct {
     GUI_Theme           theme;

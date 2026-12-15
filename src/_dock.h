@@ -6,11 +6,14 @@
 
 // > SUBMODULE: DOCK
 // Docking as in `simpler` (docs/references/simpler-docking.md): the dock
-// layout (GUI_State.dock_layout) splits the limits of GUI_UpdateAndDrawWindows
-// into named slots; a docked window fills its slot. A slot holds one window.
+// layout (GUI_State.dock_layout) puts a grid of cells (src/_grid.h) over the
+// limits of GUI_UpdateAndDrawWindows, and each named slot is a range of
+// them; a docked window fills its slot. A slot holds one window. The
+// application can set its own layout (GUI_SetDockLayoutCustom).
 // > INDEX
 const GUI_DockLayout   *GUI_GetDockLayout(EGUI_DockLayout layout);
 void                    GUI_SetDockLayout(EGUI_DockLayout layout);
+bool                    GUI_SetDockLayoutCustom(const GUI_DockLayout *layout);
 Rectangle               GUI_GetDockSlotShape(int slot, Rectangle limits);
 int                     GUI_GetDockedWindow(int slot);
 bool                    GUI_DockWindow(int id, int slot);
@@ -29,27 +32,39 @@ void                    GUI_DrawDockSplit(Rectangle limits);
 
 const GUI_DockLayout *GUI_GetDockLayout(EGUI_DockLayout layout)
 {
+    // Columns x rows, then each slot's first and last cell
     static const GUI_DockLayout layouts[EGUI_DockLayout_Count] = {
-        [EGUI_DockLayout_Free]          = { "Free", 0, { { 0 } } },
-        [EGUI_DockLayout_Single]        = { "Single", 1, { { "main", { 0, 0, 1, 1 } } } },
-        [EGUI_DockLayout_TwoColumns]    = { "Two columns", 2, {
-            { "left", { 0, 0, 0.5f, 1 } }, { "right", { 0.5f, 0, 0.5f, 1 } } } },
-        [EGUI_DockLayout_TwoRows]       = { "Two rows", 2, {
-            { "top", { 0, 0, 1, 0.5f } }, { "bottom", { 0, 0.5f, 1, 0.5f } } } },
-        [EGUI_DockLayout_Grid2x2]       = { "Grid 2x2", 4, {
-            { "top_left", { 0, 0, 0.5f, 0.5f } }, { "top_right", { 0.5f, 0, 0.5f, 0.5f } },
-            { "bottom_left", { 0, 0.5f, 0.5f, 0.5f } }, { "bottom_right", { 0.5f, 0.5f, 0.5f, 0.5f } } } },
-        [EGUI_DockLayout_ThreeColumns]  = { "Three columns", 3, {
-            { "left", { 0, 0, 1 / 3.0f, 1 } }, { "center", { 1 / 3.0f, 0, 1 / 3.0f, 1 } },
-            { "right", { 2 / 3.0f, 0, 1 / 3.0f, 1 } } } },
-        [EGUI_DockLayout_LeftMain]      = { "Left main", 3, {
-            { "main", { 0, 0, 2 / 3.0f, 1 } }, { "top_right", { 2 / 3.0f, 0, 1 / 3.0f, 0.5f } },
-            { "bottom_right", { 2 / 3.0f, 0.5f, 1 / 3.0f, 0.5f } } } },
-        [EGUI_DockLayout_TopMain]       = { "Top main", 3, {
-            { "main", { 0, 0, 1, 2 / 3.0f } }, { "bottom_left", { 0, 2 / 3.0f, 0.5f, 1 / 3.0f } },
-            { "bottom_right", { 0.5f, 2 / 3.0f, 0.5f, 1 / 3.0f } } } },
+        [EGUI_DockLayout_Free]          = { "Free", 1, 1, 0, { { 0 } } },
+        [EGUI_DockLayout_Single]        = { "Single", 1, 1, 1, { { "main", 0, 0, 0, 0 } } },
+        [EGUI_DockLayout_TwoColumns]    = { "Two columns", 2, 1, 2, {
+            { "left", 0, 0, 0, 0 }, { "right", 1, 0, 1, 0 } } },
+        [EGUI_DockLayout_TwoRows]       = { "Two rows", 1, 2, 2, {
+            { "top", 0, 0, 0, 0 }, { "bottom", 0, 1, 0, 1 } } },
+        [EGUI_DockLayout_Grid2x2]       = { "Grid 2x2", 2, 2, 4, {
+            { "top_left", 0, 0, 0, 0 }, { "top_right", 1, 0, 1, 0 },
+            { "bottom_left", 0, 1, 0, 1 }, { "bottom_right", 1, 1, 1, 1 } } },
+        [EGUI_DockLayout_ThreeColumns]  = { "Three columns", 3, 1, 3, {
+            { "left", 0, 0, 0, 0 }, { "center", 1, 0, 1, 0 }, { "right", 2, 0, 2, 0 } } },
+        [EGUI_DockLayout_LeftMain]      = { "Left main", 3, 2, 3, {
+            { "main", 0, 0, 1, 1 }, { "top_right", 2, 0, 2, 0 }, { "bottom_right", 2, 1, 2, 1 } } },
+        [EGUI_DockLayout_TopMain]       = { "Top main", 2, 3, 3, {
+            { "main", 0, 0, 1, 1 }, { "bottom_left", 0, 2, 0, 2 }, { "bottom_right", 1, 2, 1, 2 } } },
     };
+    if (layout == EGUI_DockLayout_Custom) return &GUI_CTX.state->dock_custom;
     return &layouts[layout >= 0 && layout < EGUI_DockLayout_Count ? layout : EGUI_DockLayout_Free];
+}
+
+// Slot `slot` of `layout` normalized to the limits (0..1): its cells on the
+// grid. The caller's grid is kept.
+static Rectangle GUI_DockSlotRect(const GUI_DockLayout *layout, int slot)
+{
+    const GUI_DockSlot *cells   = &layout->slots[slot];
+    GUI_DrawState caller        = GUI_GetDrawState();
+    GUI_GridReset((Rectangle){ 0, 0, 1, 1 });
+    GUI_GridForXY(1.0f / (float)layout->columns, 1.0f / (float)layout->rows, 0);
+    Rectangle rect              = GUI_GridBetween(cells->x, cells->y, cells->x_end, cells->y_end);
+    GUI_SetDrawState(caller);
+    return rect;
 }
 
 // Windows docked in a slot the new layout lacks float again
@@ -58,11 +73,30 @@ void GUI_SetDockLayout(EGUI_DockLayout layout)
     GUI_CTX.state->dock_layout = layout;
     int slot_count = GUI_GetDockLayout(layout)->slot_count;
     for (int slot = 0; slot < slot_count; slot++)
-        GUI_CTX.state->dock_rects[slot] = GUI_GetDockLayout(layout)->slots[slot].rect;
+        GUI_CTX.state->dock_rects[slot] = GUI_DockSlotRect(GUI_GetDockLayout(layout), slot);
     for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {
         GUI_Window *window = &GUI_CTX.state->window_s[i];
         if (window->id != 0 && window->docked && window->dock_slot >= slot_count) GUI_UndockWindow(window->id);
     }
+}
+
+// Sets the application's own layout (EGUI_DockLayout_Custom), copied; its
+// names must outlive it. False, and the layout stays, if it is not valid:
+// no columns or rows, more than GUI_DOCK_MAX_SLOTS slots, or a slot whose
+// cells are an empty range or out of the grid.
+bool GUI_SetDockLayoutCustom(const GUI_DockLayout *layout)
+{
+    bool valid = layout->columns > 0 && layout->rows > 0 &&
+                 layout->slot_count >= 0 && layout->slot_count <= GUI_DOCK_MAX_SLOTS;
+    for (int slot = 0; valid && slot < layout->slot_count; slot++) {
+        const GUI_DockSlot *s = &layout->slots[slot];
+        valid = s->x >= 0 && s->y >= 0 && s->x <= s->x_end && s->y <= s->y_end &&
+                s->x_end < layout->columns && s->y_end < layout->rows;
+    }
+    if (!valid) return false;
+    GUI_CTX.state->dock_custom = *layout;
+    GUI_SetDockLayout(EGUI_DockLayout_Custom);
+    return true;
 }
 
 // Slot `slot` of the current layout in `limits`, in whole pixels so that

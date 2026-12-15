@@ -1,6 +1,6 @@
 # Task 20 — Code editor
 
-Status: in progress (2/6 done)
+Status: in progress (5/6 done)
 
 Added at the user's request: a window that edits code as a dark code editor
 does (reference: a VS Code-like dark theme with charcoal background, line
@@ -70,7 +70,7 @@ Status: pending
 
 ## Subtask 20-D — A document: the text of one file being edited
 
-Status: in progress (pull request of branch `file-editor`)
+Status: done (#91, `tests/document_edit.c`)
 
 At the user's request: Kairos Commander's editor moves into the library,
 as `GUI_FileEditor` (20-D to 20-F, one pull request; the user waived the
@@ -96,7 +96,7 @@ Commander's `_document.h`.
 
 ## Subtask 20-E — The document's file
 
-Status: in progress (pull request of branch `file-editor`)
+Status: done (#91, `tests/document_file.c`)
 
 - Depends on: 20-D.
 - Scope: `GUI_DocOpen` reads a text file (`\r\n` becomes `\n` and is
@@ -117,7 +117,7 @@ Status: in progress (pull request of branch `file-editor`)
 
 ## Subtask 20-F — `GUI_FileEditor`
 
-Status: in progress (pull request of branch `file-editor`)
+Status: done (#91, `tests/file_editor.c`; a File window in the smoke demo)
 
 - Depends on: 20-D, 20-E.
 - Scope: `GUI_FileEditor(box, doc)` edits a `GUI_Document` as a code

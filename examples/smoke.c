@@ -93,6 +93,13 @@ static void ButtonsWindowContents(GUI_Window *window)
 // Height of the top and bottom bars, outside the windows
 #define BAR_H 40.0f
 
+// The demo's own dock layout (GUI_SetDockLayoutCustom), on a grid of 4 x 3
+// cells: a side bar on the left, the main area, a panel under it
+static const GUI_DockLayout EditorDockLayout = { "Editor", 4, 3, 3, {
+    { "side",   0, 0, 0, 2 },
+    { "main",   1, 0, 3, 1 },
+    { "panel",  1, 2, 3, 2 } } };
+
 // The demo's look (user feedback: Gray with Charcoal): the windows Gray, the
 // navigation (top bar, window bar, tabs) Charcoal; the highlight of the front
 // window in the Windows menu
@@ -649,12 +656,17 @@ int main(void)
                 GUI_OpenWindowOpt(InputsWindowOpt());
             if (GUI_Button(GUI_MakeBox((Rectangle){ 635, 5, 150, 30 }), "Open Tabs", NULL))
                 GUI_OpenWindowOpt(TabsWindowOpt());
-            // Docking: the button cycles the dock layout; the windows go to its
-            // slots with "Dock windows" (a title drag floats one again)
+            // Docking: the button cycles the dock layouts, the built-in ones
+            // and then the demo's own (EditorDockLayout); the windows go to
+            // its slots with "Dock windows" (a title drag floats one again)
             static char layout_label[48];
             snprintf(layout_label, sizeof(layout_label), "Layout: %s", GUI_GetDockLayout(gui_state.dock_layout)->name);
-            if (GUI_Button(GUI_MakeBox((Rectangle){ 790, 5, 220, 30 }), layout_label, NULL))
-                GUI_SetDockLayout((gui_state.dock_layout + 1) % EGUI_DockLayout_Count);
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 790, 5, 220, 30 }), layout_label, NULL)) {
+                EGUI_DockLayout layout = gui_state.dock_layout;
+                if (layout == EGUI_DockLayout_TopMain)      GUI_SetDockLayoutCustom(&EditorDockLayout);
+                else if (layout == EGUI_DockLayout_Custom)  GUI_SetDockLayout(EGUI_DockLayout_Free);
+                else                                        GUI_SetDockLayout((EGUI_DockLayout)(layout + 1));
+            }
             if (GUI_Button(GUI_MakeBox((Rectangle){ 1015, 5, 150, 30 }), "Dock windows", NULL))
                 GUI_DockWindows();
 

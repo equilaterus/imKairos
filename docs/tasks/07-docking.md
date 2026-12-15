@@ -1,16 +1,17 @@
 # Task 07 — Docking
 
-Status: in progress (3/8 done)
+Status: in progress (4/8 done)
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
 
 Model (decided by the user in December 2026, before 05 at their request):
 slot layouts as in `simpler`, not a split tree. A dock layout
-(`GUI_State.dock_layout`) splits the limits of `GUI_UpdateAndDrawWindows`
-into named slots, each a rectangle normalized (0..1) to the limits; a docked
-window fills its slot, and a slot holds one window (a group of windows in
-tabs is 07-F). Per-monitor layouts wait for task 12.
+(`GUI_State.dock_layout`) puts a grid of columns x rows (`src/_grid.h`)
+over the limits of `GUI_UpdateAndDrawWindows`, and each named slot is a
+range of its cells (07-D, at the user's request: the layouts use the
+library's grid); a docked window fills its slot, and a slot holds one window
+(a group of windows in tabs is 07-F). Per-monitor layouts wait for task 12.
 
 ---
 
@@ -65,14 +66,23 @@ Status: pending
 
 ## Subtask 07-D — Custom layouts
 
-Status: pending
+Status: in progress (pull request of branch `dock-grid`)
 
 - Depends on: 07-A.
-- Scope: layouts given by the application (slots with id and normalized
-  rectangle, checked: inside 0..1, positive size, at most
-  `GUI_DOCK_MAX_SLOTS`), besides the built-in ones (resizing slots is
-  07-H).
-- Verify: a GUI test sets a custom layout and rejects an invalid one.
+- Scope: layouts given by the application, besides the built-in ones
+  (resizing slots is 07-H). At the user's request every layout is on the
+  library's grid: `GUI_DockLayout` gives columns x rows and each slot
+  (`GUI_DockSlot`) its first and last cell, so `GUI_SetDockLayout` takes the
+  slots from `GUI_GridBetween` on a grid over 0..1 (the caller's grid is
+  kept). Dragging an edge still moves the slots freely (07-H), and setting
+  a layout puts them back on the grid. `GUI_SetDockLayoutCustom` copies the
+  application's layout (`EGUI_DockLayout_Custom`) after checking it: at
+  least one column and row, at most `GUI_DOCK_MAX_SLOTS` slots, each a
+  non-empty range of cells inside the grid.
+- Verify: `tests/window_dock_custom.c` (a built-in layout's slots, a custom
+  layout, a window docked in it, an edge resized, four invalid layouts
+  rejected); the smoke demo's "Layout" button ends its cycle on the demo's
+  own "Editor" layout.
 
 ## Subtask 07-E — Docked and floating windows together
 

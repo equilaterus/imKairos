@@ -245,8 +245,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Dropdowns have no keyboard navigation (task 18) nor scroll for lists
   taller than the screen (task 17).
 - Moving the focus with the keyboard or a gamepad is task 18.
-- The minimize icon is drawn but does nothing
-  ([_window.h:86](../src/_window.h#L86)); no docking. Tasks 04 and 07.
+- Docking has slot layouts on the grid, built-in or the application's
+  (`src/_dock.h`, see [integration.md](integration.md#dock-layouts)); no
+  dock or undock in the menus, no tab groups, no saved layouts. Task 07.
 - Themes are a fixed enum of four palettes built in a `switch`; no dark or
   retro theme. Tasks 09 and 10.
 - The `EGUI_Font_GUI` font is raylib's built-in ASCII font, ShareTech an

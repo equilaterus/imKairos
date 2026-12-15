@@ -164,6 +164,32 @@ GUI_EndDraw();
   `GUI_ButtonMenu`'s is `EGUI_Overlay_ButtonMenu`; opening it for another
   owner replaces it.
 
+## Dock layouts
+
+A dock layout puts a grid of cells over the limits of
+`GUI_UpdateAndDrawWindows`; each slot is a range of cells, and a docked
+window fills its slot (`src/_dock.h`). The built-in ones are
+`EGUI_DockLayout` (`GUI_SetDockLayout`); an application gives its own as
+cells, as the smoke demo's "Editor" layout:
+
+```c
+// 4 x 3 cells: a side bar on the left, the main area, a panel under it
+static const GUI_DockLayout editor = { "Editor", 4, 3, 3, {
+    { "side",   0, 0, 0, 2 },       // id, first cell (x, y), last cell (x_end, y_end)
+    { "main",   1, 0, 3, 1 },
+    { "panel",  1, 2, 3, 2 } } };
+
+if (!GUI_SetDockLayoutCustom(&editor)) { /* not valid: the layout stays */ }
+GUI_DockWindow(MAIN_WINDOW_ID, 1);  // Into "main"; or GUI_DockWindows() fills the free slots
+```
+
+- The layout is copied; its names must outlive it. It is rejected without
+  columns or rows, with more than `GUI_DOCK_MAX_SLOTS` slots, or with a slot
+  whose cells are an empty range or out of the grid.
+- Dragging the edge between two docked windows resizes their slots freely;
+  setting a layout again puts them back on its cells.
+- Windows docked in a slot the new layout lacks float again.
+
 ## Pitfalls
 
 Mistakes seen in a real program that uses the library, and what to do

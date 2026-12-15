@@ -17,6 +17,7 @@
 #include "_highlight.h"
 #include "_controls.h"
 #include "_document.h"
+#include "_file_editor.h"
 #include "_dock.h"
 #include "_window.h"
 #include "_tabs.h"
@@ -205,6 +206,22 @@ bool GUI_IsCursorOverOverlay(void)
 bool GUI_IsDoubleClick(void)
 {
     return GUI_CTX.temp->cursor_double_click;
+}
+
+// Whether the control of `owner` (an input's owner, a GUI_FileEditor's
+// document) has the keyboard
+bool GUI_IsFocused(const void *owner)
+{
+    return owner != NULL && GUI_CTX.temp->control_focus_ptr == owner;
+}
+
+// Gives the keyboard to the control of `owner`, as a click on it does: in a
+// frame before the control is drawn, or between frames. It goes away if the
+// control is not drawn in the next frame.
+void GUI_SetFocus(void *owner)
+{
+    GUI_CTX.temp->control_focus_ptr     = owner;
+    GUI_CTX.temp->control_focus_drawn   = true;
 }
 // < CURSOR
 

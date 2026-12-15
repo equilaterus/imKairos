@@ -16,11 +16,14 @@ backlog still has to add; it is not a bug list.
 | Setup | `GUI_LoadSetupDefault`, `GUI_UnloadSetup` | [_setup.h:496-540](../src/_setup.h#L496-L540) |
 | Frame | `GUI_BeginDraw`, `GUI_EndDraw`, `GUI_ResetStyleDefaults` | [gui.h:165-193](../src/gui.h#L165-L193) |
 | Cursor queries | `GUI_IsCursorOverGui`, `GUI_IsCurrentWindowTarget`, `GUI_IsCursorOverOverlay` | [gui.h:140-161](../src/gui.h#L140-L161) |
+| Focus | `GUI_IsFocused`, `GUI_SetFocus`: whether a control has the keyboard, and giving it | [gui.h](../src/gui.h) |
 | Setup | `GUI_LoadSetupDefault`, fonts, theme colors, icons, cursors | [_setup.h](../src/_setup.h) |
 | Grid layout | `GUI_GridReset*`, `GUI_GridFor*`, `GUI_GridAt`, `GUI_GridBetween`, `GUI_GridNext*` | [_grid.h:12-36](../src/_grid.h#L12-L36) |
 | Overlay | `GUI_OverlayOpenFor`, `GUI_OverlaySetDrawCall`, `GUI_BeginOverlay`, `GUI_EndOverlay`, ... | [_overlay.h:9-20](../src/_overlay.h#L9-L20) |
 | Controls | `GUI_Button`, `GUI_ButtonMenu`, `GUI_ButtonMenuContents`, `GUI_Text`, `GUI_Input`, `GUI_Float`, `GUI_Check`, `GUI_Icon`, `GUI_IconButton`, `GUI_Face`, `GUI_Image` | [_controls.h:16-47](../src/_controls.h#L16-L47) |
 | Cursor drawing | `GUI_DrawCursor`, `GUI_DrawCursorFor`, `GUI_DrawCursorTrail` | [_controls.h:23-25](../src/_controls.h#L23-L25) |
+| Code | `GUI_Editor` (a multiline input highlighted), `GUI_HighlightLine`, `GUI_SyntaxColor`, `GUI_LangForPath` | [_controls.h](../src/_controls.h), [_highlight.h](../src/_highlight.h) |
+| Files | `GUI_Document` (`GUI_DocOpen`, `GUI_DocSave`, `GUI_DocPollDisk`, editing, undo, find) and `GUI_FileEditor`, a code editor of one, task 20 | [_document.h](../src/_document.h), [_file_editor.h](../src/_file_editor.h) |
 | Tabs | `GUI_TabView`, `GUI_TabStrip`, `GUI_DrawTab`, `GUI_TabStripHeight` | [_tabs.h](../src/_tabs.h) |
 | Windows | `GUI_OpenWindow`, `GUI_MakeWindowOpt`, `GUI_OpenWindowOpt`, `GUI_RemoveWindow`, `GUI_GetWindow`, `GUI_ForceZindex`, `GUI_UpdateAndDrawWindows` | [_window.h:12-39](../src/_window.h#L12-L39) |
 | Font atlas | `GUI_LoadFontAtlasASCII`, `GUI_UnloadFontAtlas` | [_font.h:8-9](../src/_font.h#L8-L9) |
@@ -226,9 +229,11 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   modes (task 12) and no saved workspace (task 13).
 - The whole GUI redraws into its buffer every frame, also when idle. Task 19.
 - The smoke demo follows the frame order: Broky's Voronoi wallpaper
-  (`examples/voronoi.h`) as the background, windows (Editor, Inputs, Themes,
-  Tabs, Buttons, Scroll, placed side by side until the first click; the
-  Editor is a `GUI_Editor` of C code in the dark editor theme, task 20)
+  (`examples/voronoi.h`) as the background, windows (File, Editor, Inputs,
+  Themes, Tabs, Buttons, Scroll, placed side by side until the first click;
+  the Editor is a `GUI_Editor` of C code in the dark editor theme, and File a
+  `GUI_FileEditor` of `tmp/smoke-copy.c`, a copy of `examples/smoke.c`, with
+  Save, Undo, Redo, a find bar and banners for changes on disk, task 20)
   between the bars, the ImKairos splash over everything at start (not a
   window: it fades out by itself, or at once with a click) (the Tabs window has a tab view per built-in theme), a top bar (dropdown opening below, buttons that open or
   raise the Buttons, Inputs and Tabs windows) and a bottom bar (dropdown

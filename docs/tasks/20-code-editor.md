@@ -136,9 +136,13 @@ Status: in progress (pull request of branch `file-editor`)
   found, so the caller can tell the user. It draws in the box's font (a
   monospaced one: Unifont, the default) and colors from its theme. Saving,
   tabs of documents, a find bar and messages stay with the caller.
-- The smoke demo's Editor window gets a File tab: a `GUI_FileEditor` of
-  `examples/smoke.c` with Save, Undo, Redo, a find bar and banners for
+- `GUI_IsFocused(owner)` and `GUI_SetFocus(owner)` (`gui.h`): the caller
+  routes its own keys (Ctrl+S) while the editor has the keyboard, and gives
+  it the keyboard (after opening a file, closing a find bar).
+- The smoke demo gets a File window: a `GUI_FileEditor` of
+  `tmp/smoke-copy.c` (a copy of `examples/smoke.c`, so saving does not touch
+  the example) with Save, Undo, Redo, a find bar, Ctrl+S and banners for
   changes on disk.
 - Verify: `tests/file_editor.c` (click and type, the gutter's line numbers
-  and line selection, keys, scrolling to the caret, reload from disk while
-  shown).
+  and line selection, keys and their repeat, scrolling to the caret, the
+  wheel, `GUI_SetFocus`, reload from disk while shown).

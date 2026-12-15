@@ -26,7 +26,7 @@ fi
 # Raylib input functions replaced by tests/input.h
 WRAP="-Wl,--wrap=GetMousePosition,--wrap=GetMouseWheelMove"
 WRAP="${WRAP},--wrap=IsMouseButtonDown,--wrap=IsMouseButtonPressed"
-WRAP="${WRAP},--wrap=GetCharPressed,--wrap=IsKeyPressed,--wrap=IsKeyDown"
+WRAP="${WRAP},--wrap=GetCharPressed,--wrap=IsKeyPressed,--wrap=IsKeyPressedRepeat,--wrap=IsKeyDown"
 WRAP="${WRAP},--wrap=GetClipboardText,--wrap=SetClipboardText,--wrap=SetTargetFPS,--wrap=GetTime,--wrap=GetFrameTime,--wrap=InitWindow,--wrap=CloseWindow"
 
 # Tests run inside a headless gamescope when it is available (also from a

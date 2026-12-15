@@ -740,6 +740,8 @@ bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
 bool            GUI_IsCursorOverOverlay(void);
 bool            GUI_IsDoubleClick(void);
+bool            GUI_IsFocused(const void *owner);
+void            GUI_SetFocus(void *owner);
 // > FRAME PIPELINE
 void            GUI_BeginDraw(EGUI_Cursor cursor_style);
 void            GUI_ResetStyleDefaults(void);

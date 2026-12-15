@@ -161,6 +161,16 @@ static void GUI_DocPushUndo(GUI_Document *doc, GUI_DocEdit edit)
 // < TEXT STORAGE
 
 // > FILES
+// The file's size with 64-bit offsets: long is 32 bits on Windows (x86 and
+// x64), so ftell stops at 2 GiB there; on 64-bit Linux and macOS it is not
+#if defined(_WIN32)
+ #define GUI_DOC_FSEEK  _fseeki64
+ #define GUI_DOC_FTELL  _ftelli64
+#else
+ #define GUI_DOC_FSEEK  fseek
+ #define GUI_DOC_FTELL  ftell
+#endif
+
 // Reads a text file: \r\n becomes \n, a file with NUL bytes is binary
 static char *GUI_DocReadFile(const char *path, size_t *length, bool *crlf, char *error, int error_size)
 {
@@ -170,8 +180,8 @@ static char *GUI_DocReadFile(const char *path, size_t *length, bool *crlf, char 
     }
     FILE *file = fopen(path, "rb");
     if (file == NULL) { snprintf(error, (size_t)error_size, "Cannot open the file"); return NULL; }
-    long size = fseek(file, 0, SEEK_END) == 0 ? ftell(file) : -1;
-    if (size < 0 || fseek(file, 0, SEEK_SET) != 0) {
+    long long size = GUI_DOC_FSEEK(file, 0, SEEK_END) == 0 ? (long long)GUI_DOC_FTELL(file) : -1;
+    if (size < 0 || GUI_DOC_FSEEK(file, 0, SEEK_SET) != 0) {
         snprintf(error, (size_t)error_size, "Cannot read the file");
         fclose(file);
         return NULL;
@@ -182,7 +192,8 @@ static char *GUI_DocReadFile(const char *path, size_t *length, bool *crlf, char 
         fclose(file);
         return NULL;
     }
-    char *text  = malloc((size_t)size + 1);
+    // A 32-bit program cannot hold more than its address space
+    char *text  = (unsigned long long)size < SIZE_MAX ? malloc((size_t)size + 1) : NULL;
     if (text == NULL) { fclose(file); snprintf(error, (size_t)error_size, "Out of memory"); return NULL; }
     size_t used = fread(text, 1, (size_t)size, file);
     fclose(file);

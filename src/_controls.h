@@ -938,7 +938,7 @@ void GUI_DrawInput(
                     line_top + GUI_InputCaretY(buffer, start, font),
                     end_x - start_x,
                     line_h
-                }, ColorBrightness(theme_colors.bg_color_1, -0.5f));
+                }, GUI_SelectionColor(theme_colors));
                 start = line_end + 1;
             }
         }

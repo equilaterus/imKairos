@@ -192,7 +192,7 @@ static void GUI_FileEditorDrawLine(
         size_t to   = sel_end < end ? sel_end : end;
         float x0 = origin + GUI_DocColumnOf(doc, from) * cell.x;
         float x1 = origin + GUI_DocColumnOf(doc, to) * cell.x + (sel_end > end ? cell.x : 0);
-        DrawRectangleRec((Rectangle){ x0, y, x1 - x0, cell.y }, colors.bg_color_3);
+        DrawRectangleRec((Rectangle){ x0, y, x1 - x0, cell.y }, GUI_SelectionColor(colors));
     }
     // Text: a span ends where the class changes, at a tab, or past the right
     int column = 0;

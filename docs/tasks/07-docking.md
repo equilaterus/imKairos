@@ -117,7 +117,7 @@ Status: pending
 
 ## Subtask 07-H — Resize docked slots
 
-Status: done (#PR, at the user's request before 07-C; `tests/window_dock_resize.c`)
+Status: done (#86, at the user's request before 07-C; `tests/window_dock_resize.c`)
 
 - Added at the user's request: resize a docked window by dragging the edge it
   shares with its neighbors, which adjust.

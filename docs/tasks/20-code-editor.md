@@ -77,7 +77,7 @@ as `GUI_FileEditor` (20-D to 20-F, one pull request; the user waived the
 200 lines for it). This one is its text, `src/_document.h`, from Kairos
 Commander's `_document.h`.
 
-- Scope: `GUI_Document`, owned by the caller like `GUI_Tabs`: one UTF-8
+- Scope: `GUI_Document`: one UTF-8
   buffer that grows, with an index of line starts (positions are byte
   offsets). Every change goes through `GUI_DocReplace`, which records it
   for undo (`GUI_DocUndo`, `GUI_DocRedo`; typing within a second is one

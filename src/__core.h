@@ -20,6 +20,9 @@
 #ifndef GUI_SHADOWS
  #define GUI_SHADOWS        1
 #endif
+#ifndef GUI_MODAL_DIM
+ #define GUI_MODAL_DIM      0.5f    // Alpha of the black backdrop of GUI_Modal
+#endif
 #ifndef GUI_BORDERS
  #define GUI_BORDERS        1
 #endif
@@ -606,6 +609,15 @@ const GUI_MenuItem *GUI_MenuItemGetSelected(GUI_MenuItems *items)
 }
 #endif
 
+// The overlays open at once, one owner each, drawn in this order (a later one
+// is over an earlier one): a dropdown in the modal is over it. An application
+// adds its own before EGUI_Overlay_Count.
+typedef enum {
+    EGUI_Overlay_Modal,             // GUI_Modal
+    EGUI_Overlay_ButtonMenu,        // GUI_ButtonMenu, the window menus
+    EGUI_Overlay_Count
+} EGUI_Overlay;
+
 typedef struct {
     const void      *id_ptr;            // Control Owner. A unique pointer representing the control owner
     GUI_DrawState   draw_state;         // Style and grid when the overlay draw was queued
@@ -673,7 +685,8 @@ typedef struct {
 
     // Submodules
     GUI_GridTemp    grid;
-    GUI_Overlay     overlay;
+    GUI_Overlay     overlays[EGUI_Overlay_Count];   // Drawn in this order: a later one is over an earlier one
+    int             overlay_drawing;                // The EGUI_Overlay being drawn, -1 if none
     // Cursor
     EGUI_Cursor     cursor;
     Vector2         cursor_last;
@@ -776,11 +789,11 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     GUI_State *state    = GUI_CTX.state;
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
 
-    // Overlay
-    if (GUI_OverlayIsDrawing()) {
-        return CheckCollisionPointRec(cursor, shape);
-    } else if (GUI_IsCursorOverOverlay()) {
+    // Overlay: under one drawn over this, nothing; its own controls, over every window
+    if (GUI_IsCursorOverOverlay()) {
         return false;
+    } else if (GUI_OverlayIsDrawing()) {
+        return CheckCollisionPointRec(cursor, shape);
     }
 
     // Outside a window

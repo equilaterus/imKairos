@@ -115,6 +115,55 @@ int main(void)
 What each step does, and the controls and windows available, is in
 [current-behavior.md](current-behavior.md).
 
+## A modal
+
+A full-screen dialog that blocks everything under it (`src/_overlay.h`, as in
+[examples/smoke.c](../examples/smoke.c), the Buttons window's "Open modal"):
+
+```c
+static int confirm;     // The modal's owner: any variable, only its address counts
+
+// Its contents, on the screen's grid; they close it in the if of a control
+static void ConfirmContents(void)
+{
+    Rectangle dialog = { 200, 150, 340, 90 };
+    DrawRectangleRec(dialog, GUI_GetThemeColors(EGUI_ThemeColor_Gray).bg_color_2);
+    GUI_GridReset(AddRect(dialog, 10, 10, -20, -20));
+    GUI_GridForY(35);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Delete the file?");
+    GUI_GridForCols(2, 35);
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Delete", NULL)) {
+        DeleteTheFile();
+        GUI_ModalClose();
+    }
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Cancel", NULL))
+        GUI_ModalClose();
+}
+
+// In the frame
+GUI_BeginDraw(EGUI_Cursor_Default);
+    GUI_UpdateAndDrawWindows(window_limits);
+    GUI_ResetStyleDefaults();
+    if (GUI_Button(GUI_MakeBox((Rectangle){ 0, 0, 240, 40 }), "Delete", NULL))
+        GUI_ModalOpen(&confirm);            // Opens it, in the if of the control
+    GUI_Modal(&confirm, ConfirmContents);   // Every frame, last: over everything
+GUI_EndDraw();
+```
+
+- `GUI_ModalOpen(&owner)` opens it; `GUI_ModalClose()` closes it. It also
+  closes in a frame that does not call `GUI_Modal` for it.
+- Call `GUI_Modal` every frame after `GUI_UpdateAndDrawWindows` and the
+  controls outside the windows: it is drawn where it is called, so anything
+  drawn after it would be over it. It does nothing while closed.
+- While open it dims the screen (`GUI_MODAL_DIM`, black at 0.5 alpha by
+  default) and nothing under it takes the mouse, the wheel or the keyboard;
+  its own controls do, and a dropdown (`GUI_ButtonMenu`) in it opens over it.
+- The contents start in the caller's style, on the screen's grid: lay out
+  the dialog with the grid and set its theme there.
+- One modal at a time: it is the overlay `EGUI_Overlay_Modal`, as
+  `GUI_ButtonMenu`'s is `EGUI_Overlay_ButtonMenu`; opening it for another
+  owner replaces it.
+
 ## Pitfalls
 
 Mistakes seen in a real program that uses the library, and what to do

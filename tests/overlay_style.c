@@ -31,7 +31,7 @@ static void MenuContents(void)
     overlay_font    = GUI_GetFont();
     overlay_colors  = GUI_GetThemeColor();
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 static void Frame(void)

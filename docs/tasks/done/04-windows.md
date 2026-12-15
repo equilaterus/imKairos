@@ -250,7 +250,7 @@ Status: done (`tests/window_input_frame.c`, no library change needed)
 
 - Note: a window covered by another one already takes no pointer, control
   or wheel input (#49, see the note under
-  [05](../05-focus-routing.md)); a minimized one takes none either (#61).
+  [05](05-focus-routing.md)); a minimized one takes none either (#61).
 
 - Depends on: 04-D, 04-E, 04-G, 04-H (done last, after them).
 - Scope: ensure raise, close, minimize, overlays and active drags update target

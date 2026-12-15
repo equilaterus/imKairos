@@ -32,7 +32,7 @@ static void MenuContents(void)
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 static void WindowContents(GUI_Window *window)
@@ -86,7 +86,7 @@ int main(void)
     // Open the menu: its list covers the window button
     Click((Vector2){ 80, menu_shape.y + ROW_H / 2 });
     Frame();
-    Rectangle list = gui_temp.overlay.final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("the menu opens", GUI_OverlayOpenedBy(&menu_owner));
     Vector2 over = { win_button_shape.x + 20, win_button_shape.y + win_button_shape.height / 2 };
     TEST_Expect("the list covers the window button", CheckCollisionPointRec(over, list));

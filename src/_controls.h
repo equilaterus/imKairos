@@ -557,9 +557,9 @@ bool GUI_ButtonMenu(
     bool just_interacted    = GUI_Button(box, text, icon);
     if (just_interacted) {
         if (is_open == false) {
-            GUI_OverlayOpenFor(owner_id);
+            GUI_OverlayOpenFor(EGUI_Overlay_ButtonMenu, owner_id);
         } else {
-            GUI_OverlayClose();
+            GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
         }
     }
 
@@ -572,11 +572,11 @@ bool GUI_ButtonMenu(
             // The wheel closes it, at the end of the frame: until then the
             // list still covers the controls and windows under it, so the
             // wheel does not scroll them too. It is not drawn any more.
-            GUI_CTX.temp->overlay.closing = true;
+            GUI_CTX.temp->overlays[EGUI_Overlay_ButtonMenu].closing = true;
         } else {
             // Set overlay call
-            GUI_OverlaySetDrawCall(just_interacted, box.opt.colors, draw_function);
-            GUI_OverlaySetOwnerShape(box.shape);
+            GUI_OverlaySetDrawCall(EGUI_Overlay_ButtonMenu, just_interacted, box.opt.colors, draw_function);
+            GUI_OverlaySetOwnerShape(EGUI_Overlay_ButtonMenu, box.shape);
         }
     }
 

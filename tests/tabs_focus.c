@@ -33,7 +33,7 @@ static void MenuContents(void)
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &menu_items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 static void InputTab(void)
@@ -129,10 +129,10 @@ int main(void)
     // A dropdown open in the Menu tab, then a switch by the caller
     Click(Center(menu_shape));      Frame();
     TEST_Expect("the menu opens", GUI_OverlayOpenedBy(&menu_owner));
-    Rectangle list = gui_temp.overlay.final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("the list opens right under the menu button", list.y == menu_shape.y + menu_shape.height);
     selected = 2;                   Frame();
-    TEST_Expect("the switch closes the menu", !GUI_OverlayOpenedBy(&menu_owner) && gui_temp.overlay.id_ptr == NULL);
+    TEST_Expect("the switch closes the menu", !GUI_OverlayOpenedBy(&menu_owner) && gui_temp.overlays[EGUI_Overlay_ButtonMenu].id_ptr == NULL);
     TEST_Expect("the plain button is where the list was", CheckCollisionPointRec(Center(plain_shape), list));
     Click(Center(plain_shape));
     TEST_Expect("the old list does not block the mouse", plain_pressed);

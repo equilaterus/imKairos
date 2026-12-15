@@ -225,7 +225,7 @@ static void GUI_WindowPanelMenu(void)
     float width             = SnapFloat(GUI_MeasureAdjustedText("Unmaximize", font).x + border * 4);
 
     GUI_BeginOverlay(false, false);
-        Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+        Rectangle owner         = GUI_OverlayCurrent()->owner_shape;
         Rectangle list          = { owner.x + owner.width - width, owner.y + owner.height, width, row_h * 2 };
         Vector2 offset          = GUI_OverlayFitOffset(list);
         list                    = AddRect(list, offset.x, offset.y, 0, 0);
@@ -239,11 +239,13 @@ static void GUI_WindowPanelMenu(void)
             if (window->maximized)  GUI_UnmaximizeWindow(window->id);
             else                    GUI_MaximizeWindow(window->id);
         }
-    GUI_EndOverlay(list);
+    GUI_EndOverlay(list, true);     // true: a click closes it
 }
 ```
 
-Source: [src/_window.h](src/_window.h).
+Source: [src/_window.h](src/_window.h). A full-screen modal is an overlay too:
+`GUI_ModalOpen(&owner)`, then `GUI_Modal(&owner, contents)` every frame after
+the windows (see [docs/integration.md](docs/integration.md#a-modal)).
 
 Read [docs/conventions.md](docs/conventions.md) before adding controls or changing library code.
 

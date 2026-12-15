@@ -1,6 +1,6 @@
 # Task 05 — Focus and input routing
 
-Status: in progress (2/3 done)
+Status: done
 
 ---
 
@@ -62,15 +62,24 @@ Status: done
 
 ## Subtask 05-C — Modal layer
 
-Status: pending
+Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Open modal button in the smoke demo's Buttons window)
 
 - Note: `simpler` (an application on the library) blocks what is under its
   dialogs by moving the GUI cursor off the screen and emptying `z_index`
   while it draws them; a modal layer replaces both.
 - Depends on: 05-A.
-- Scope: additive `GUI_BeginModal` / `GUI_EndModal`: while a modal is open,
-  nothing under it (windows, controls outside them) takes the mouse, the
-  wheel or the keyboard; its own controls and dropdowns work.
+- Scope: additive `GUI_Modal(owner, contents)`, a wrapper on the overlay
+  as `GUI_ButtonMenu` (the user's design): the overlay holds several open
+  at once (`GUI_Temp.overlays`, one owner each, drawn in order), with
+  `EGUI_Overlay_Modal` under `EGUI_Overlay_ButtonMenu`, so a dropdown in the modal
+  is over it; `GUI_EndOverlay` takes `close_on_click` (the modal: false,
+  its contents close it with `GUI_ModalClose`). The application opens it
+  with `GUI_ModalOpen` in the `if` of a control and calls `GUI_Modal` after
+  `GUI_UpdateAndDrawWindows`, so it is over every window; it dims the
+  screen with a translucent backdrop, and its final shape (the screen)
+  blocks everything that already yields to an overlay (controls, window
+  move, focus, z order, resize, the wheel, dock edges).
 - Accept: a click, the wheel or a key under an open modal reach nothing
-  but the modal; windows do not move, focus nor scroll under it.
+  but the modal; windows do not move, focus nor scroll under it; a
+  dropdown in the modal opens over it and picks an item.
 - Verify: `modal_blocks_below.c`, `modal_dropdown.c`, and the smoke demo.

@@ -33,7 +33,7 @@ static void MenuContents(void)
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 // Window A: an input on row 0 and a menu on row 1

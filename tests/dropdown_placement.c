@@ -33,7 +33,7 @@ static void MenuContents(void)
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
     GUI_ButtonMenuContents(0, menu_x_end, 1, GUI_OverlayColors(), &items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 // Taller than the window, with the menu button on row 6
@@ -68,8 +68,8 @@ static void Frame(void)
             GUI_GridForY(ROW_H);
             bool just_enabled = !GUI_OverlayOpenedBy(&plain_owner);
             if (just_enabled)
-                GUI_OverlayOpenFor(&plain_owner);
-            GUI_OverlaySetDrawCall(just_enabled, EGUI_ThemeColor_Gray, MenuContents);
+                GUI_OverlayOpenFor(EGUI_Overlay_ButtonMenu, &plain_owner);
+            GUI_OverlaySetDrawCall(EGUI_Overlay_ButtonMenu, just_enabled, EGUI_ThemeColor_Gray, MenuContents);
         }
         GUI_UpdateAndDrawWindows(GetScreenRect());
     GUI_EndDraw();
@@ -95,7 +95,7 @@ static void OpenAndSelect(const char *name, Rectangle owner, Rectangle expected)
     selected = 0;
     Click(Center(owner));
     Frame();
-    Rectangle list = gui_temp.overlay.final_shape;
+    Rectangle list = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect(name, GUI_OverlayOpenedBy(&menu_owner) &&
         list.x == expected.x && list.y == expected.y &&
         list.width == expected.width && list.height == expected.height);
@@ -138,12 +138,12 @@ int main(void)
     plain_shape = (Rectangle){ 40, 410, 300, ROW_H };
     Frame();
     Frame();
-    Rectangle plain = gui_temp.overlay.final_shape;
+    Rectangle plain = gui_temp.overlays[EGUI_Overlay_ButtonMenu].final_shape;
     TEST_Expect("an overlay without owner stays below", GUI_OverlayOpenedBy(&plain_owner) && plain.y == 450);
     if (plain.y != 450)
         printf("  list y %.0f, expected 450\n", plain.y);
     plain_shape = (Rectangle){ 0 };
-    GUI_OverlayClose();
+    GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
     Frame();
 
     // Wider than the room on its right: shifted left to the right edge

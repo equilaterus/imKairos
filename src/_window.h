@@ -97,7 +97,7 @@ static void GUI_WindowPanelMenu(void)
     float width             = SnapFloat(GUI_MeasureAdjustedText("Unmaximize", font).x + border * 4);
 
     GUI_BeginOverlay(false, false);
-        Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+        Rectangle owner         = GUI_OverlayCurrent()->owner_shape;
         Rectangle list          = { owner.x + owner.width - width, owner.y + owner.height, width, row_h * 2 };
         Vector2 offset          = GUI_OverlayFitOffset(list);
         list                    = AddRect(list, offset.x, offset.y, 0, 0);
@@ -111,7 +111,7 @@ static void GUI_WindowPanelMenu(void)
             if (window->maximized)  GUI_UnmaximizeWindow(window->id);
             else                    GUI_MaximizeWindow(window->id);
         }
-    GUI_EndOverlay(list);
+    GUI_EndOverlay(list, true);
 }
 
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
@@ -127,12 +127,12 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     bool is_open                = GUI_OverlayOpenedBy(window);
     bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosOrange, .font = font }), EGUI_MiniButton_Down);
     if (just_clicked) {
-        if (is_open)    GUI_OverlayClose();
-        else            GUI_OverlayOpenFor(window);
+        if (is_open)    GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
+        else            GUI_OverlayOpenFor(EGUI_Overlay_ButtonMenu, window);
     }
     if (GUI_OverlayOpenedBy(window)) {
-        GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
-        GUI_OverlaySetOwnerShape(shape_menu);
+        GUI_OverlaySetDrawCall(EGUI_Overlay_ButtonMenu, just_clicked, window->colors, GUI_WindowPanelMenu);
+        GUI_OverlaySetOwnerShape(EGUI_Overlay_ButtonMenu, shape_menu);
     }
 }
 
@@ -675,7 +675,7 @@ static void GUI_ForgetWindow(int id)
 {
     if (GUI_CTX.state->z_index[0] != id) return;
     GUI_CTX.temp->control_focus_ptr = NULL;
-    if (GUI_CTX.temp->overlay.id_ptr != NULL) GUI_OverlayClose();
+    GUI_OverlayClose(EGUI_Overlay_ButtonMenu);
 }
 
 // Cancels a pending raise (GUI_ForceZindex) of window `id`

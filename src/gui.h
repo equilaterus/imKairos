@@ -72,7 +72,7 @@ GUI_Temp GUI_MakeTempDefault(void)
             .colors                 = EGUI_ThemeColor_Gray,
         },
         .grid                       = GUI_MakeGrid(),
-        .overlay                    = GUI_MakeOverlay(),
+        .overlay_drawing            = -1,
         .cursor                     = EGUI_Cursor_Default,
         .cursor_last                = (Vector2){ 0.0f, 0.0f },
         .cursor_current             = (Vector2){ 0.0f, 0.0f },
@@ -82,6 +82,7 @@ GUI_Temp GUI_MakeTempDefault(void)
         .window_target_id           = GUI_NO_WIN,
         .window_current_action      = EGUI_WindowAction_None,
     };
+    for (int i = 0; i < EGUI_Overlay_Count; i++) temp.overlays[i] = GUI_MakeOverlay();
     return temp;
 }
 
@@ -193,12 +194,17 @@ bool GUI_IsCurrentWindowTarget(int window_id)
     return no_target || is_target;
 }
 
+// True if the cursor is over an open overlay drawn over what is being drawn
+// now: over any while no overlay is drawn
 bool GUI_IsCursorOverOverlay(void)
 {
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
-    Rectangle shape     = GUI_CTX.temp->overlay.final_shape;
-    bool is_cursor_over = CheckCollisionPointRec(cursor, shape);
-    return is_cursor_over;
+    for (int i = GUI_CTX.temp->overlay_drawing + 1; i < EGUI_Overlay_Count; i++) {
+        bool open               = GUI_CTX.temp->overlays[i].id_ptr != NULL;
+        Rectangle overlay_shape = GUI_CTX.temp->overlays[i].final_shape;
+        if (open && CheckCollisionPointRec(cursor, overlay_shape)) return true;
+    }
+    return false;
 }
 
 // True in the frame of a second left click at the same place (within 4 px)
@@ -250,7 +256,8 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
         GUI_CTX.temp->control_focus_ptr = NULL;
 
     GUI_CTX.temp->control_focus_drawn = false;
-    GUI_CTX.temp->overlay.owner_drawn = false;
+    for (int i = 0; i < EGUI_Overlay_Count; i++)
+        GUI_CTX.temp->overlays[i].owner_drawn = false;
 
     // Feedback inspector: F2 picks what was under the mouse last frame
     GUI_CTX.temp->inspector.cursor_over_last  = GUI_CTX.temp->inspector.cursor_over;
@@ -282,10 +289,8 @@ void GUI_EndDraw(void)
     GUI_CTX.temp->cursor_last = GUI_CTX.temp->cursor_current;
     // An overlay whose owner was not drawn this frame closes: it would stay
     // as an area that is not drawn but covers what is under it
-    bool closing        = GUI_CTX.temp->overlay.closing;
-    bool open           = GUI_CTX.temp->overlay.id_ptr != NULL;
-    bool owner_drawn    = GUI_CTX.temp->overlay.owner_drawn;
-    if (closing || (open && !owner_drawn)) GUI_OverlayClose();
+    for (int i = 0; i < EGUI_Overlay_Count; i++)
+        if (GUI_OverlayIsClosing((EGUI_Overlay)i)) GUI_OverlayClose((EGUI_Overlay)i);
     GUI_DrawOverlay();
 
     EndBlendMode();

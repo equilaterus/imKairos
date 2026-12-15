@@ -158,7 +158,7 @@ bool GUI_TabView(GUI_Box box, GUI_Tabs *tabs)
 
     bool changed = *tabs->selected != tabs->shown;
     if (changed) {
-        if (GUI_CTX.temp->overlay.id_ptr != NULL) GUI_OverlayClose();   // A dropdown of the hidden tab would stay open
+        GUI_OverlayClose(EGUI_Overlay_ButtonMenu);   // A dropdown of the hidden tab would stay open
         GUI_CTX.temp->control_focus_ptr = NULL;     // An input of the hidden tab would keep taking the keys
         GUI_Window *window = GUI_GetWindow(GUI_CTX.temp->window_current_id);
         if (window != NULL)     // Only back up to the strip: a view lower in the window keeps its place

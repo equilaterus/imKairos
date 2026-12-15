@@ -13,6 +13,7 @@
 #define GUI_MAX_TEXTBOXES   256
 #define GUI_SCROLL_SPEED    16
 #define GUI_NO_WIN          (-1)
+#define GUI_MAX_OVERLAYS    4       // Overlays open at once (GUI_Temp.overlays)
 
 // Shadows (windows, menus) and the outline around windows: on unless the
 // application defines them as 0 before including the GUI. They are the
@@ -21,7 +22,7 @@
  #define GUI_SHADOWS        1
 #endif
 #ifndef GUI_MODAL_DIM
- #define GUI_MODAL_DIM      0.5f    // Alpha of the black backdrop of a modal (GUI_BeginModal)
+ #define GUI_MODAL_DIM      0.5f    // Alpha of the black backdrop of GUI_Modal
 #endif
 #ifndef GUI_BORDERS
  #define GUI_BORDERS        1
@@ -676,7 +677,10 @@ typedef struct {
 
     // Submodules
     GUI_GridTemp    grid;
-    GUI_Overlay     overlay;
+    GUI_Overlay     overlays[GUI_MAX_OVERLAYS];     // Drawn in this order: a later one is over an earlier one
+    int             overlay_drawing;                // The overlay being drawn, -1 if none
+    int             overlay_modal;                  // GUI_Modal's overlay
+    int             overlay_button_menu;            // GUI_ButtonMenu's (and the window menus'), over the modal
     // Cursor
     EGUI_Cursor     cursor;
     Vector2         cursor_last;
@@ -697,8 +701,6 @@ typedef struct {
     int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
     // Feedback inspector
     GUI_InspectorTemp   inspector;
-    // Modal (GUI_BeginModal): an overlay of its own that covers the screen
-    GUI_Overlay         modal;
     // Docking: the slot the dragged window left (it takes a swapped window), -1
     int                 dock_left_slot;
     // Docking: the edge between slots under the mouse or dragged (_dock.h)
@@ -755,7 +757,7 @@ void            GUI_AfterWindowContents(GUI_Window* window);
 // > CURSOR
 bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
-bool            GUI_IsCursorOverOverlayOrModal(void);
+bool            GUI_IsCursorOverOverlay(void);
 bool            GUI_IsDoubleClick(void);
 bool            GUI_IsFocused(const void *owner);
 void            GUI_SetFocus(void *owner);
@@ -772,7 +774,6 @@ void            GUI_BeginInnerControlScissor(Rectangle shape, float border, floa
 
 // > FORWARD DECLARATIONS
 bool            GUI_OverlayIsDrawing(void);
-bool            GUI_ModalIsDrawing(void);
 GUI_Window*     GUI_GetWindow(int id);
 // < FROM _SUBMODULES
 
@@ -782,11 +783,10 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
     GUI_State *state    = GUI_CTX.state;
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
 
-    // Overlay and modal: nothing under them takes the mouse; their own
-    // controls do, over every window
-    if (GUI_IsCursorOverOverlayOrModal()) {
+    // Overlay: under one drawn over this, nothing; its own controls, over every window
+    if (GUI_IsCursorOverOverlay()) {
         return false;
-    } else if (GUI_OverlayIsDrawing() || GUI_ModalIsDrawing()) {
+    } else if (GUI_OverlayIsDrawing()) {
         return CheckCollisionPointRec(cursor, shape);
     }
 

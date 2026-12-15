@@ -32,7 +32,7 @@ static void MenuContents(void)
     GUI_BeginOverlay(false, true);
     if (GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &items, &final_shape))
         changes++;
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 static void Frame(void)
@@ -61,7 +61,7 @@ static void SelectRow(const char *name, int row, int expected)
     changes = 0;
     Click((Vector2){ 100, menu_shape.y + ROW_H / 2 });
     Frame();
-    Rectangle list = gui_temp.overlay.final_shape;
+    Rectangle list = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
     TEST_Expect("the menu opens", GUI_OverlayOpenedBy(&menu_owner));
     TEST_Expect("the list has every item but the selected one", list.height == 4 * ROW_H);
     Click((Vector2){ 100, list.y + row * ROW_H + ROW_H / 2 });

@@ -80,7 +80,7 @@ static void GUI_WindowBarMenu(void)
 {
     GUI_Window *window      = GUI_GetWindowByZindex(0);
     if (window == NULL) {   // Closed while its menu was open
-        GUI_OverlayClose();
+        GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
         return;
     }
     EGUI_Font font          = GUI_GetFont();
@@ -89,7 +89,7 @@ static void GUI_WindowBarMenu(void)
     float width             = SnapFloat(GUI_MeasureAdjustedText("Unmaximize", font).x + border * 4);
 
     GUI_BeginOverlay(false, false);
-        Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+        Rectangle owner         = GUI_OverlayCurrent()->owner_shape;
         Rectangle list          = { owner.x, owner.y + owner.height, width, row_h * EGUI_WindowDo_Count };
         Vector2 offset          = GUI_OverlayFitOffset(list);
         list                    = AddRect(list, offset.x, offset.y, 0, 0);
@@ -101,7 +101,7 @@ static void GUI_WindowBarMenu(void)
             if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextY(), colors), GUI_WindowDoLabel(window, (EGUI_WindowDo)i), NULL))
                 GUI_WindowDoAction(window, (EGUI_WindowDo)i);
         }
-    GUI_EndOverlay(list);
+    GUI_EndOverlay(list, true);
 }
 
 void GUI_WindowBar(GUI_Box box)
@@ -120,7 +120,7 @@ void GUI_WindowBar(GUI_Box box)
         count++;
     }
     if (count == 0) {
-        if (GUI_OverlayOpenedBy(tabs)) GUI_OverlayClose();
+        if (GUI_OverlayOpenedBy(tabs)) GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
         return;
     }
 
@@ -141,7 +141,7 @@ void GUI_WindowBar(GUI_Box box)
     bool right_clicked = tabs->right_clicked >= 0;
     if (right_clicked) {
         GUI_RestoreWindow(ids[tabs->right_clicked]);     // To the front: the menu acts on it
-        GUI_OverlayOpenFor(tabs);
+        GUI_OverlayOpenFor(GUI_CTX.temp->overlay_button_menu, tabs);
     }
     if (GUI_OverlayOpenedBy(tabs)) {
         // Under the front window's tab
@@ -151,8 +151,8 @@ void GUI_WindowBar(GUI_Box box)
             if (ids[k] == GUI_CTX.state->z_index[0]) break;
             tab.x += tab.width;
         }
-        GUI_OverlaySetDrawCall(right_clicked, box.opt.colors, GUI_WindowBarMenu);
-        GUI_OverlaySetOwnerShape(tab);
+        GUI_OverlaySetDrawCall(GUI_CTX.temp->overlay_button_menu, right_clicked, box.opt.colors, GUI_WindowBarMenu);
+        GUI_OverlaySetOwnerShape(GUI_CTX.temp->overlay_button_menu, tab);
     }
 }
 

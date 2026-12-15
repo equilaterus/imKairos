@@ -113,7 +113,7 @@ static void RightClick(int index)
 // 2: Maximize/Unmaximize, 3: Close)
 static void MenuItem(int row)
 {
-    Rectangle menu  = gui_temp.overlay.final_shape;
+    Rectangle menu  = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
     float row_h     = menu.height / 4;
     Click((Vector2){ menu.x + 10, menu.y + row_h * row + row_h / 2 });
     Frame();
@@ -181,7 +181,7 @@ int main(void)
     // Right click on A (tabs: A, C, B): A to the front, a menu above its tab
     const void *bar = &gui_temp.window_bar_tabs;
     RightClick(0);
-    Rectangle menu = gui_temp.overlay.final_shape;
+    Rectangle menu = gui_temp.overlays[gui_temp.overlay_button_menu].final_shape;
     TEST_Expect("menu open", GUI_OverlayOpenedBy(bar));
     TEST_Expect("the right click brings A to the front", Active(0));
     TEST_Expect("drawn in its first frame, above the bar", menu.height > 0 && menu.y + menu.height <= bar_shape.y);

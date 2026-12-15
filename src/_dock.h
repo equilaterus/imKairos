@@ -248,7 +248,7 @@ bool GUI_UpdateDockSplit(Rectangle limits)
             if (window != NULL && !window->minimized && CheckCollisionPointRec(mouse, window->shape)) front = window->id;
         }
         GUI_Window *under   = GUI_GetWindow(front);
-        if (!free_action || GUI_IsCursorOverOverlayOrModal() || (under != NULL && !under->docked)) return false;
+        if (!free_action || GUI_IsCursorOverOverlay() || (under != NULL && !under->docked)) return false;
         temp->dock_split_at = GUI_DockEdgeAt(mouse, limits, &temp->dock_split_vertical);
         if (temp->dock_split_at < 0) return false;
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {

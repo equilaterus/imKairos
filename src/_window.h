@@ -97,7 +97,7 @@ static void GUI_WindowPanelMenu(void)
     float width             = SnapFloat(GUI_MeasureAdjustedText("Unmaximize", font).x + border * 4);
 
     GUI_BeginOverlay(false, false);
-        Rectangle owner         = GUI_CTX.temp->overlay.owner_shape;
+        Rectangle owner         = GUI_OverlayCurrent()->owner_shape;
         Rectangle list          = { owner.x + owner.width - width, owner.y + owner.height, width, row_h * 2 };
         Vector2 offset          = GUI_OverlayFitOffset(list);
         list                    = AddRect(list, offset.x, offset.y, 0, 0);
@@ -111,7 +111,7 @@ static void GUI_WindowPanelMenu(void)
             if (window->maximized)  GUI_UnmaximizeWindow(window->id);
             else                    GUI_MaximizeWindow(window->id);
         }
-    GUI_EndOverlay(list);
+    GUI_EndOverlay(list, true);
 }
 
 void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
@@ -127,12 +127,12 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     bool is_open                = GUI_OverlayOpenedBy(window);
     bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosOrange, .font = font }), EGUI_MiniButton_Down);
     if (just_clicked) {
-        if (is_open)    GUI_OverlayClose();
-        else            GUI_OverlayOpenFor(window);
+        if (is_open)    GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
+        else            GUI_OverlayOpenFor(GUI_CTX.temp->overlay_button_menu, window);
     }
     if (GUI_OverlayOpenedBy(window)) {
-        GUI_OverlaySetDrawCall(just_clicked, window->colors, GUI_WindowPanelMenu);
-        GUI_OverlaySetOwnerShape(shape_menu);
+        GUI_OverlaySetDrawCall(GUI_CTX.temp->overlay_button_menu, just_clicked, window->colors, GUI_WindowPanelMenu);
+        GUI_OverlaySetOwnerShape(GUI_CTX.temp->overlay_button_menu, shape_menu);
     }
 }
 
@@ -311,7 +311,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     // Conditions
     bool no_window_action       = GUI_CTX.temp->window_current_action == EGUI_WindowAction_None;
     bool is_window_target       = GUI_IsCurrentWindowTarget(window->id);
-    bool is_cursor_overlay      = GUI_IsCursorOverOverlayOrModal();
+    bool is_cursor_overlay      = GUI_IsCursorOverOverlay();
     bool is_focusable           = no_window_action && is_window_target && is_cursor_overlay == false;
     bool is_cursor_over         = CheckCollisionPointRec(mouse, window->shape);
     bool is_cursor_over_panel   = is_focusable && CheckCollisionPointRec(mouse, shape_panel);
@@ -490,7 +490,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
     GUI_CleanAndPrepareZIndex();
 
     // This variable allows to set force the z_index during the current frame
-    bool is_cursor_overlay = GUI_IsCursorOverOverlayOrModal();
+    bool is_cursor_overlay = GUI_IsCursorOverOverlay();
     bool force_z_index      = state->force_z_index > 0;
     // An edge between docked slots under the mouse takes the press (_dock.h)
     bool on_dock_split      = GUI_UpdateDockSplit(limits);
@@ -675,7 +675,7 @@ static void GUI_ForgetWindow(int id)
 {
     if (GUI_CTX.state->z_index[0] != id) return;
     GUI_CTX.temp->control_focus_ptr = NULL;
-    if (GUI_CTX.temp->overlay.id_ptr != NULL) GUI_OverlayClose();
+    GUI_OverlayClose(GUI_CTX.temp->overlay_button_menu);
 }
 
 // Cancels a pending raise (GUI_ForceZindex) of window `id`

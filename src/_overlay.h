@@ -12,22 +12,17 @@ void            GUI_DrawOverlay(void);
 bool            GUI_OverlayOpenedBy(const void* owner_id);
 bool            GUI_OverlayWasJustEnabled(void);
 EGUI_ThemeColor GUI_OverlayColors(void);
-void            GUI_OverlayClose(void);
-void            GUI_OverlayOpenFor(const void* id);
-void            GUI_OverlaySetDrawCall(bool just_enabled, EGUI_ThemeColor colors, void (*draw_function)(void));
+GUI_Overlay*    GUI_OverlayCurrent(void);
+void            GUI_OverlayClose(int overlay);
+void            GUI_OverlayOpenFor(int overlay, const void* id);
+void            GUI_OverlaySetDrawCall(int overlay, bool just_enabled, EGUI_ThemeColor colors, void (*draw_function)(void));
 void            GUI_OverlaySetFinalShape(Rectangle shape);
-void            GUI_OverlaySetOwnerShape(Rectangle shape);
+void            GUI_OverlaySetOwnerShape(int overlay, Rectangle shape);
 Vector2         GUI_OverlayFitOffset(Rectangle shape);
 bool            GUI_OverlayIsDrawing(void);
-bool            GUI_OverlayOwnerGone(const GUI_Overlay *overlay);
 void            GUI_BeginOverlay(bool force_overflow, bool restore_grid);
-void            GUI_EndOverlay(Rectangle final_shape);
-bool            GUI_ModalOpenedBy(const void* owner_id);
-void            GUI_ModalOpenFor(const void* id);
-void            GUI_ModalClose(void);
-bool            GUI_ModalIsDrawing(void);
-void            GUI_BeginModal(void);
-void            GUI_EndModal(bool close);
+void            GUI_EndOverlay(Rectangle final_shape, bool close_on_click);
+void            GUI_Modal(const void *owner, void (*contents)(void));
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
@@ -48,7 +43,8 @@ GUI_Overlay GUI_MakeOverlay(void)
     return overlay;
 }
 
-// Draws the pending overlay (a dropdown list) now, in the current layer.
+// Draws the pending overlays (a dropdown list) now, in the current layer, in
+// the order of GUI_Temp.overlays.
 // Layers are the drawing order, a design decision:
 // - GUI_AfterWindowContents calls it after each window: a dropdown opened in
 //   a window is drawn with that window, so a window in front covers it.
@@ -60,59 +56,75 @@ GUI_Overlay GUI_MakeOverlay(void)
 // and so is an overlay they open.
 void GUI_DrawOverlay(void)
 {
-    GUI_Overlay *overlay    = &GUI_CTX.temp->overlay;
-    bool is_enabled         = overlay->function != NULL && overlay->id_ptr != NULL;
+    for (int i = 0; i < GUI_MAX_OVERLAYS; i++) {
+        GUI_Overlay *overlay    = &GUI_CTX.temp->overlays[i];
+        bool is_enabled         = overlay->function != NULL && overlay->id_ptr != NULL;
 
-    if (is_enabled) {
-        // Draw call
-        overlay->function();
-        overlay->function = NULL;
+        if (is_enabled) {
+            // Draw call
+            GUI_CTX.temp->overlay_drawing = i;
+            overlay->function();
+            overlay->function = NULL;
+            GUI_CTX.temp->overlay_drawing = -1;
 
-        #if DEV_DEBUG_GUI_OVERLAY == 1
-        DrawDebugRect(overlay->final_shape, RED);
-        #endif
+            #if DEV_DEBUG_GUI_OVERLAY == 1
+            DrawDebugRect(overlay->final_shape, RED);
+            #endif
+        }
     }
 }
 
+// Whether any overlay is open for `owner_id`
 bool GUI_OverlayOpenedBy(const void* owner_id)
 {
-    return GUI_CTX.temp->overlay.id_ptr == owner_id;
+    for (int i = 0; i < GUI_MAX_OVERLAYS; i++)
+        if (GUI_CTX.temp->overlays[i].id_ptr == owner_id) return true;
+    return false;
+}
+
+// The overlay being drawn (inside its draw function)
+GUI_Overlay* GUI_OverlayCurrent(void)
+{
+    Assert(GUI_CTX.temp->overlay_drawing >= 0);
+    return &GUI_CTX.temp->overlays[GUI_CTX.temp->overlay_drawing];
 }
 
 bool GUI_OverlayWasJustEnabled(void)
 {
-    return GUI_CTX.temp->overlay.just_enabled;
+    return GUI_OverlayCurrent()->just_enabled;
 }
 
 EGUI_ThemeColor GUI_OverlayColors(void)
 {
-    return GUI_CTX.temp->overlay.colors;
+    return GUI_OverlayCurrent()->colors;
 }
 
-void GUI_OverlayClose(void)
+void GUI_OverlayClose(int overlay)
 {
-    GUI_CTX.temp->overlay = GUI_MakeOverlay();
+    GUI_CTX.temp->overlays[overlay] = GUI_MakeOverlay();
 }
 
-void GUI_OverlayOpenFor(const void* id)
+// Opens `overlay` for the owner `id`, instead of another owner
+void GUI_OverlayOpenFor(int overlay, const void* id)
 {
     Assert(id != NULL);
-    GUI_CTX.temp->overlay.id_ptr            = id;
+    GUI_CTX.temp->overlays[overlay].id_ptr = id;
 }
 
-void GUI_OverlaySetDrawCall(bool just_enabled, EGUI_ThemeColor colors, void (*draw_function)(void))
+void GUI_OverlaySetDrawCall(int overlay, bool just_enabled, EGUI_ThemeColor colors, void (*draw_function)(void))
 {
-    GUI_CTX.temp->overlay.draw_state       = GUI_GetDrawState();
-    GUI_CTX.temp->overlay.just_enabled     = just_enabled;
-    GUI_CTX.temp->overlay.colors           = colors;
-    GUI_CTX.temp->overlay.function         = draw_function;
-    GUI_CTX.temp->overlay.owner_drawn      = true;
-    GUI_CTX.temp->overlay.owner_shape      = (Rectangle){0,0,0,0};   // GUI_ButtonMenu sets it after this
+    GUI_Overlay *o  = &GUI_CTX.temp->overlays[overlay];
+    o->draw_state   = GUI_GetDrawState();
+    o->just_enabled = just_enabled;
+    o->colors       = colors;
+    o->function     = draw_function;
+    o->owner_drawn  = true;
+    o->owner_shape  = (Rectangle){0,0,0,0};   // GUI_ButtonMenu sets it after this
 }
 
 void GUI_OverlaySetFinalShape(Rectangle shape)
 {
-    Assert(GUI_CTX.temp->overlay.id_ptr != NULL);
+    Assert(GUI_OverlayCurrent()->id_ptr != NULL);
     Rectangle final_shape = (Rectangle) {
         .x      = shape.x,
         .y      = shape.y,
@@ -120,12 +132,12 @@ void GUI_OverlaySetFinalShape(Rectangle shape)
         .height = shape.height
     };
 
-    GUI_CTX.temp->overlay.final_shape = final_shape;
+    GUI_OverlayCurrent()->final_shape = final_shape;
 }
 
-void GUI_OverlaySetOwnerShape(Rectangle shape)
+void GUI_OverlaySetOwnerShape(int overlay, Rectangle shape)
 {
-    GUI_CTX.temp->overlay.owner_shape = shape;
+    GUI_CTX.temp->overlays[overlay].owner_shape = shape;
 }
 
 // Offset that keeps `shape` (an overlay placed below its owner) on the screen:
@@ -133,7 +145,7 @@ void GUI_OverlaySetOwnerShape(Rectangle shape)
 // below), and shifted left or right when it overflows a side.
 Vector2 GUI_OverlayFitOffset(Rectangle shape)
 {
-    Rectangle owner     = GUI_CTX.temp->overlay.owner_shape;
+    Rectangle owner     = GUI_OverlayCurrent()->owner_shape;
     Rectangle limits    = GetScreenRect();
     Vector2 offset      = { 0.0f, 0.0f };
 
@@ -156,20 +168,12 @@ Vector2 GUI_OverlayFitOffset(Rectangle shape)
 
 bool GUI_OverlayIsDrawing(void)
 {
-    return GUI_CTX.temp->overlay.is_drawing;
-}
-
-// An open overlay (a dropdown or the modal) to close in GUI_EndDraw: closing
-// (the wheel), or its owner was not drawn this frame
-bool GUI_OverlayOwnerGone(const GUI_Overlay *overlay)
-{
-    bool open = overlay->id_ptr != NULL;
-    return overlay->closing || (open && !overlay->owner_drawn);
+    return GUI_CTX.temp->overlay_drawing >= 0 && GUI_OverlayCurrent()->is_drawing;
 }
 
 void GUI_BeginOverlay(bool force_overflow, bool restore_grid)
 {
-    GUI_Overlay *overlay    = &GUI_CTX.temp->overlay;
+    GUI_Overlay *overlay    = GUI_OverlayCurrent();
     // Prepare state: the style where it was opened, and its grid or the screen's
     GUI_SetDrawState(overlay->draw_state);
     if (!restore_grid) {
@@ -177,73 +181,50 @@ void GUI_BeginOverlay(bool force_overflow, bool restore_grid)
     }
     GUI_CTX.temp->grid.force_overflow = force_overflow;
     // Begin is drawing
-    GUI_CTX.temp->overlay.is_drawing = true;
+    overlay->is_drawing = true;
 }
 
-void GUI_EndOverlay(Rectangle final_shape)
+// close_on_click: a left click closes it (a dropdown); else only its owner
+// or its contents close it (GUI_OverlayClose)
+void GUI_EndOverlay(Rectangle final_shape, bool close_on_click)
 {
     bool interacted     = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool interactable   = GUI_OverlayWasJustEnabled() == false;
-    if (interacted && interactable) {
-        GUI_OverlayClose();
-    } else {
+    bool closed         = GUI_OverlayCurrent()->id_ptr == NULL;     // By its contents
+    if (close_on_click && interacted && interactable) {
+        GUI_OverlayClose(GUI_CTX.temp->overlay_drawing);
+    } else if (!closed) {
         GUI_OverlaySetFinalShape(final_shape);
         #if DEV_DEBUG_GUI_OVERLAY
             DrawDebugRect(final_shape, RED);
         #endif
     }
     // End drawing
-    GUI_CTX.temp->overlay.is_drawing = false;
+    GUI_OverlayCurrent()->is_drawing = false;
 }
 
-// MODAL: a full-screen overlay of its own (GUI_Temp.modal), so a dropdown
-// in it still has the overlay. The application opens it for an owner and,
-// while GUI_ModalOpenedBy, draws it after GUI_UpdateAndDrawWindows, so it is
-// over every window. Until it closes nothing under it takes the mouse, the
-// wheel or the keyboard (GUI_IsCursorOverOverlayOrModal); its own controls
-// do. GUI_EndModal(close) closes it, as GUI_EndOverlay closes a dropdown;
-// GUI_EndDraw also closes it if its owner was not drawn.
-bool GUI_ModalOpenedBy(const void* owner_id)
+// A full-screen modal over everything, while GUI_Temp.overlay_modal is open
+// for `owner` (GUI_OverlayOpenFor in the if of the control that opens it):
+// call it after GUI_UpdateAndDrawWindows. It dims the screen and draws
+// `contents` on the screen's grid; nothing under it takes the mouse, the
+// wheel or the keyboard. The contents close
+// it with GUI_OverlayClose(GUI_CTX.temp->overlay_modal); a dropdown in it
+// opens over it.
+void GUI_Modal(const void *owner, void (*contents)(void))
 {
-    return GUI_CTX.temp->modal.id_ptr == owner_id;
-}
+    GUI_Temp *temp      = GUI_CTX.temp;
+    GUI_Overlay *modal  = &temp->overlays[temp->overlay_modal];
+    if (modal->id_ptr != owner) return;
 
-// Opens the modal: what is under it loses the keyboard and its dropdown
-void GUI_ModalOpenFor(const void* id)
-{
-    Assert(id != NULL);
-    GUI_CTX.temp->modal.id_ptr      = id;
-    GUI_CTX.temp->control_focus_ptr = NULL;
-    GUI_OverlayClose();
-}
-
-void GUI_ModalClose(void)
-{
-    GUI_CTX.temp->modal = GUI_MakeOverlay();
-}
-
-bool GUI_ModalIsDrawing(void)
-{
-    return GUI_CTX.temp->modal.is_drawing;
-}
-
-void GUI_BeginModal(void)
-{
-    GUI_Overlay *modal  = &GUI_CTX.temp->modal;
-    Assert(modal->id_ptr != NULL);
-    modal->owner_drawn  = true;
-    modal->is_drawing   = true;
-    DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_MODAL_DIM));
-    GUI_GridResetForScreen();
-}
-
-void GUI_EndModal(bool close)
-{
-    if (close) {
-        GUI_ModalClose();
-    } else {
-        GUI_CTX.temp->modal.final_shape = GetScreenRect();
-        GUI_CTX.temp->modal.is_drawing  = false;
-    }
+    // Just opened (no shape yet): a control under it loses the keyboard
+    if (modal->final_shape.width == 0) temp->control_focus_ptr = NULL;
+    modal->owner_drawn      = true;
+    modal->draw_state       = GUI_GetDrawState();   // The caller's style, as a dropdown's
+    temp->overlay_drawing   = temp->overlay_modal;
+    GUI_BeginOverlay(false, false);
+        DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_MODAL_DIM));
+        contents();
+    GUI_EndOverlay(GetScreenRect(), false);
+    temp->overlay_drawing   = -1;
 }
 #endif

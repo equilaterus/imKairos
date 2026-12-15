@@ -68,22 +68,17 @@ Status: done (#92, `tests/modal_blocks_below.c`, `tests/modal_dropdown.c`; an Op
   dialogs by moving the GUI cursor off the screen and emptying `z_index`
   while it draws them; a modal layer replaces both.
 - Depends on: 05-A.
-- Scope: additive `GUI_BeginModal` / `GUI_EndModal`, a full-screen modal
-  on the overlay's blocking (the user's design): the application draws it
-  after `GUI_UpdateAndDrawWindows`, so it is over every window (they are
-  drawn in z order before it). It dims the screen with a translucent
-  backdrop and lays out on the screen's grid. While it is open,
-  `GUI_IsCursorOverOverlayOrModal()` is true but while the modal draws, so
-  all that yields to an overlay (controls, window move, focus, z order,
-  resize, the wheel, dock edges) yields to the modal; its own controls take
-  the mouse.
-  Opening it drops the keyboard focus and closes an overlay opened under it.
-  The modal follows the overlay's structure: an overlay of its own
-  (`GUI_Temp.modal`) opened for an owner (`GUI_ModalOpenFor`,
-  `GUI_ModalOpenedBy`), closed by `GUI_EndModal(close)` as `GUI_EndOverlay`
-  closes a dropdown, or by `GUI_EndDraw` when its owner was not drawn. A
-  dropdown in the modal uses the dropdown overlay as anywhere else;
-  `GUI_EndDraw` draws it over the modal.
+- Scope: additive `GUI_Modal(owner, contents)`, a wrapper on the overlay
+  as `GUI_ButtonMenu` (the user's design): the overlay holds several open
+  at once (`GUI_Temp.overlays`, one owner each, drawn in order), with
+  `overlay_modal` under `overlay_button_menu`, so a dropdown in the modal
+  is over it; `GUI_EndOverlay` takes `close_on_click` (the modal: false,
+  its contents close it). The application opens it with
+  `GUI_OverlayOpenFor` in the `if` of a control and calls `GUI_Modal` after
+  `GUI_UpdateAndDrawWindows`, so it is over every window; it dims the
+  screen with a translucent backdrop, and its final shape (the screen)
+  blocks everything that already yields to an overlay (controls, window
+  move, focus, z order, resize, the wheel, dock edges).
 - Accept: a click, the wheel or a key under an open modal reach nothing
   but the modal; windows do not move, focus nor scroll under it; a
   dropdown in the modal opens over it and picks an item.

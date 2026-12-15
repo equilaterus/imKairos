@@ -49,7 +49,7 @@ static void ScrollMenuContents(void)
     // so the window's workspace does not cut it
     GUI_Button(GUI_MakeBox(GUI_GridAt(0, 0)), GUI_MenuItemGetSelected(&scroll_menu_items)->label, NULL);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &scroll_menu_items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 static void InputWindowContents(GUI_Window *window)
@@ -74,7 +74,7 @@ static void InputWindowContents(GUI_Window *window)
 #define BUTTONS_WINDOW_ID 3
 static int buttons_pressed = 0;
 
-static int demo_modal;     // The modal's owner (GUI_ModalOpenFor)
+static int demo_modal;     // The modal's owner (GUI_Modal)
 
 static void ButtonsWindowContents(GUI_Window *window)
 {
@@ -84,7 +84,7 @@ static void ButtonsWindowContents(GUI_Window *window)
     snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
     if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Open modal", NULL))
-        GUI_ModalOpenFor(&demo_modal);
+        GUI_OverlayOpenFor(GUI_CTX.temp->overlay_modal, &demo_modal);
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;
@@ -101,8 +101,8 @@ typedef struct {
 } DemoLook;
 static const DemoLook LOOK = { EGUI_ThemeColor_Gray, EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky };
 
-// A modal over everything (GUI_BeginModal): nothing under it takes the
-// input until Close (GUI_EndModal(true)); its dropdown opens over it
+// A modal over everything (GUI_Modal): nothing under it takes the
+// input until Close; its dropdown opens over it
 static int  modal_menu_owner;
 static int  modal_menu_value = 0;
 static const GUI_MenuItem modal_menu_elements[] = {
@@ -115,26 +115,26 @@ static void ModalMenuContents(void)
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
         GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &modal_menu_items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
-static void DemoModal(void)
+static void DemoModalContents(void)
 {
-    GUI_BeginModal();
-        Rectangle screen = GetScreenRect();
-        Rectangle dialog = { screen.width / 2 - 170, screen.height / 2 - 65, 340, 125 };
-        GUI_DrawShadow(dialog);
-        DrawRectangleRec(dialog, GUI_GetThemeColors(LOOK.windows).bg_color_2);
-        GUI_GridReset(AddRect(dialog, 10, 10, -20, -20));
-        GUI_GridForY(35);
-        GUI_Text(GUI_MakeBox(GUI_GridNextY()), "A modal: the rest waits");
-        // GUI_GridAt, not GUI_GridNextY: the list opens on the rows after
-        // the button (over Close), counted from the grid as it finds it
-        GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &modal_menu_owner,
-            GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
-        GUI_GridNextY();
-        bool close = GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL);
-    GUI_EndModal(close);
+    GUI_SetThemeColors(LOOK.windows);
+    Rectangle screen = GetScreenRect();
+    Rectangle dialog = { screen.width / 2 - 170, screen.height / 2 - 65, 340, 125 };
+    GUI_DrawShadow(dialog);
+    DrawRectangleRec(dialog, GUI_GetThemeColors(LOOK.windows).bg_color_2);
+    GUI_GridReset(AddRect(dialog, 10, 10, -20, -20));
+    GUI_GridForY(35);
+    GUI_Text(GUI_MakeBox(GUI_GridNextY()), "A modal: the rest waits");
+    // GUI_GridAt, not GUI_GridNextY: the list opens on the rows after
+    // the button (over Close), counted from the grid as it finds it
+    GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &modal_menu_owner,
+        GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
+    GUI_GridNextY();
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL))
+        GUI_OverlayClose(GUI_CTX.temp->overlay_modal);
 }
 
 // Window manager: the windows front to back (Order) and the selected one
@@ -184,7 +184,7 @@ static void WindowsMenuContents(void)
             GUI_OpenWindowOpt(GUI_MakeManagerWindow());
             GUI_RestoreWindow(MANAGER_WINDOW_ID);
         }
-    GUI_EndOverlay(AddRect(list, 0, 30, 0, -30));
+    GUI_EndOverlay(AddRect(list, 0, 30, 0, -30), true);
 }
 
 // Inputs to try by hand: focus, caret, typing, Backspace/Delete, capacity
@@ -269,7 +269,7 @@ static void WinMenuContents(void)
     Rectangle final_shape;
     GUI_BeginOverlay(false, true);
     GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &win_menu_items, &final_shape);
-    GUI_EndOverlay(final_shape);
+    GUI_EndOverlay(final_shape, true);
 }
 
 static void WinTabGeneral(void)
@@ -395,7 +395,7 @@ static char editor_text[4096] =
     "void            GUI_DrawOverlay(void);\n"
     "bool            GUI_OverlayOpenedBy(const void* owner_id);\n"
     "EGUI_ThemeColor GUI_OverlayColors(void);\n"
-    "void            GUI_OverlaySetOwnerShape(Rectangle shape);\n"
+    "void            GUI_OverlaySetOwnerShape(GUI_CTX.temp->overlay_button_menu, Rectangle shape);\n"
     "Vector2         GUI_OverlayFitOffset(Rectangle shape);\n"
     "\n"
     "/* Opened for 2 frames at most:\n"
@@ -674,9 +674,7 @@ int main(void)
             DrawRectangleRec((Rectangle){ screen_w - 363, screen_h - BAR_H + 7, 26, 26 }, probe_color);
 
             // Last, over the windows and the bars
-            GUI_ResetStyleDefaults();
-            GUI_SetThemeColors(LOOK.windows);
-            if (GUI_ModalOpenedBy(&demo_modal)) DemoModal();
+            GUI_Modal(&demo_modal, DemoModalContents);
         GUI_EndDraw();
         EndTextureMode();
 

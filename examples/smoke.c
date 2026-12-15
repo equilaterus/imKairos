@@ -133,7 +133,9 @@ static void DemoModalContents(void)
     GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &modal_menu_owner,
         GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
     GUI_GridNextY();
-    if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL))
+    // Close on the right: the last row in two columns
+    GUI_GridForCols(2, 35);
+    if (GUI_Button(GUI_MakeBox(GUI_GridAt(1, 0)), "Close", NULL))
         GUI_OverlayClose(EGUI_Overlay_Modal);
 }
 

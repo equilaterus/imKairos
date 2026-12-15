@@ -159,7 +159,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   `input_focus_owner_gone.c`, `modal_blocks_below.c`.
 - A modal (`GUI_BeginModal` / `GUI_EndModal`, `_overlay.h`), drawn every
   frame while it is open, after the windows: it dims the screen with black
-  at `GUI_MODAL_DIM` alpha and resets the grid to the screen. It does not
+  at `GUI_MODAL_DIM` alpha and resets the grid to the screen;
+  `GUI_EndModal` sets back the caller's style and grid
+  (`modal_restores_style.c`). It does not
   take the overlay slot: `GUI_Temp.modal_open` makes
   `GUI_IsCursorOverOverlayOrModal` true outside its Begin / End, so everything
   that yields to an overlay yields to it (controls, window move, focus,

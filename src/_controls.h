@@ -829,6 +829,27 @@ static void GUI_DrawHighlightedText(char *text, Vector2 position, GUI_Highlight 
     }
 }
 
+// The kept scroll of the input that edits `buffer`; with `create`, a new
+// entry (reusing the oldest) if it has none, else NULL
+static GUI_InputScroll *GUI_InputScrollOf(const char *buffer, bool create)
+{
+    // `create` (the focused input): its entry, or the least recently focused
+    GUI_State       *state  = GUI_CTX.state;
+    GUI_InputScroll *oldest = &state->input_scrolls[0];
+    GUI_InputScroll *entry  = NULL;
+    for (int i = 0; i < GUI_INPUT_SCROLLS && entry == NULL; i++) {
+        if (state->input_scrolls[i].buffer == buffer) entry = &state->input_scrolls[i];
+        else if (state->input_scrolls[i].used < oldest->used) oldest = &state->input_scrolls[i];
+    }
+    if (!create) return entry;
+    if (entry == NULL) {
+        entry   = oldest;
+        *entry  = (GUI_InputScroll){ buffer, 0, 0, 0 };
+    }
+    entry->used = ++state->input_scroll_clock;
+    return entry;
+}
+
 void GUI_DrawInput(
     GUI_Box box, char* buffer, int blink_cursor,
     EGUI_ControlStatus status, bool blink)
@@ -874,6 +895,12 @@ void GUI_DrawInput(
         scroll_x        = GUI_CTX.temp->focus_status.scroll_x;
         scroll_y        = GUI_CTX.temp->focus_status.scroll_y;
         line_top       -= scroll_y;
+    } else if (GUI_InputScrollOf(buffer, false) != NULL) {
+        // Not focused: where it was left, kept inside the text if it shrank
+        GUI_InputScroll *kept   = GUI_InputScrollOf(buffer, false);
+        scroll_x                = kept->scroll_x;
+        scroll_y                = GUI_InputScrollY(shape, buffer, 0, kept->scroll_y, false, font);
+        line_top               -= scroll_y;
     }
 
     GUI_BeginInnerControlScissor(shape, border, scale);
@@ -1020,10 +1047,12 @@ void GUI_Input(
         }
         last_buffer = buffer;
 
-        // Only a focused input was drawn with scroll
+        // An input that was not focused takes back its kept scroll: the
+        // click lands on the text drawn under it
         if (!was_focused) {
-            focus_status->scroll_x = 0;
-            focus_status->scroll_y = 0;
+            GUI_InputScroll *kept   = GUI_InputScrollOf(buffer, false);
+            focus_status->scroll_x  = kept != NULL ? kept->scroll_x : 0;
+            focus_status->scroll_y  = kept != NULL ? GUI_InputScrollY(shape, buffer, 0, kept->scroll_y, false, font) : 0;
         }
         blink_cursor    = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, focus_status->scroll_y, font);
 
@@ -1242,6 +1271,10 @@ void GUI_Input(
         float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_SCROLL_SPEED, changed || just_focused, font) : 0.0f;
+        // Kept for when the focus moves away
+        GUI_InputScroll *kept   = GUI_InputScrollOf(buffer, true);
+        kept->scroll_x          = focus_status->scroll_x;
+        kept->scroll_y          = focus_status->scroll_y;
 
         // Show the caret right after it moves
         if (moved) {

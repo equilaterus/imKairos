@@ -1,6 +1,6 @@
 # Task 21 — Engine settings from a `.ini`
 
-Status: in progress (2/5 done)
+Status: in progress (3/5 done)
 
 At the user's request, next after 07-E (numbered after 20 so that the other
 tasks keep their numbers). The GUI's settings are compile-time defines today
@@ -83,7 +83,8 @@ Status: done (#98, `tests/ini_parse.c`, `tests/ini_write.c`)
 
 ## Subtask 21-B — Load the settings file
 
-Status: pending
+Status: done (pull request of branch `settings-file`, `tests/settings_ini.c`;
+`examples/gui.ini`, read by the smoke demo)
 
 - Depends on: 21-A, 07-E (`GUI_DOCKED_BEHIND`).
 - Scope: `GUI_LoadSettings(GUI_Setup *setup, const char *path)` reads the

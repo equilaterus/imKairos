@@ -5,7 +5,7 @@ Status: in progress (1/4 done; low priority: internal cleanup)
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
 scrolls that already exist, without touching them. Until these subtasks,
-three implementations draw their own scrollbar:
+four implementations draw their own scrollbar:
 
 - windows: `GUI_Window.scroll_offset` and `content_height`, wheel in
   `GUI_AfterWindowContents`, scrollbar in `GUI_DrawWindow`;

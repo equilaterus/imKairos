@@ -62,15 +62,26 @@ Status: done
 
 ## Subtask 05-C — Modal layer
 
-Status: pending
+Status: in progress (pull request of branch `modal-layer`)
 
 - Note: `simpler` (an application on the library) blocks what is under its
   dialogs by moving the GUI cursor off the screen and emptying `z_index`
   while it draws them; a modal layer replaces both.
 - Depends on: 05-A.
-- Scope: additive `GUI_BeginModal` / `GUI_EndModal`: while a modal is open,
-  nothing under it (windows, controls outside them) takes the mouse, the
-  wheel or the keyboard; its own controls and dropdowns work.
+- Scope: additive `GUI_BeginModal` / `GUI_EndModal`, a full-screen modal
+  on the overlay's blocking (the user's design): the application draws it
+  after `GUI_UpdateAndDrawWindows`, so it is over every window (they are
+  drawn in z order before it). It dims the screen with a translucent
+  backdrop and lays out on the screen's grid. While it is open,
+  `GUI_IsCursorOverOverlay()` is true but while the modal draws, so all that
+  yields to an overlay (controls, window move, focus, z order, resize, the
+  wheel, dock edges) yields to the modal; its own controls take the mouse.
+  Opening it drops the keyboard focus and closes an overlay opened under it.
+  A dropdown in the modal uses the one overlay slot as anywhere else;
+  `GUI_EndDraw` draws it over the modal. The modal does not take the slot:
+  it keeps whether it is open in `GUI_Temp`, and closes when the
+  application stops drawing it.
 - Accept: a click, the wheel or a key under an open modal reach nothing
-  but the modal; windows do not move, focus nor scroll under it.
+  but the modal; windows do not move, focus nor scroll under it; a
+  dropdown in the modal opens over it and picks an item.
 - Verify: `modal_blocks_below.c`, `modal_dropdown.c`, and the smoke demo.

@@ -1,6 +1,6 @@
 # Task 07 — Docking
 
-Status: in progress (1/7 done)
+Status: in progress (2/7 done)
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
@@ -34,8 +34,16 @@ buttons of `examples/smoke.c`)
 
 ## Subtask 07-B — Drag-and-drop docking
 
-Status: pending
+Status: done (#82, at the user's request in the same pull request as 07-A;
+`tests/window_dock.c`)
 
+- Done: `GUI_GetDockSlotTarget` (40% of the slot, at most 260×160 at scale
+  1), `GUI_GetDockTargetAt` (-1 with Shift held), `GUI_DockDrop` (called by
+  the window when a title drag ends) and `GUI_DrawDockPreview` (drawn by
+  `GUI_UpdateAndDrawWindows` over the windows while a title is dragged: slot
+  outlines and targets in sky blue, the hovered target stronger).
+  `GUI_Temp.dock_left_slot` keeps the slot the dragged window left, which a
+  swapped window takes.
 - Depends on: 07-A.
 - Scope: as in `simpler`: while a window is dragged, draw the slots and a
   small target in the middle of each (at most 260×160 px); a drop on a

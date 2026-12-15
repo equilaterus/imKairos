@@ -4,6 +4,9 @@
 // fewer slots floats the windows of the missing ones; GUI_DockWindows fills
 // the free slots front window first; dragging a docked window's title floats
 // it again with its floating size, under the mouse.
+// Drag and drop (07-B): while a title is dragged the slots are drawn; a drop
+// on a slot's target docks the window, on a taken slot the windows swap (or
+// the other floats), elsewhere or with Shift held the window floats.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -42,6 +45,29 @@ static void Frame(void)
         ClearBackground(BLACK);
     EndDrawing();
     TEST_EndFrame();
+}
+
+// Drags `window` by its title and drops it at `to`; `during` gets the GUI
+// buffer while the mouse is still down at `to`
+static void DragTitle(GUI_Window *window, Vector2 to, Image *during)
+{
+    GUI_SetWindowZ(window->id, 0);
+    Frame();
+    Rectangle title = GUI_GetWindowTitle(window->shape);
+    Vector2 grab    = { title.x + 30, title.y + title.height / 2 };
+    TEST_Click(grab);                                                   Frame();
+    TEST_Drag((Vector2){ (grab.x + to.x) / 2, (grab.y + to.y) / 2 });   Frame();
+    TEST_Drag(to);                                                      Frame();
+    if (during != NULL) *during = LoadImageFromTexture(gui_state.buffer.texture);
+    TEST_Release();                                                     Frame();
+    Frame();    // A docked window takes its slot's shape from the frame after the drop
+}
+
+// A pixel of the GUI buffer is drawn (the frames clear it black)
+static bool Drawn(Image image, Vector2 p)
+{
+    Color c = GetImageColor(image, (int)p.x, image.height - 1 - (int)p.y);     // Render textures are upside down
+    return c.r != 0 || c.g != 0 || c.b != 0;
 }
 
 static bool SameRect(Rectangle a, Rectangle b)
@@ -131,13 +157,56 @@ int main(void)
     Frame();
     Rectangle title = GUI_GetWindowTitle(b->shape);
     Vector2 grab    = { title.x + 20, title.y + title.height / 2 };
+    TEST_HoldKey(KEY_LEFT_SHIFT);       // Not docked again on release (07-B)
     TEST_Click(grab);                                                   Frame();
     TEST_Drag((Vector2){ grab.x + 200, grab.y + 60 });                 Frame();
     TEST_Drag((Vector2){ grab.x + 210, grab.y + 60 });                 Frame();
     TEST_Release();                                                     Frame();
+    TEST_ReleaseKeys();
     TEST_Expect("dragged: undocked", !b->docked && GUI_GetDockedWindow(0) == 0);
     TEST_Expect("dragged: floating size", b->shape.width == shape_b.width && b->shape.height == shape_b.height);
     TEST_Expect("dragged: under the mouse", CheckCollisionPointRec((Vector2){ grab.x + 210, grab.y + 60 }, GUI_GetWindowTitle(b->shape)));
+
+    // Drag and drop in two columns; every window floating first
+    GUI_UndockWindow(WIN_A); GUI_UndockWindow(WIN_B); GUI_UndockWindow(WIN_C);
+    GUI_SetDockLayout(EGUI_DockLayout_TwoColumns);
+    Frame();
+    Vector2 left_target     = { 200, 225 };     // Middle of each column
+    Vector2 right_target    = { 600, 225 };
+    Vector2 right_outline   = { 797, 300 };     // The right slot's outline, 2 px inside it, where no window is
+    TEST_Expect("targets in the middle of the slots",
+        GUI_GetDockTargetAt(left_target, limits) == 0 && GUI_GetDockTargetAt(right_target, limits) == 1 &&
+        GUI_GetDockTargetAt((Vector2){ 20, 60 }, limits) == -1);
+
+    Image during;
+    DragTitle(a, left_target, &during);
+    TEST_Expect("dragging: the slots are drawn", Drawn(during, right_outline));
+    UnloadImage(during);
+    Image after = LoadImageFromTexture(gui_state.buffer.texture);
+    TEST_Expect("dropped: no slots drawn", !Drawn(after, right_outline));
+    UnloadImage(after);
+    TEST_Expect("drop on a target docks", a->docked && a->dock_slot == 0 && SameRect(a->shape, left));
+
+    // B was floating: dropped on A's slot, A floats
+    DragTitle(b, left_target, NULL);
+    TEST_Expect("drop on a taken slot: B docked", b->docked && b->dock_slot == 0);
+    TEST_Expect("drop on a taken slot: A floats", !a->docked);
+
+    // A docked on the left dragged onto B's slot: they swap
+    GUI_DockWindow(WIN_B, 1);
+    GUI_DockWindow(WIN_A, 0);
+    Frame();
+    DragTitle(a, right_target, NULL);
+    TEST_Expect("swap: A right", a->docked && a->dock_slot == 1 && SameRect(a->shape, right));
+    TEST_Expect("swap: B left", b->docked && b->dock_slot == 0 && SameRect(b->shape, left));
+
+    // Outside every target, or with Shift held, the window floats
+    DragTitle(c, (Vector2){ 60, 60 }, NULL);
+    TEST_Expect("drop outside the targets: floats", !c->docked);
+    TEST_HoldKey(KEY_LEFT_SHIFT);
+    DragTitle(c, left_target, NULL);
+    TEST_ReleaseKeys();
+    TEST_Expect("Shift: floats", !c->docked && GUI_GetDockedWindow(0) == WIN_B);
 
     // A closed window frees its slot
     GUI_RemoveWindow(WIN_A);

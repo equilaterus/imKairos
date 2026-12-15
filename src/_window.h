@@ -355,6 +355,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     if (is_z_priority) {
         bool is_mouse_down = IsMouseButtonDown(MOUSE_BUTTON_LEFT);
         if (is_mouse_down == false) {
+            // A drop on a slot's target docks the window (_dock.h)
+            if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving)
+                GUI_DockDrop(window->id, mouse, limits);
             GUI_CTX.temp->window_current_action = EGUI_WindowAction_None;
         } else {
             // Movement
@@ -362,6 +365,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
             // mouse at the same fraction of its title
             if (GUI_CTX.temp->window_current_action == EGUI_WindowAction_Moving && window->docked) {
                 float fraction  = (mouse.x - window->shape.x) / window->shape.width;
+                GUI_CTX.temp->dock_left_slot = window->dock_slot;
                 GUI_UndockWindow(window->id);
                 window->shape.x = mouse.x - fraction * window->shape.width;
                 window->shape.y = mouse.y - shape_title.height / 2;
@@ -555,6 +559,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             GUI_AfterWindowContents(window);
         }
     }
+    GUI_DrawDockPreview(limits);
 }
 // < END WINDOW RUNTIME
 

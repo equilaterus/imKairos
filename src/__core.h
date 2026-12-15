@@ -538,6 +538,8 @@ typedef struct {
     int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
     // Feedback inspector
     GUI_InspectorTemp   inspector;
+    // Docking: the slot the dragged window left (it takes a swapped window), -1
+    int                 dock_left_slot;
 } GUI_Temp;
 
 typedef struct {

@@ -16,6 +16,10 @@ int                     GUI_GetDockedWindow(int slot);
 bool                    GUI_DockWindow(int id, int slot);
 void                    GUI_UndockWindow(int id);
 int                     GUI_DockWindows(void);
+Rectangle               GUI_GetDockSlotTarget(Rectangle slot_shape);
+int                     GUI_GetDockTargetAt(Vector2 point, Rectangle limits);
+void                    GUI_DockDrop(int id, Vector2 point, Rectangle limits);
+void                    GUI_DrawDockPreview(Rectangle limits);
 
 
 // > IMPLEMENTATION
@@ -134,6 +138,61 @@ int GUI_DockWindows(void)
         docked++;
     }
     return docked;
+}
+
+// > DRAG AND DROP
+// Target of a slot: the area in its middle where a dropped window docks, so
+// that ordinary moves never dock (as `simpler`: 40% of the slot, at most
+// 260x160)
+Rectangle GUI_GetDockSlotTarget(Rectangle slot_shape)
+{
+    float scale = GUI_CTX.state->scale;
+    float w     = SnapFloat(FloatMin(slot_shape.width * 0.4f, 260 * scale));
+    float h     = SnapFloat(FloatMin(slot_shape.height * 0.4f, 160 * scale));
+    return (Rectangle){ SnapFloat(slot_shape.x + (slot_shape.width - w) / 2), SnapFloat(slot_shape.y + (slot_shape.height - h) / 2), w, h };
+}
+
+// Slot whose target is under `point`; -1 if none, or while Shift is held
+// (moves without docking)
+int GUI_GetDockTargetAt(Vector2 point, Rectangle limits)
+{
+    if (IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT)) return -1;
+    int slot_count = GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count;
+    for (int slot = 0; slot < slot_count; slot++) {
+        if (CheckCollisionPointRec(point, GUI_GetDockSlotTarget(GUI_GetDockSlotShape(slot, limits)))) return slot;
+    }
+    return -1;
+}
+
+// Window `id`, dragged by its title, dropped at `point`: on a target it docks
+// there; a window already in that slot takes the slot the dragged one left,
+// or floats. Elsewhere it stays floating.
+void GUI_DockDrop(int id, Vector2 point, Rectangle limits)
+{
+    int left    = GUI_CTX.temp->dock_left_slot;
+    int slot    = GUI_GetDockTargetAt(point, limits);
+    GUI_CTX.temp->dock_left_slot = -1;
+    if (slot < 0) return;
+    int other   = GUI_GetDockedWindow(slot);
+    GUI_DockWindow(id, slot);
+    if (other != 0 && other != id && left >= 0) GUI_DockWindow(other, left);
+}
+
+// While a window is dragged by its title: the slots and their targets, the
+// target under the mouse highlighted. Changes no window.
+void GUI_DrawDockPreview(Rectangle limits)
+{
+    if (GUI_CTX.temp->window_current_action != EGUI_WindowAction_Moving) return;
+    float px        = SnapFloat(FloatMax(1, GUI_CTX.state->scale));
+    int slot_count  = GUI_GetDockLayout(GUI_CTX.state->dock_layout)->slot_count;
+    int hovered     = GUI_GetDockTargetAt(GUI_CTX.temp->cursor_current, limits);
+    for (int slot = 0; slot < slot_count; slot++) {
+        Rectangle shape     = GUI_GetDockSlotShape(slot, limits);
+        Rectangle target    = GUI_GetDockSlotTarget(shape);
+        DrawRectangleLinesEx(AddRect(shape, px * 2, px * 2, -px * 4, -px * 4), px, ColorAlpha(SKYBLUE, 0.5f));
+        DrawRectangleRec(target, ColorAlpha(SKYBLUE, slot == hovered ? 0.35f : 0.18f));
+        if (slot == hovered) DrawRectangleLinesEx(target, px * 3, SKYBLUE);
+    }
 }
 
 #endif

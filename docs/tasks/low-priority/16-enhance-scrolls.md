@@ -1,6 +1,6 @@
 # Task 16 — Enhance scrolls
 
-Status: pending (low priority: internal cleanup)
+Status: in progress (1/3 done; low priority: internal cleanup)
 
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
@@ -40,3 +40,20 @@ Status: pending
 - Accept: one scrollbar drawing for windows, regions and the input.
 - Verify: the multiline scroll tests pass unchanged; the scrollbar looks
   the same in the three places.
+
+## Subtask 16-C — Keep each input's scroll without focus
+
+Status: done (#PR, at the user's request before 05; `tests/input_scroll_kept.c`,
+`tests/window_scroll_focus.c`)
+
+- Added at the user's request: changing the focused window sent the Editor
+  (a multiline input) back to the top. An input's scroll lived only in
+  `GUI_FocusStatus`, so an input without focus was drawn unscrolled.
+- Done: `GUI_State.input_scrolls` keeps the scroll of up to
+  `GUI_INPUT_SCROLLS` inputs by text buffer (the oldest entry is reused).
+  The focused input saves its scroll there every frame; without focus,
+  `GUI_DrawInput` draws it where it was left (kept inside its text); when it
+  gets the focus again it takes that scroll back, so the click lands on the
+  text drawn under the mouse.
+- Windows already kept their scroll on a focus change
+  (`tests/window_scroll_focus.c` checks it).

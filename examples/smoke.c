@@ -122,19 +122,18 @@ static void DemoModalContents(void)
 {
     GUI_SetThemeColors(LOOK.windows);
     Rectangle screen = GetScreenRect();
-    Rectangle dialog = { screen.width / 2 - 170, screen.height / 2 - 65, 340, 125 };
+    Rectangle dialog = { screen.width / 2 - 170, screen.height / 2 - 45, 340, 90 };
     GUI_DrawShadow(dialog);
     DrawRectangleRec(dialog, GUI_GetThemeColors(LOOK.windows).bg_color_2);
     GUI_GridReset(AddRect(dialog, 10, 10, -20, -20));
     GUI_GridForY(35);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), "A modal: the rest waits");
-    // GUI_GridAt, not GUI_GridNextY: the list opens on the rows after
-    // the button (over Close), counted from the grid as it finds it
+    // One row in two columns: the dropdown on the left, Close on the right.
+    // GUI_GridAt, not GUI_GridNextX: the list opens on the rows after the
+    // button, counted from the grid as it finds it
+    GUI_GridForCols(2, 35);
     GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &modal_menu_owner,
         GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
-    GUI_GridNextY();
-    // Close on the right: the last row in two columns
-    GUI_GridForCols(2, 35);
     if (GUI_Button(GUI_MakeBox(GUI_GridAt(1, 0)), "Close", NULL))
         GUI_ModalClose();
 }

@@ -4,6 +4,7 @@
  #define IMPLEMENT_ALL
  #include "global.h"
 #endif
+#include <stdint.h>
 
 
 #define GUI_MAX_TRAIL       30
@@ -362,6 +363,106 @@ typedef enum {
 // < END SUBMODULE: HIGHLIGHT
 
 // > TYPES
+//   SUBMODULE: DOCUMENT
+#define GUI_DOC_PATH_MAX    4096
+#define GUI_DOC_MAX_BYTES   (16 * 1024 * 1024)
+#define GUI_DOC_TAB_WIDTH   4
+#define GUI_DOC_UNDO_MAX    512
+#define GUI_DOC_COALESCE_S  1.0     // Typing within this many seconds is one undo step
+#define GUI_DOC_POLL_S      1.0     // GUI_FileEditor checks the disk this often
+#define GUI_DOC_FIND_MAX    256
+
+// One change, for undo: `removed` was replaced by `inserted` at `pos`
+typedef struct {
+    size_t          pos;
+    char            *removed;
+    size_t          removed_length;
+    char            *inserted;
+    size_t          inserted_length;
+    size_t          cursor_before;
+    size_t          anchor_before;
+    double          time;
+} GUI_DocEdit;
+
+typedef enum {
+    EGUI_DocMove_Left,
+    EGUI_DocMove_Right,
+    EGUI_DocMove_Up,
+    EGUI_DocMove_Down,
+    EGUI_DocMove_WordLeft,
+    EGUI_DocMove_WordRight,
+    EGUI_DocMove_LineStart,         // First non-blank, then column 0
+    EGUI_DocMove_LineEnd,
+    EGUI_DocMove_DocStart,
+    EGUI_DocMove_DocEnd,
+} EGUI_DocMove;
+
+// What GUI_DocPollDisk found
+typedef enum {
+    EGUI_DocDisk_Same,              // Nothing new on disk
+    EGUI_DocDisk_Reloaded,          // Changed and the document was clean: reloaded
+    EGUI_DocDisk_Conflict,          // Changed while the document has unsaved changes
+    EGUI_DocDisk_Deleted,           // The file is gone
+} EGUI_DocDisk;
+
+// What the mouse drags in a GUI_FileEditor
+typedef enum {
+    EGUI_DocDrag_None,
+    EGUI_DocDrag_Text,
+    EGUI_DocDrag_VBar,
+    EGUI_DocDrag_HBar,
+} EGUI_DocDrag;
+
+// The text of one file being edited (_document.h), owned by the caller.
+// GUI_DocOpen fills it, GUI_DocClose frees it.
+typedef struct {
+    char            path[GUI_DOC_PATH_MAX];
+    char            *text;                  // UTF-8, ends with a NUL
+    size_t          length;
+    size_t          capacity;
+    size_t          *lines;                 // Offset where each line starts
+    int             line_count;
+    int             line_capacity;
+    size_t          cursor;                 // The selection runs from `anchor` to `cursor`
+    size_t          anchor;
+    int             goal_column;            // Column Up/Down keep, -1 if none
+    EGUI_Lang       lang;
+    bool            crlf;                   // Saved with \r\n
+    bool            use_tabs;               // Tab inserts \t (Makefiles, tab-indented files)
+    // Undo
+    GUI_DocEdit     undo[GUI_DOC_UNDO_MAX];
+    int             undo_count;
+    GUI_DocEdit     redo[GUI_DOC_UNDO_MAX];
+    int             redo_count;
+    bool            coalesce;               // The next typed character joins the last edit
+    // Saved text and disk
+    uint64_t        saved_hash;
+    bool            dirty;                  // Differs from the saved text
+    uint64_t        version;                // Changes on every edit (caches)
+    long            disk_time;              // Modification time of the file (GetFileModTime)
+    int             disk_size;
+    uint64_t        disk_hash;              // Hash of the file's text as last read or written
+    double          disk_polled;            // GetTime() of the last check (GUI_FileEditor)
+    bool            conflict;               // Disk changed while dirty
+    bool            missing;                // Deleted on disk
+    // Syntax state at the start of each line (GUI_DocSyntaxState)
+    unsigned char   *line_state;
+    uint64_t        line_state_version;
+    // View (GUI_FileEditor), kept with the document
+    float           scroll_x;
+    float           scroll_y;
+    bool            ensure_visible;         // Scroll to the caret next frame
+    double          blink;                  // GetTime() of the last caret move: steady while typing
+    EGUI_DocDrag    drag;
+    int             max_columns;            // Widest line, for the horizontal scroll
+    uint64_t        max_columns_version;
+    char            find[GUI_DOC_FIND_MAX]; // F3 finds it; its matches are drawn while show_matches
+    bool            find_case;
+    bool            show_matches;
+} GUI_Document;
+// < END SUBMODULE: DOCUMENT
+
+// > TYPES
 //   SUBMODULE: WINDOW
 #define MAX_WINDOW_TITLE 16
 
@@ -651,6 +752,8 @@ bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
 bool            GUI_IsCursorOverOverlay(void);
 bool            GUI_IsDoubleClick(void);
+bool            GUI_IsFocused(const void *owner);
+void            GUI_SetFocus(void *owner);
 // > FRAME PIPELINE
 void            GUI_BeginDraw(EGUI_Cursor cursor_style);
 void            GUI_ResetStyleDefaults(void);

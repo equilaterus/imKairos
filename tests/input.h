@@ -16,6 +16,8 @@ typedef struct {
     int     char_next;
     int     keys[8];            // Keys pressed this frame
     int     key_count;
+    int     keys_repeat[8];     // Keys that repeat this frame (held down)
+    int     key_repeat_count;
     int     keys_held[8];       // Keys held across frames, until TEST_ReleaseKeys
     int     key_held_count;
     char    clipboard[64];      // Replaces the system clipboard
@@ -79,6 +81,15 @@ bool __wrap_IsKeyPressed(int key)
     return false;
 }
 
+// Keys held repeat: the keys repeated this frame (TEST_KeyRepeat)
+bool __wrap_IsKeyPressedRepeat(int key)
+{
+    for (int i = 0; i < TEST_IN.key_repeat_count; i++) {
+        if (TEST_IN.keys_repeat[i] == key) return true;
+    }
+    return false;
+}
+
 bool __wrap_IsKeyDown(int key)
 {
     for (int i = 0; i < TEST_IN.key_held_count; i++) {
@@ -107,6 +118,7 @@ void TEST_EndFrame(void)
     TEST_IN.char_count      = 0;
     TEST_IN.char_next       = 0;
     TEST_IN.key_count       = 0;
+    TEST_IN.key_repeat_count = 0;
     TEST_IN.wheel           = 0.0f;
     TEST_CLOCK             += TEST_FRAME_TIME;
 }
@@ -147,6 +159,12 @@ void TEST_TypeCodepoint(int codepoint)
 void TEST_Key(int key)
 {
     if (TEST_IN.key_count < 8) TEST_IN.keys[TEST_IN.key_count++] = key;
+}
+
+// Repeats `key` this frame, as raylib does for a key held down
+void TEST_KeyRepeat(int key)
+{
+    if (TEST_IN.key_repeat_count < 8) TEST_IN.keys_repeat[TEST_IN.key_repeat_count++] = key;
 }
 
 // Holds `key` (for example Shift) until TEST_ReleaseKeys.

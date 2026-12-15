@@ -40,7 +40,7 @@ Without gamescope, or with `TEST_VISIBLE=1`, the window is shown.
 
 raylib cannot inject typed characters, so the script links each test with
 `-Wl,--wrap=` for the raylib input functions the GUI calls (mouse position,
-wheel, buttons, `GetCharPressed`, `IsKeyPressed`). `tests/input.h` defines the
+wheel, buttons, `GetCharPressed`, `IsKeyPressed`, `IsKeyPressedRepeat`). `tests/input.h` defines the
 replacements: the GUI code, raylib window and rendering stay real, but each
 frame reads only the input that the test sets. Moving the real mouse during a
 run does not affect it.

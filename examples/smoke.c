@@ -381,20 +381,103 @@ static GUI_WindowOpt EditorWindowOpt(void)
     return opt;
 }
 
+// A file editor (GUI_FileEditor) of a copy of this file, tmp/smoke-copy.c:
+// Save, Undo, Redo, a find bar, and a banner when it changes on disk
+#define FILE_WINDOW_ID 9
+#define FILE_PATH "tmp/smoke-copy.c"
+static GUI_Document file_doc;
+static char         file_status[160];
+
+static void FileWindowContents(GUI_Window *window)
+{
+    (void)window;
+    char error[128];
+    if (file_doc.text == NULL) {
+        GUI_GridForY(30);
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), "Cannot open " FILE_PATH);
+        return;
+    }
+    GUI_GridForCols(8, 30);
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Save", NULL)) {
+        if (GUI_DocSave(&file_doc, error, sizeof(error))) snprintf(file_status, sizeof(file_status), "Saved");
+        else snprintf(file_status, sizeof(file_status), "%s", error);
+    }
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Undo", NULL)) {
+        GUI_DocUndo(&file_doc);
+        file_doc.ensure_visible = true;
+    }
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Redo", NULL)) {
+        GUI_DocRedo(&file_doc);
+        file_doc.ensure_visible = true;
+    }
+    GUI_Text(GUI_MakeBox(GUI_GridNextXn(5)), TextFormat("%s%s  Ln %d, Col %d  %s  %s", GetFileName(file_doc.path),
+        file_doc.dirty ? " *" : "", GUI_DocLineOf(&file_doc, file_doc.cursor) + 1,
+        GUI_DocColumnOf(&file_doc, file_doc.cursor) + 1, GUI_LangName(file_doc.lang), file_status));
+
+    // Find: Enter or Next finds the next match, F3 in the editor too
+    GUI_GridForCols(8, 30);
+    GUI_Text(GUI_MakeBox(GUI_GridNextX()), "Find:");
+    GUI_Input(GUI_MakeBox(GUI_GridNextXn(3)), file_doc.find, file_doc.find, sizeof(file_doc.find), EGUI_Input_Text);
+    bool find_enter = GUI_IsFocused(file_doc.find) && IsKeyEnterPressed();
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Prev", NULL))
+        file_doc.ensure_visible = GUI_DocFind(&file_doc, file_doc.find, false, file_doc.find_case);
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Next", NULL) || find_enter)
+        file_doc.ensure_visible = GUI_DocFind(&file_doc, file_doc.find, true, file_doc.find_case);
+    GUI_Check(GUI_MakeBox(GUI_GridNextX()), &file_doc.find_case, "Aa", "aa");
+    GUI_Text(GUI_MakeBox(GUI_GridNextX()), TextFormat("%d found", GUI_DocCountMatches(&file_doc, file_doc.find, file_doc.find_case)));
+    file_doc.show_matches = file_doc.find[0] != '\0';
+
+    // Changes on disk: the caller tells the user and settles a conflict
+    if (file_doc.conflict) {
+        GUI_GridForCols(4, 30);
+        GUI_Text(GUI_MakeBoxColor(GUI_GridNextXn(2), EGUI_ThemeColor_Red), "Changed on disk, unsaved changes here");
+        if (GUI_Button(GUI_MakeBoxColor(GUI_GridNextX(), EGUI_ThemeColor_Red), "Reload disk", NULL))
+            GUI_DocReload(&file_doc);
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextX()), "Keep mine", NULL))
+            GUI_DocKeepMine(&file_doc);
+    } else if (file_doc.missing) {
+        GUI_GridForY(30);
+        GUI_Text(GUI_MakeBoxColor(GUI_GridNextY(), EGUI_ThemeColor_Red), "Deleted on disk: Save writes it again");
+    }
+
+    GUI_GridForXY(0, 0, 0);
+    GUI_Box box     = GUI_MakeBox(GUI_GridNextY());
+    box.opt.font    = EGUI_Font_Default;    // Unifont: monospaced
+    EGUI_DocDisk disk = GUI_FileEditor(box, &file_doc);
+    if (disk == EGUI_DocDisk_Reloaded)  snprintf(file_status, sizeof(file_status), "Reloaded from disk");
+    if (disk == EGUI_DocDisk_Deleted)   snprintf(file_status, sizeof(file_status), "Deleted on disk");
+    // Ctrl+S saves while the editor has the focus
+    bool ctrl = IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL);
+    if (GUI_IsFocused(&file_doc) && ctrl && IsKeyPressed(KEY_S)) {
+        if (GUI_DocSave(&file_doc, error, sizeof(error))) snprintf(file_status, sizeof(file_status), "Saved");
+        else snprintf(file_status, sizeof(file_status), "%s", error);
+    }
+}
+
+static GUI_WindowOpt FileWindowOpt(void)
+{
+    GUI_WindowOpt opt   = GUI_MakeWindowOpt(FILE_WINDOW_ID, FileWindowContents);
+    opt.title           = "File";
+    opt.colors          = EGUI_ThemeColor_KairosEditor;
+    opt.focused_face    = false;
+    opt.shape           = (Rectangle){ 5, BAR_H, 640, 420 };
+    return opt;
+}
+
 // Places the demo's windows side by side in `area`, rows from the top left,
 // each where it first fits without covering the others (cascaded if none
 // fits)
 static void ArrangeWindows(Rectangle area)
 {
-    const int ids[]     = { EDITOR_WINDOW_ID, INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
+    const int ids[]     = { FILE_WINDOW_ID, EDITOR_WINDOW_ID, INPUTS_WINDOW_ID, THEMES_WINDOW_ID, TABS_WINDOW_ID, BUTTONS_WINDOW_ID, INPUT_WINDOW_ID };
     const float gap     = 10;
-    Rectangle placed[6];
+    Rectangle placed[7];
     int count           = 0;
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
         GUI_Window *window = GUI_GetWindow(ids[i]);
         if (window == NULL) continue;
         // Candidates: the area's corner, right of and under every placed window
-        Vector2 spots[1 + 2 * 6] = { { area.x + gap, area.y + gap } };
+        Vector2 spots[1 + 2 * 7] = { { area.x + gap, area.y + gap } };
         int spot_count = 1;
         for (int j = 0; j < count; j++) {
             spots[spot_count++] = (Vector2){ placed[j].x + placed[j].width + gap, placed[j].y };
@@ -466,6 +549,13 @@ int main(void)
     GUI_OpenWindowOpt(ButtonsWindowOpt());
     GUI_OpenWindowOpt(ThemesWindowOpt());
     GUI_OpenWindowOpt(EditorWindowOpt());
+    // The file editor edits a copy of this file
+    char *source = LoadFileText("examples/smoke.c");
+    char error[128];
+    MakeDirectory("tmp");
+    if (source != NULL && SaveFileText(FILE_PATH, source)) GUI_DocOpen(&file_doc, FILE_PATH, error, sizeof(error));
+    UnloadFileText(source);
+    GUI_OpenWindowOpt(FileWindowOpt());
     bool clicked        = false;    // The first click: the windows stay where the user leaves them
     double splash_start = GetTime();
 
@@ -566,6 +656,7 @@ int main(void)
 
     UnloadTexture(splash_texture);
     UnloadTexture(wallpaper);
+    if (file_doc.text != NULL) GUI_DocClose(&file_doc);
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);
     CloseWindow();

@@ -66,7 +66,7 @@ Status: pending
 
 ## Subtask 07-D — Custom layouts
 
-Status: in progress (pull request of branch `dock-grid`)
+Status: done (#93, `tests/window_dock_custom.c`; the smoke demo's Editor layout)
 
 - Depends on: 07-A.
 - Scope: layouts given by the application, besides the built-in ones

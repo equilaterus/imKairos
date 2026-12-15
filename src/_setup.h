@@ -25,6 +25,8 @@ void                GUI_SetFont(EGUI_Font font);
 // > THEME
 GUI_ThemeColors     GUI_LoadThemeColorsDefault(EGUI_ThemeColor color);
 GUI_ThemeColors     GUI_MakeThemeColors(Color tx_color_0, Color tx_color_1, Color bg_color_0, Color bg_color_1, Color bg_color_2, Color bg_color_3);
+// Behind selected text (inputs, GUI_FileEditor): the text color, translucent
+Color               GUI_SelectionColor(GUI_ThemeColors colors);
 Color               GUI_GenerateThemeColor(float hue, float intensity);
 GUI_ThemeColors     GUI_GenerateThemeColors(float hue);
 GUI_Theme           GUI_GenerateTheme(void);
@@ -408,6 +410,12 @@ GUI_ThemeColors GUI_MakeThemeColors(Color tx_color_0, Color tx_color_1,
         .bg_color_3 = bg_color_3
     };
     return colors;
+}
+
+// The text color at 25%: seen on any theme's background, under its text
+Color GUI_SelectionColor(GUI_ThemeColors colors)
+{
+    return ColorAlpha(colors.tx_color_0, 0.25f);
 }
 
 // Generates a color with a specified hue and interpolated saturation and value.

@@ -184,8 +184,7 @@ static void GUI_FileEditorDrawLine(
         DrawRectangleRec((Rectangle){ x0, y, x1 - x0, cell.y }, ColorAlpha(GUI_SyntaxColor(EGUI_Syntax_String, colors.tx_color_0), 0.35f));
         i += needle - 1;
     }
-    // Selection, with one cell for its new line: the text color, translucent
-    // (seen on any theme's background, as the matches)
+    // Selection, with one cell for its new line
     size_t sel_start, sel_end;
     GUI_DocSelection(doc, &sel_start, &sel_end);
     if (sel_start < sel_end && sel_start <= end && sel_end > start) {
@@ -193,7 +192,7 @@ static void GUI_FileEditorDrawLine(
         size_t to   = sel_end < end ? sel_end : end;
         float x0 = origin + GUI_DocColumnOf(doc, from) * cell.x;
         float x1 = origin + GUI_DocColumnOf(doc, to) * cell.x + (sel_end > end ? cell.x : 0);
-        DrawRectangleRec((Rectangle){ x0, y, x1 - x0, cell.y }, ColorAlpha(colors.tx_color_0, 0.25f));
+        DrawRectangleRec((Rectangle){ x0, y, x1 - x0, cell.y }, GUI_SelectionColor(colors));
     }
     // Text: a span ends where the class changes, at a tab, or past the right
     int column = 0;

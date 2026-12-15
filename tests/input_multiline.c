@@ -151,6 +151,12 @@ int main(void)
     TEST_Expect("caret on its line",        !ColorIsEqual(PIXEL(5, 0, 1, 8), bg));
     TEST_Expect("caret not on next line",   ColorIsEqual(PIXEL(5, 0, 2, 1), bg));
     TEST_Expect("selection not above line 0", ColorIsEqual(PIXEL(1, 1, 0, -2), bg));
+    // In GUI_SelectionColor: the text color at 25% over the background
+    // (the selected newline has no glyph); the GPU may round by one
+    Color expected  = ColorAlphaBlend(bg, GUI_SelectionColor(GUI_GetThemeColors(GUI_GetThemeColor())), WHITE);
+    Color newline   = PIXEL(3, 2, 0, 1);
+    TEST_Expect("the selection in GUI_SelectionColor",
+        abs(newline.r - expected.r) <= 2 && abs(newline.g - expected.g) <= 2 && abs(newline.b - expected.b) <= 2);
     #undef PIXEL
     UnloadImage(image);
 

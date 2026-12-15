@@ -32,23 +32,112 @@ void                    GUI_DrawDockSplit(Rectangle limits);
 
 const GUI_DockLayout *GUI_GetDockLayout(EGUI_DockLayout layout)
 {
-    // Columns x rows, then each slot's first and last cell
+    // Each layout: columns x rows of cells; each slot from its first cell
+    // (x, y) to its last (x_end, y_end), both included (docs/integration.md)
     static const GUI_DockLayout layouts[EGUI_DockLayout_Count] = {
-        [EGUI_DockLayout_Free]          = { "Free", 1, 1, 0, { { 0 } } },
-        [EGUI_DockLayout_Single]        = { "Single", 1, 1, 1, { { "main", 0, 0, 0, 0 } } },
-        [EGUI_DockLayout_TwoColumns]    = { "Two columns", 2, 1, 2, {
-            { "left", 0, 0, 0, 0 }, { "right", 1, 0, 1, 0 } } },
-        [EGUI_DockLayout_TwoRows]       = { "Two rows", 1, 2, 2, {
-            { "top", 0, 0, 0, 0 }, { "bottom", 0, 1, 0, 1 } } },
-        [EGUI_DockLayout_Grid2x2]       = { "Grid 2x2", 2, 2, 4, {
-            { "top_left", 0, 0, 0, 0 }, { "top_right", 1, 0, 1, 0 },
-            { "bottom_left", 0, 1, 0, 1 }, { "bottom_right", 1, 1, 1, 1 } } },
-        [EGUI_DockLayout_ThreeColumns]  = { "Three columns", 3, 1, 3, {
-            { "left", 0, 0, 0, 0 }, { "center", 1, 0, 1, 0 }, { "right", 2, 0, 2, 0 } } },
-        [EGUI_DockLayout_LeftMain]      = { "Left main", 3, 2, 3, {
-            { "main", 0, 0, 1, 1 }, { "top_right", 2, 0, 2, 0 }, { "bottom_right", 2, 1, 2, 1 } } },
-        [EGUI_DockLayout_TopMain]       = { "Top main", 2, 3, 3, {
-            { "main", 0, 0, 1, 1 }, { "bottom_left", 0, 2, 0, 2 }, { "bottom_right", 1, 2, 1, 2 } } },
+        // No slots: the windows float
+        [EGUI_DockLayout_Free] = {
+            .name       = "Free",
+            .columns    = 1,   .rows = 1,   .slot_count = 0,
+        },
+
+        // +------+
+        // | main |
+        // +------+
+        [EGUI_DockLayout_Single] = {
+            .name       = "Single",
+            .columns    = 1,   .rows = 1,   .slot_count = 1,
+            .slots = {
+                { .id = "main", .x = 0, .y = 0,     .x_end = 0, .y_end = 0 },
+            },
+        },
+
+        // +------+-------+
+        // | left | right |
+        // +------+-------+
+        [EGUI_DockLayout_TwoColumns] = {
+            .name       = "Two columns",
+            .columns    = 2,   .rows = 1,   .slot_count = 2,
+            .slots = {
+                { .id = "left",  .x = 0, .y = 0,     .x_end = 0, .y_end = 0 },
+                { .id = "right", .x = 1, .y = 0,     .x_end = 1, .y_end = 0 },
+            },
+        },
+
+        // +--------+
+        // |  top   |
+        // +--------+
+        // | bottom |
+        // +--------+
+        [EGUI_DockLayout_TwoRows] = {
+            .name       = "Two rows",
+            .columns    = 1,   .rows = 2,   .slot_count = 2,
+            .slots = {
+                { .id = "top",    .x = 0, .y = 0,     .x_end = 0, .y_end = 0 },
+                { .id = "bottom", .x = 0, .y = 1,     .x_end = 0, .y_end = 1 },
+            },
+        },
+
+        // +-------------+--------------+
+        // |  top_left   |  top_right   |
+        // +-------------+--------------+
+        // | bottom_left | bottom_right |
+        // +-------------+--------------+
+        [EGUI_DockLayout_Grid2x2] = {
+            .name       = "Grid 2x2",
+            .columns    = 2,   .rows = 2,   .slot_count = 4,
+            .slots = {
+                { .id = "top_left",     .x = 0, .y = 0,     .x_end = 0, .y_end = 0 },
+                { .id = "top_right",    .x = 1, .y = 0,     .x_end = 1, .y_end = 0 },
+                { .id = "bottom_left",  .x = 0, .y = 1,     .x_end = 0, .y_end = 1 },
+                { .id = "bottom_right", .x = 1, .y = 1,     .x_end = 1, .y_end = 1 },
+            },
+        },
+
+        // +------+--------+-------+
+        // | left | center | right |
+        // +------+--------+-------+
+        [EGUI_DockLayout_ThreeColumns] = {
+            .name       = "Three columns",
+            .columns    = 3,   .rows = 1,   .slot_count = 3,
+            .slots = {
+                { .id = "left",   .x = 0, .y = 0,     .x_end = 0, .y_end = 0 },
+                { .id = "center", .x = 1, .y = 0,     .x_end = 1, .y_end = 0 },
+                { .id = "right",  .x = 2, .y = 0,     .x_end = 2, .y_end = 0 },
+            },
+        },
+
+        // +-----------+--------------+
+        // |           |  top_right   |
+        // |   main    +--------------+
+        // |           | bottom_right |
+        // +-----------+--------------+
+        [EGUI_DockLayout_LeftMain] = {
+            .name       = "Left main",
+            .columns    = 3,   .rows = 2,   .slot_count = 3,
+            .slots = {
+                { .id = "main",         .x = 0, .y = 0,     .x_end = 1, .y_end = 1 },
+                { .id = "top_right",    .x = 2, .y = 0,     .x_end = 2, .y_end = 0 },
+                { .id = "bottom_right", .x = 2, .y = 1,     .x_end = 2, .y_end = 1 },
+            },
+        },
+
+        // +-------------+--------------+
+        // |                            |
+        // |            main            |
+        // |                            |
+        // +-------------+--------------+
+        // | bottom_left | bottom_right |
+        // +-------------+--------------+
+        [EGUI_DockLayout_TopMain] = {
+            .name       = "Top main",
+            .columns    = 2,   .rows = 3,   .slot_count = 3,
+            .slots = {
+                { .id = "main",         .x = 0, .y = 0,     .x_end = 1, .y_end = 1 },
+                { .id = "bottom_left",  .x = 0, .y = 2,     .x_end = 0, .y_end = 2 },
+                { .id = "bottom_right", .x = 1, .y = 2,     .x_end = 1, .y_end = 2 },
+            },
+        },
     };
     if (layout == EGUI_DockLayout_Custom) return &GUI_CTX.state->dock_custom;
     return &layouts[layout >= 0 && layout < EGUI_DockLayout_Count ? layout : EGUI_DockLayout_Free];

@@ -112,6 +112,13 @@ int main(void)
     char *line = GUI_DocCopySelection(&doc);
     TEST_ExpectString("a click in the gutter selects the line", line, "int line_05 = 5;\n");
     free(line);
+    // Seen: the cell of its new line (no glyph) well apart from the background
+    Image selected  = LoadImageFromTexture(gui_state.buffer.texture);
+    Vector2 nl      = At((int)strlen("int line_05 = 5;"), 5);
+    Color   sel     = GetImageColor(selected, (int)(nl.x + cell.x / 2), selected.height - 1 - (int)nl.y);
+    TEST_Expect("the selection stands out from the background",
+        abs((int)sel.r - (int)colors.bg_color_1.r) >= 30 && abs((int)sel.g - (int)colors.bg_color_1.g) >= 30);
+    UnloadImage(selected);
 
     // Keys, and keys held repeat
     TEST_Key(KEY_HOME);                         Frame();

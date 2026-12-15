@@ -1,7 +1,9 @@
 // INI files (_ini.h, task 21-A), as `simpler`'s: the parser keeps every line
 // (blank, comment, section, pair), trims keys and values, finds a key only in
-// its section, and rejects a section without ']' and a line without '=' with
-// the line's number. GUI_IniLoad reads a file; a missing one is an error for
+// its section, cuts the comment at the end of a pair or a header (a ';' or
+// '#' after a space or a tab; one inside a value stays), and rejects a
+// section without ']', text after a header and a line without '=' with the
+// line's number. GUI_IniLoad reads a file; a missing one is an error for
 // it and an empty document for GUI_IniLoadOrEmpty.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
@@ -48,9 +50,31 @@ int main(void)
     GUI_IniFree(&ini);
     TEST_Expect("freed", ini.count == 0 && ini.lines == NULL);
 
+    // Comments at the end of a line
+    TEST_Expect("end comments parse", GUI_IniParse(&ini,
+        "[window]   ; the window\n"
+        "x=0.25          ; used when not docked\n"
+        "y=0.1\t# a tab before it\n"
+        "color=#ff0000\n"
+        "url=a;b#c\n"
+        "empty= ; nothing\n", error, sizeof(error)));
+    TEST_ExpectString("a header's comment is cut", ini.lines[0].text, "window");
+    TEST_ExpectString("and kept, with its spaces", ini.lines[0].comment, "   ; the window");
+    TEST_ExpectString("a value without its comment", GUI_IniGet(&ini, "window", "x"), "0.25");
+    TEST_ExpectString("its comment, with its spaces", ini.lines[1].comment, "          ; used when not docked");
+    TEST_ExpectString("after a tab", GUI_IniGet(&ini, "window", "y"), "0.1");
+    TEST_ExpectString("a '#' right after '=' is the value", GUI_IniGet(&ini, "window", "color"), "#ff0000");
+    TEST_Expect("no comment there", ini.lines[3].comment == NULL);
+    TEST_ExpectString("';' and '#' inside a value stay", GUI_IniGet(&ini, "window", "url"), "a;b#c");
+    TEST_ExpectString("an empty value with a comment", GUI_IniGet(&ini, "window", "empty"), "");
+    GUI_IniFree(&ini);
+
     // Malformed lines
     TEST_Expect("a section without ']'", !GUI_IniParse(&ini, "a=1\n[theme\n", error, sizeof(error)));
     TEST_ExpectString("its line", error, "line 2: section header without ']'");
+    GUI_IniFree(&ini);
+    TEST_Expect("text after a header", !GUI_IniParse(&ini, "[theme] shadows=true\n", error, sizeof(error)));
+    TEST_ExpectString("its line", error, "line 1: text after the section header");
     GUI_IniFree(&ini);
     TEST_Expect("a line without '='", !GUI_IniParse(&ini, "[theme]\n\nshadows\n", error, sizeof(error)));
     TEST_ExpectString("its line", error, "line 3: expected key=value, got 'shadows'");

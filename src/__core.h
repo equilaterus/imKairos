@@ -5,6 +5,7 @@
  #include "global.h"
 #endif
 #include <stdint.h>
+#include <errno.h>
 
 
 #define GUI_MAX_TRAIL       30
@@ -241,6 +242,7 @@ typedef struct {
     char            *key;       // Pair only
     char            *value;     // Pair only
     char            *text;      // Comment text, or section name for headers
+    char            *comment;   // Pair or header: the comment at its end, with the spaces before it, or NULL
 } GUI_IniLine;
 
 typedef struct {

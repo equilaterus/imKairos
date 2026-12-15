@@ -1,6 +1,6 @@
 # Task 21 — Engine settings from a `.ini`
 
-Status: in progress (1/5 done)
+Status: in progress (2/5 done)
 
 At the user's request, next after 07-E (numbered after 20 so that the other
 tasks keep their numbers). The GUI's settings are compile-time defines today
@@ -30,6 +30,11 @@ workspace of task 13 (`simpler`'s `[window]`, `[monitor.<id>]`) needs.
 - Syntax: `[section]`, `key=value`, `;` and `#` comments. Keys and values
   are trimmed; values are literal (no quotes, no escapes). Any other line
   makes the file unreadable: it is reported and never rewritten.
+- Comments at the end of a line, at the user's request (`simpler`'s
+  workspace documents them, `x=0.25  ; used when not docked`, but its parser
+  keeps them in the value): a `;` or `#` after a space or a tab ends a pair
+  or a header; one inside a value (`color=#ff0000`, `url=a;b`) stays. They
+  are kept with their spaces, and saved again.
 - Model: a document that keeps every line it read (`Ini_Line`: blank,
   comment, section, pair), so saving keeps comments, blank lines and unknown
   keys; hand edits are never lost.
@@ -56,24 +61,25 @@ docked_behind=true
 
 ---
 
-## Subtask 21-A — Read INI files
+## Subtask 21-A — INI files
 
-Status: done (#98, `tests/ini_parse.c`)
+Status: done (#98, `tests/ini_parse.c`, `tests/ini_write.c`)
 
 - Depends on: none.
-- Scope: `src/_ini.h`, the reading half of `simpler`'s INI (above): the
-  document (`GUI_Ini`, its lines in `__core.h`), `GUI_IniInit`,
-  `GUI_IniFree`, `GUI_IniParse`, `GUI_IniLoad`, `GUI_IniLoadOrEmpty` and
-  `GUI_IniGet`, what the settings need. Adapted to the library's names; errors
-  go to the caller's buffer (as `GUI_Document`) instead of `simpler`'s
-  `Error_Set`, and files are read with raylib. Its other queries and the
-  writing are 21-D, so the pull request stays under 200 lines.
+- Scope: `src/_ini.h`, `simpler`'s INI whole, at the user's request in one
+  pull request (over 200 lines of `src/`; 21-D, its writing half, came with
+  it): the document (`GUI_Ini`, its lines in `__core.h`), `GUI_IniParse`,
+  `GUI_IniLoad`, `GUI_IniLoadOrEmpty`, `GUI_IniGet`, `GUI_IniGetOr`,
+  `GUI_IniGetInt64`, `GUI_IniHasSection`, and the comments at the end of a
+  line (above). Adapted to the library's names; errors go to the caller's
+  buffer (as `GUI_Document`) instead of `simpler`'s `Error_Set`, and files
+  are read with raylib.
 - Accept: the line kinds and errors of `simpler` (a section without `]`, a
-  line without `=`, with the line's number); a key of another section is not
-  found.
-- Verify: `tests/ini_parse.c` parses a sample with every line kind, reads
-  keys of two sections, rejects the malformed lines, and loads a file, a
-  malformed one and a missing one.
+  line without `=`, with the line's number; also text after a header); a key
+  of another section is not found.
+- Verify: `tests/ini_parse.c` parses a sample with every line kind and end
+  comments, reads keys of two sections, rejects the malformed lines, and
+  loads a file, a malformed one and a missing one.
 
 ## Subtask 21-B — Load the settings file
 
@@ -124,18 +130,20 @@ Status: pending
 
 ## Subtask 21-D — Write INI files
 
-Status: pending
+Status: done (#98, with 21-A at the user's request; `tests/ini_write.c`)
 
 - Depends on: 21-A.
-- Scope: the rest of `simpler`'s INI: the queries `GUI_IniGetOr`,
-  `GUI_IniGetInt64`, `GUI_IniHasSection`, and the writing: `GUI_IniSet`,
-  `GUI_IniSetInt64`, `GUI_IniRemove`, `GUI_IniClearSection`,
-  `GUI_IniRemoveSection`, `GUI_IniEnsureSection`, `GUI_IniSerialize`,
-  `GUI_IniSave` (atomic). Needed by 07-G and task 13, which read and save
-  the workspace; the settings themselves only need 21-A.
-- Accept: a loaded file saved again is byte for byte the same; a set key
-  keeps the comments and unknown keys around it.
-- Verify: a test round-trips a commented sample and edits two keys.
+- Scope: the writing half of `simpler`'s INI: `GUI_IniSet` (a value
+  changes in place and keeps its comment), `GUI_IniSetInt64`,
+  `GUI_IniRemove`, `GUI_IniClearSection`, `GUI_IniRemoveSection`,
+  `GUI_IniEnsureSection`, `GUI_IniSerialize`, `GUI_IniSave` (through a
+  temporary file, renamed over the old one). Needed by 07-G and task 13,
+  which save the workspace; the settings themselves are only read.
+- Accept: a file written as `key=value` and saved again is byte for byte the
+  same, its comments included; a set key keeps the comments and unknown keys
+  around it.
+- Verify: `tests/ini_write.c` round-trips a commented sample, edits keys and
+  sections, saves over the old file and reads it again.
 
 ## Subtask 21-E — Choices of the setup
 

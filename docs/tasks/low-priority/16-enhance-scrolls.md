@@ -43,7 +43,7 @@ Status: pending
 
 ## Subtask 16-C — Keep each input's scroll without focus
 
-Status: done (#PR, at the user's request before 05; `tests/input_scroll_kept.c`,
+Status: done (#87, at the user's request before 05; `tests/input_scroll_kept.c`,
 `tests/window_scroll_focus.c`)
 
 - Added at the user's request: changing the focused window sent the Editor

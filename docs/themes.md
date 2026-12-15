@@ -31,7 +31,7 @@ New values are appended to the enum, so the existing ones keep their numbers.
 | `KairosOrange` | Kairos   | the skin and the jacket                |
 | `KairosSky`    | Kairos   | the day sky                            |
 | `KairosShip`   | Kairos   | the white hull of the ship (dark text) |
-| `KairosEditor` | Kairos   | the editor: flat charcoal, the day sky to focus (as a code editor's dark theme) |
+| `KairosEditor` | Kairos   | the editor: flat charcoal, a darker charcoal to focus (as a code editor's dark theme) |
 
 ## Palette slots
 

@@ -198,7 +198,9 @@ bool GUI_IsCursorOverOverlay(void)
     Vector2 cursor      = GUI_CTX.temp->cursor_current;
     Rectangle shape     = GUI_CTX.temp->overlay.final_shape;
     bool is_cursor_over = CheckCollisionPointRec(cursor, shape);
-    return is_cursor_over;
+    // An open modal covers the screen, but for its own controls
+    bool under_modal    = GUI_CTX.temp->modal_open && !GUI_CTX.temp->modal_drawing;
+    return is_cursor_over || under_modal;
 }
 
 // True in the frame of a second left click at the same place (within 4 px)
@@ -287,6 +289,9 @@ void GUI_EndDraw(void)
     bool owner_drawn    = GUI_CTX.temp->overlay.owner_drawn;
     if (closing || (open && !owner_drawn)) GUI_OverlayClose();
     GUI_DrawOverlay();
+    // A modal the application did not draw this frame is closed
+    GUI_CTX.temp->modal_open    = GUI_CTX.temp->modal_drawn;
+    GUI_CTX.temp->modal_drawn   = false;
 
     EndBlendMode();
     Assert(GUI_CTX.temp->status == EGUI_Status_Drawing);

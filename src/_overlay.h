@@ -21,6 +21,8 @@ Vector2         GUI_OverlayFitOffset(Rectangle shape);
 bool            GUI_OverlayIsDrawing(void);
 void            GUI_BeginOverlay(bool force_overflow, bool restore_grid);
 void            GUI_EndOverlay(Rectangle final_shape);
+void            GUI_BeginModal(void);
+void            GUI_EndModal(void);
 
 // > IMPLEMENTATION
 #ifdef IMPLEMENT_ALL
@@ -179,5 +181,31 @@ void GUI_EndOverlay(Rectangle final_shape)
     }
     // End drawing
     GUI_CTX.temp->overlay.is_drawing = false;
+}
+
+// A full-screen modal: call it after GUI_UpdateAndDrawWindows, so it is drawn
+// over every window, and every frame while it is open; it closes when the
+// application stops drawing it. It dims the screen and resets the grid to
+// it. Until it closes nothing under it takes the mouse, the wheel or the
+// keyboard (GUI_IsCursorOverOverlay is true outside its Begin / End); its
+// own controls do, and a dropdown in it opens over it.
+void GUI_BeginModal(void)
+{
+    GUI_Temp *temp = GUI_CTX.temp;
+    if (!temp->modal_open) {
+        // Opens: what is under it loses the keyboard and its dropdown
+        temp->control_focus_ptr = NULL;
+        if (temp->overlay.id_ptr != NULL) GUI_OverlayClose();
+    }
+    temp->modal_open    = true;
+    temp->modal_drawn   = true;
+    temp->modal_drawing = true;
+    DrawRectangleRec(GetScreenRect(), Fade(BLACK, GUI_MODAL_DIM));
+    GUI_GridResetForScreen();
+}
+
+void GUI_EndModal(void)
+{
+    GUI_CTX.temp->modal_drawing = false;
 }
 #endif

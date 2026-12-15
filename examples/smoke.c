@@ -74,6 +74,8 @@ static void InputWindowContents(GUI_Window *window)
 #define BUTTONS_WINDOW_ID 3
 static int buttons_pressed = 0;
 
+static bool demo_modal_open = false;
+
 static void ButtonsWindowContents(GUI_Window *window)
 {
     (void)window;
@@ -81,6 +83,8 @@ static void ButtonsWindowContents(GUI_Window *window)
     GUI_GridForY(30);
     snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
+    if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Open modal", NULL))
+        demo_modal_open = true;
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;
@@ -96,6 +100,43 @@ typedef struct {
     EGUI_ThemeColor windows, nav, highlight;
 } DemoLook;
 static const DemoLook LOOK = { EGUI_ThemeColor_Gray, EGUI_ThemeColor_KairosEditor, EGUI_ThemeColor_KairosSky };
+
+// A modal over everything (GUI_BeginModal): nothing under it takes the
+// input until Close; its dropdown opens over it
+static int  modal_menu_owner;
+static int  modal_menu_value = 0;
+static const GUI_MenuItem modal_menu_elements[] = {
+    { .value = 0, .label = "Red" }, { .value = 1, .label = "Green" }, { .value = 2, .label = "Blue" },
+};
+static GUI_MenuItems modal_menu_items = { &modal_menu_value, 3, modal_menu_elements };
+
+static void ModalMenuContents(void)
+{
+    Rectangle final_shape;
+    GUI_BeginOverlay(false, true);
+        GUI_ButtonMenuContents(0, 0, 1, GUI_OverlayColors(), &modal_menu_items, &final_shape);
+    GUI_EndOverlay(final_shape);
+}
+
+static void DemoModal(void)
+{
+    GUI_BeginModal();
+        Rectangle screen = GetScreenRect();
+        Rectangle dialog = { screen.width / 2 - 170, screen.height / 2 - 65, 340, 125 };
+        GUI_DrawShadow(dialog);
+        DrawRectangleRec(dialog, GUI_GetThemeColors(LOOK.windows).bg_color_2);
+        GUI_GridReset(AddRect(dialog, 10, 10, -20, -20));
+        GUI_GridForY(35);
+        GUI_Text(GUI_MakeBox(GUI_GridNextY()), "A modal: the rest waits");
+        // GUI_GridAt, not GUI_GridNextY: the list opens on the rows after
+        // the button (over Close), counted from the grid as it finds it
+        GUI_ButtonMenu(GUI_MakeBox(GUI_GridAt(0, 0)), &modal_menu_owner,
+            GUI_MenuItemGetSelected(&modal_menu_items)->label, NULL, ModalMenuContents);
+        GUI_GridNextY();
+        if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Close", NULL))
+            demo_modal_open = false;
+    GUI_EndModal();
+}
 
 // Window manager: the windows front to back (Order) and the selected one
 // (Properties), in its own window
@@ -632,6 +673,11 @@ int main(void)
             GUI_Text(GUI_MakeBox((Rectangle){ screen_w - 330, screen_h - BAR_H + 5, 325, 30 }), probe_text);
             DrawRectangleRec((Rectangle){ screen_w - 365, screen_h - BAR_H + 5, 30, 30 }, WHITE);
             DrawRectangleRec((Rectangle){ screen_w - 363, screen_h - BAR_H + 7, 26, 26 }, probe_color);
+
+            // Last, over the windows and the bars
+            GUI_ResetStyleDefaults();
+            GUI_SetThemeColors(LOOK.windows);
+            if (demo_modal_open) DemoModal();
         GUI_EndDraw();
         EndTextureMode();
 

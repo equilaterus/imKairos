@@ -19,7 +19,7 @@ backlog still has to add; it is not a bug list.
 | Focus | `GUI_IsFocused`, `GUI_SetFocus`: whether a control has the keyboard, and giving it | [gui.h](../src/gui.h) |
 | Setup | `GUI_LoadSetupDefault`, fonts, theme colors, icons, cursors | [_setup.h](../src/_setup.h) |
 | Grid layout | `GUI_GridReset*`, `GUI_GridFor*`, `GUI_GridAt`, `GUI_GridBetween`, `GUI_GridNext*` | [_grid.h:12-36](../src/_grid.h#L12-L36) |
-| Overlay | `GUI_OverlayOpenFor`, `GUI_OverlaySetDrawCall`, `GUI_BeginOverlay`, `GUI_EndOverlay`, ... | [_overlay.h:9-20](../src/_overlay.h#L9-L20) |
+| Overlay | `GUI_OverlayOpenFor`, `GUI_OverlaySetDrawCall`, `GUI_BeginOverlay`, `GUI_EndOverlay`, `GUI_BeginModal`, `GUI_EndModal`, ... | [_overlay.h:9-20](../src/_overlay.h#L9-L20) |
 | Controls | `GUI_Button`, `GUI_ButtonMenu`, `GUI_ButtonMenuContents`, `GUI_Text`, `GUI_Input`, `GUI_Float`, `GUI_Check`, `GUI_Icon`, `GUI_IconButton`, `GUI_Face`, `GUI_Image` | [_controls.h:16-47](../src/_controls.h#L16-L47) |
 | Cursor drawing | `GUI_DrawCursor`, `GUI_DrawCursorFor`, `GUI_DrawCursorTrail` | [_controls.h:23-25](../src/_controls.h#L23-L25) |
 | Code | `GUI_Editor` (a multiline input highlighted), `GUI_HighlightLine`, `GUI_SyntaxColor`, `GUI_LangForPath` | [_controls.h](../src/_controls.h), [_highlight.h](../src/_highlight.h) |
@@ -102,7 +102,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
    [gui.h:104-135](../src/gui.h#L104-L135)).
 5. Then the controls outside the windows (a top bar), drawn over them; keep
    `limits` off their area, since a window over such a control takes its
-   input. Controls drawn before step 4 are covered by the windows.
+   input. Controls drawn before step 4 are covered by the windows. A modal
+   (`GUI_BeginModal` / `GUI_EndModal`) goes last here, over the windows
+   and the bars.
 6. `GUI_EndDraw`: stores the last cursor position, closes the overlay whose
    owner was not drawn, draws the pending overlay (over everything) and
    returns to `Ready`
@@ -123,6 +125,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   control takes the mouse is decided in `GUI_CheckCollisionCursorControl`
   ([__core.h:462-501](../src/__core.h#L462-L501)):
   - while the mouse is over an open overlay, only the overlay's controls;
+  - while a modal is open, only its controls (and a dropdown it opened);
   - outside the windows, none while a window is under the mouse (keep the
     window `limits` off them, see step 5 of the frame order);
   - in a window, only when it is the target (the top one under the mouse)
@@ -135,10 +138,12 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   Tests: `window_covers_controls.c`, `window_target_controls.c`,
   `window_workspace_controls.c`, `overlay_covers_controls.c`.
 - Who takes an input event (task 05): the first that applies.
-  - Mouse buttons and hover: an open overlay under the mouse; nothing
+  - Mouse buttons and hover: an open overlay under the mouse; an open
+    modal, anywhere on the screen; nothing
     while a window is moved or resized; the target window (rules above);
     the controls outside the windows where no window is under the mouse.
-  - Wheel: an open overlay under the mouse, also in the frame when the
+  - Wheel: an open overlay under the mouse or an open modal, also in the
+    frame when the
     wheel closes a dropdown (its list still covers what is under it until
     `GUI_EndDraw`); a child of the target window that scrolls (a multiline
     input taller than its text area, a tab strip that overflows:
@@ -147,11 +152,21 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   - Keyboard: only the focused control (`control_focus_ptr`). A click gives
     it the focus (the wheel too, to a multiline input that scrolls); a left
     press elsewhere, changing tabs, closing, minimizing or sending back
-    the front window, and a frame where the application does not draw the
-    focused control drop it.
+    the front window, opening a modal, and a frame where the application
+    does not draw the focused control drop it.
   Tests: `window_wheel_target.c`, `window_wheel_under_overlay.c`,
   `input_multiline_wheel.c`, `tabs_overflow.c`, `input_focus.c`,
-  `input_focus_owner_gone.c`.
+  `input_focus_owner_gone.c`, `modal_blocks_below.c`.
+- A modal (`GUI_BeginModal` / `GUI_EndModal`, `_overlay.h`), drawn every
+  frame while it is open, after the windows: it dims the screen with black
+  at `GUI_MODAL_DIM` alpha and resets the grid to the screen. It does not
+  take the overlay slot: `GUI_Temp.modal_open` makes
+  `GUI_IsCursorOverOverlay` true outside its Begin / End, so everything
+  that yields to an overlay yields to it (controls, window move, focus,
+  z order, resize, the wheel, dock edges). Its controls take the mouse
+  over the windows. Opening it drops the focus and closes an open
+  overlay; a dropdown in it opens over it (`GUI_EndDraw` draws it). It
+  closes when a frame does not draw it (`modal_dropdown.c`).
 - `GUI_TabView` draws a tab strip and a panel, and runs only the contents
   callback of the selected tab, on a grid reset to the panel; the caller's
   grid and style are restored. The panel grows to contents taller than the box (their height from
@@ -216,8 +231,7 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   scroll regions; scrolling exists per window and per text input. Task 14.
 - Dropdowns have no keyboard navigation (task 18) nor scroll for lists
   taller than the screen (task 17).
-- There is no modal layer that blocks everything under it (05-C). Moving the focus with the keyboard or a gamepad is
-  task 18.
+- Moving the focus with the keyboard or a gamepad is task 18.
 - The minimize icon is drawn but does nothing
   ([_window.h:86](../src/_window.h#L86)); no docking. Tasks 04 and 07.
 - Themes are a fixed enum of four palettes built in a `switch`; no dark or

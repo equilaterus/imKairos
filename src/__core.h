@@ -20,6 +20,9 @@
 #ifndef GUI_SHADOWS
  #define GUI_SHADOWS        1
 #endif
+#ifndef GUI_MODAL_DIM
+ #define GUI_MODAL_DIM      0.5f    // Alpha of the black backdrop of a modal (GUI_BeginModal)
+#endif
 #ifndef GUI_BORDERS
  #define GUI_BORDERS        1
 #endif
@@ -694,6 +697,10 @@ typedef struct {
     int                 window_manager_window;      // GUI_WindowManager: the window shown in Properties
     // Feedback inspector
     GUI_InspectorTemp   inspector;
+    // Modal (GUI_BeginModal): it covers the screen and takes the input
+    bool                modal_open;                 // Drawn this frame or the last one: what is under it yields
+    bool                modal_drawn;                // GUI_BeginModal ran this frame; GUI_EndDraw closes it if not
+    bool                modal_drawing;              // Between GUI_BeginModal and GUI_EndModal: its controls take the mouse
     // Docking: the slot the dragged window left (it takes a swapped window), -1
     int                 dock_left_slot;
     // Docking: the edge between slots under the mouse or dragged (_dock.h)
@@ -781,6 +788,8 @@ bool GUI_CheckCollisionCursorControl(Rectangle shape, GUI_Window *window)
         return CheckCollisionPointRec(cursor, shape);
     } else if (GUI_IsCursorOverOverlay()) {
         return false;
+    } else if (GUI_CTX.temp->modal_drawing) {
+        return CheckCollisionPointRec(cursor, shape);   // Over every window
     }
 
     // Outside a window

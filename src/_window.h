@@ -483,11 +483,31 @@ void GUI_CleanAndPrepareZIndex(void)
     }
 }
 
+// The open windows from front to back, as they take the mouse and are drawn:
+// the z-order, with the docked ones after the floating ones when
+// setup.docked_behind (07-E). The focus stays the z-order's first window.
+static void GUI_GetWindowsDrawOrder(int order[GUI_MAX_OPEN_WINS])
+{
+    int *z_index    = GUI_CTX.state->z_index;
+    int count       = 0;
+    for (int behind = 0; behind < 2; behind++) {
+        for (int j = 0; j < GUI_MAX_OPEN_WINS; j++) {
+            GUI_Window *window = GUI_GetWindow(z_index[j]);
+            if (window == NULL) continue;
+            if ((GUI_CTX.setup->docked_behind && window->docked) == (behind == 1))
+                order[count++] = window->id;
+        }
+    }
+    while (count < GUI_MAX_OPEN_WINS) order[count++] = 0;
+}
+
 void GUI_UpdateAndDrawWindows(Rectangle limits)
 {
     GUI_State *state        = GUI_CTX.state;
+    int order[GUI_MAX_OPEN_WINS];
 
     GUI_CleanAndPrepareZIndex();
+    GUI_GetWindowsDrawOrder(order);
 
     // This variable allows to set force the z_index during the current frame
     bool is_cursor_overlay = GUI_IsCursorOverOverlay();
@@ -508,7 +528,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
 
         int current_zindex  = -1;
         for (int j = 0; j < GUI_MAX_OPEN_WINS; ++j) {
-            int id = state->z_index[j];
+            int id = order[j];
             if (id == 0) continue;
 
             GUI_Window* window = GUI_GetWindow(id);
@@ -518,10 +538,12 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             bool check_window   = !forcing_z_index && CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape);
             if (find_window || check_window) {
                 interacted_id = window->id;
-                current_zindex = j;
                 break;
             }
         }
+        // Its place in the z-order
+        for (int j = 0; j < GUI_MAX_OPEN_WINS; ++j)
+            if (interacted_id > 0 && state->z_index[j] == interacted_id) current_zindex = j;
 
         if (interacted_id > 0 && current_zindex > 0) {
             // Move all elements to the right starting at current_zindex
@@ -532,6 +554,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
             // Add this one
             state->z_index[0] = interacted_id;
         }
+        GUI_GetWindowsDrawOrder(order);
     }
 
     // UPDATE WINDOW TARGET ID
@@ -541,7 +564,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
     // Normal windows
     if (GUI_CTX.temp->window_target_id == GUI_NO_WIN) {
         for (int j = 0; j < GUI_MAX_OPEN_WINS; ++j) {
-            int id = state->z_index[j];
+            int id = order[j];
             if (id == 0) continue;
 
             GUI_Window  *window         = GUI_GetWindow(id);
@@ -555,7 +578,7 @@ void GUI_UpdateAndDrawWindows(Rectangle limits)
 
     // Process
     for (int j = GUI_MAX_OPEN_WINS - 1; j >= 0 ; --j) {
-        int id = state->z_index[j];
+        int id = order[j];
         if (id == 0) continue;
 
         for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {

@@ -241,6 +241,11 @@ docked window in its slot.
 - Dragging the edge between two docked windows resizes their slots freely;
   setting a layout again puts them back on its cells.
 - Windows docked in a slot the new layout lacks float again.
+- Docked and floating windows share the z-order: a click raises either.
+  Define `GUI_DOCKED_BEHIND 1` before including the GUI (or set
+  `setup.docked_behind`) to keep the docked windows behind the floating ones,
+  as a desktop: a click on a docked window gives it the focus, and a floating
+  window over it still takes the input where they overlap.
 - `GUI_GetDockSlotShape(slot, limits)` is a slot's rectangle,
   `GUI_GetDockedWindow(slot)` the window in it.
 

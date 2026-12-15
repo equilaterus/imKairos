@@ -561,7 +561,8 @@ GUI_Setup GUI_LoadSetupDefault(void)
     GUI_Setup setup = {
         .theme      = GUI_GenerateTheme(),
         .icons      = GUI_MakeIconSetup(GUI_LoadIcons()),
-        .font       = EGUI_Font_Default     // Unifont: Latin-1, € and UTF-8 text
+        .font       = EGUI_Font_Default,    // Unifont: Latin-1, € and UTF-8 text
+        .docked_behind = GUI_DOCKED_BEHIND
     };
 
     // Fonts

@@ -1,7 +1,9 @@
 // Window options for a fixed window: no_close and no_menu hide the close
 // button and the menu arrow (a click there does nothing), no_move ignores a
 // drag on the title and no_resize a drag on the bottom edge and a double
-// click on the title. The program still moves, resizes and maximizes it.
+// click on the title. no_title hides the title bar: the workspace starts at
+// the top, with no buttons nor a handle to move it. The program still moves,
+// resizes and maximizes it.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -73,7 +75,7 @@ int main(void)
 
     // By default, every option is off
     GUI_WindowOpt opt   = GUI_MakeWindowOpt(WIN_ID, Contents);
-    TEST_Expect("defaults: all off", !opt.no_close && !opt.no_menu && !opt.no_move && !opt.no_resize);
+    TEST_Expect("defaults: all off", !opt.no_close && !opt.no_menu && !opt.no_move && !opt.no_resize && !opt.no_title);
 
     Rectangle shape     = { 100, 80, 400, 260 };
     opt.title           = "Fixed";
@@ -130,8 +132,26 @@ int main(void)
     Frame();
     Drag(title, (Vector2){ title.x + 50, title.y + 40 });
     TEST_Expect("default: drag moves", !SameRect(window->shape, shape));
+    float titled_y = window->workspace.y - window->shape.y;
     Click(Center(GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close)));
     TEST_Expect("default: close button", GUI_GetWindow(WIN_ID) == NULL);
+
+    // No title bar: the workspace takes its place; no buttons, no move
+    opt.no_title    = true;
+    window          = GUI_OpenWindowOpt(opt);
+    Frame();
+    Frame();
+    TEST_Expect("no_title: copied", window->no_title);
+    TEST_Expect("no_title: workspace at the top", window->workspace.y - window->shape.y < titled_y / 2);
+    Click(Center(GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close)));
+    Frame();
+    TEST_Expect("no_title: no close button", GUI_GetWindow(WIN_ID) == window && window->id == WIN_ID);
+    Click(Center(GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu)));
+    Frame();
+    TEST_Expect("no_title: no menu", !GUI_OverlayOpenedBy(window));
+    Drag(title, (Vector2){ title.x + 50, title.y + 40 });
+    TEST_Expect("no_title: no move", SameRect(window->shape, shape));
+    GUI_RemoveWindow(WIN_ID);
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

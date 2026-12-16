@@ -90,6 +90,7 @@ static void ButtonsWindowContents(GUI_Window *window)
     GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_menu,   "No menu: on",   "No menu: off");
     GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_move,   "No move: on",   "No move: off");
     GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_resize, "No resize: on", "No resize: off");
+    GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_title,  "No title: on",  "No title: off");
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;

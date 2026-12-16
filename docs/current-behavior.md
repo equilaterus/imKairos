@@ -218,7 +218,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - A window fixed for the user (`GUI_WindowOpt`, also `GUI_Window` fields,
   all `false` by default): `no_close` hides the close button, `no_menu` the
   menu arrow, `no_move` ignores a drag on the title (no undock either),
-  `no_resize` the bottom bar and the double click that maximizes. The
+  `no_resize` the bottom bar and the double click that maximizes,
+  `no_title` the title bar and its buttons (the workspace starts at the
+  top; the window cannot be dragged). The
   program still sets `shape`, maximizes and closes it (`window_fixed_options.c`;
   the checks of the demo's Buttons window).
 - Vertical wheel scrolling inside a window when content is taller than

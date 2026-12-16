@@ -120,6 +120,7 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     // under it the arrow (orange) opens the window menu
     Rectangle shape_menu        = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu);
     Rectangle shape_close       = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close);
+    if (window->no_title) return;
     if (!window->no_close && GUI_MiniButton(GUI_MakeBoxEx(shape_close, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosRed, .font = font }), EGUI_MiniButton_Close)) {
         GUI_RemoveWindow(window->id);
         return;
@@ -223,7 +224,11 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
     GUI_DrawPattern(AddRect(shape, border * scale, border * scale, -border * scale * 2, -border * scale * 2), EGUI_Pattern_Diagonal, px);
     GUI_DrawBorders(shape, colors.bg_color_0, colors.bg_color_2, border * scale, true);
 
-    if (status == EGUI_ControlStatus_Default) {
+    if (window->no_title) {
+        // No title bar: only the focus or hover on the borders
+        if (status != EGUI_ControlStatus_Default)
+            GUI_DrawBorders(shape, colors.bg_color_0, ColorBrightness(colors.bg_color_3, status == EGUI_ControlStatus_Focused ? -color_change : color_change), border * scale, true);
+    } else if (status == EGUI_ControlStatus_Default) {
         GUI_DrawWindowTitleGloss(shape_title, ColorAlpha(colors.bg_color_2, bg_alpha));
         GUI_DrawBorders(shape_title, colors.bg_color_2, colors.bg_color_0, border * scale, false);
     } if (status == EGUI_ControlStatus_Focused) {
@@ -254,14 +259,17 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
         DrawRectangleRec((Rectangle){ shape.x, shape.y + shape.height - px, shape.width - px, px }, ColorAlpha(BLACK, 0.3f));
     }
 
-    bool reserve_icon_space = window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face);
+    if (window->no_title) shape_title.height = 0;
+    bool reserve_icon_space = shape_title.height > 0 && (window->icon != NULL || (status == EGUI_ControlStatus_Focused && window->focused_face));
     float icon_w = reserve_icon_space ? shape_title.height - border * scale * 2 : 0;
 
-    GUI_BeginInnerControlScissor(shape_title, border, scale);
-        GUI_DrawAdjustedTextEx(window->title,
-            (Vector2) { shape_title.x + icon_w + (border) * scale * 2, GUI_TextCenterY(shape_title, GUI_CTX.setup->font) },
-            colors.tx_color_0, scale, GUI_CTX.setup->font);
-    EndScissorMode();
+    if (shape_title.height > 0) {
+        GUI_BeginInnerControlScissor(shape_title, border, scale);
+            GUI_DrawAdjustedTextEx(window->title,
+                (Vector2) { shape_title.x + icon_w + (border) * scale * 2, GUI_TextCenterY(shape_title, GUI_CTX.setup->font) },
+                colors.tx_color_0, scale, GUI_CTX.setup->font);
+        EndScissorMode();
+    }
 
     Vector2 icon_position = { shape_title.x + border * scale, shape_title.y + border * scale };
     if (window->icon != NULL && icon_w > 0) {
@@ -315,8 +323,8 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     bool is_cursor_overlay      = GUI_IsCursorOverOverlay();
     bool is_focusable           = no_window_action && is_window_target && is_cursor_overlay == false;
     bool is_cursor_over         = CheckCollisionPointRec(mouse, window->shape);
-    bool is_cursor_over_panel   = is_focusable && CheckCollisionPointRec(mouse, shape_panel);
-    bool is_cursor_over_title   = is_focusable && CheckCollisionPointRec(mouse, shape_title) && !is_cursor_over_panel;
+    bool is_cursor_over_panel   = is_focusable && !window->no_title && CheckCollisionPointRec(mouse, shape_panel);
+    bool is_cursor_over_title   = is_focusable && !window->no_title && CheckCollisionPointRec(mouse, shape_title) && !is_cursor_over_panel;
     bool is_cursor_over_bottom  = is_focusable && CheckCollisionPointRec(mouse, shape_bottom);
     bool just_interacted        = is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool is_z_priority          = GUI_CTX.state->z_index[0] == window->id;
@@ -403,6 +411,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     shape_title     = GUI_GetWindowTitle(window->shape);
     shape_panel     = GUI_GetWindowPanel(window->shape);
     shape_bottom    = GUI_GetWindowBottom(window->shape);
+    if (window->no_title) shape_title.height = 0;
 
     // Workspace
     // Update
@@ -679,6 +688,7 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->no_menu         = opt.no_menu;
             window->no_move         = opt.no_move;
             window->no_resize       = opt.no_resize;
+            window->no_title        = opt.no_title;
             window->contents        = opt.contents;
             window->minimized       = false;
             window->maximized       = false;
@@ -906,6 +916,7 @@ void GUI_WindowUpdateShapeForContent(GUI_Window *window)
 
     Rectangle shape_title   = GUI_GetWindowTitle(window->shape);
     Rectangle shape_bottom  = GUI_GetWindowBottom(window->shape);
+    if (window->no_title) shape_title.height = 0;
     float current_height    = window->content_height + (shape_title.y - window->shape.y) + border * scale * 2
                             + shape_title.height + shape_bottom.height;
 

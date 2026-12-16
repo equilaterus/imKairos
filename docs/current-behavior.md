@@ -215,6 +215,12 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   needs, including the initial shape. `GUI_OpenWindow` is a wrapper over it.
   An id already open returns its window unchanged
   (`window_open_options.c`).
+- A window fixed for the user (`GUI_WindowOpt`, also `GUI_Window` fields,
+  all `false` by default): `no_close` hides the close button, `no_menu` the
+  menu arrow, `no_move` ignores a drag on the title (no undock either),
+  `no_resize` the bottom bar and the double click that maximizes. The
+  program still sets `shape`, maximizes and closes it (`window_fixed_options.c`;
+  the checks of the demo's Buttons window).
 - Vertical wheel scrolling inside a window when content is taller than
   the workspace, with a drawn (not draggable) scrollbar
   ([_window.h:268-281](../src/_window.h#L268-L281),

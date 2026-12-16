@@ -120,10 +120,11 @@ void GUI_WindowButtonPanel(GUI_Window* window, EGUI_Font font)
     // under it the arrow (orange) opens the window menu
     Rectangle shape_menu        = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Menu);
     Rectangle shape_close       = GUI_GetWindowButton(window->shape, EGUI_WindowButton_Close);
-    if (GUI_MiniButton(GUI_MakeBoxEx(shape_close, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosRed, .font = font }), EGUI_MiniButton_Close)) {
+    if (!window->no_close && GUI_MiniButton(GUI_MakeBoxEx(shape_close, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosRed, .font = font }), EGUI_MiniButton_Close)) {
         GUI_RemoveWindow(window->id);
         return;
     }
+    if (window->no_menu) return;
     bool is_open                = GUI_OverlayOpenedBy(window);
     bool just_clicked           = GUI_MiniButton(GUI_MakeBoxEx(shape_menu, (GUI_Opt){ .colors = EGUI_ThemeColor_KairosOrange, .font = font }), EGUI_MiniButton_Down);
     if (just_clicked) {
@@ -320,6 +321,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
     bool just_interacted        = is_cursor_over && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
     bool is_z_priority          = GUI_CTX.state->z_index[0] == window->id;
     bool is_maximized           = window->maximized;
+    if (window->no_resize)  is_cursor_over_bottom = false;
 
     // Update cursor_over_gui
     if (is_cursor_over) GUI_CTX.temp->cursor_over_gui = true;
@@ -338,7 +340,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
         window->shape           = GUI_GetDockSlotShape(window->dock_slot, limits);
         is_cursor_over_bottom   = false;
     }
-    if (is_cursor_over_title && just_interacted && GUI_IsDoubleClick()) {
+    if (is_cursor_over_title && just_interacted && !window->no_resize && GUI_IsDoubleClick()) {
         if (is_maximized)   GUI_UnmaximizeWindow(window->id);
         else                GUI_MaximizeWindow(window->id);
         just_interacted = false;
@@ -346,7 +348,7 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
 
     // Focus?
     if (is_focusable && just_interacted && is_z_priority && !is_maximized) {
-        GUI_CTX.temp->window_current_action =   is_cursor_over_title    ? EGUI_WindowAction_Moving      :
+        GUI_CTX.temp->window_current_action =   is_cursor_over_title && !window->no_move ? EGUI_WindowAction_Moving :
                                                 is_cursor_over_bottom   ? EGUI_WindowAction_Resizing
                                                                         : EGUI_WindowAction_None;
     }
@@ -673,6 +675,10 @@ GUI_Window* GUI_OpenWindowOpt(GUI_WindowOpt opt)
             window->title           = opt.title;
             window->icon            = opt.icon;
             window->focused_face    = opt.focused_face;
+            window->no_close        = opt.no_close;
+            window->no_menu         = opt.no_menu;
+            window->no_move         = opt.no_move;
+            window->no_resize       = opt.no_resize;
             window->contents        = opt.contents;
             window->minimized       = false;
             window->maximized       = false;

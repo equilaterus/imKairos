@@ -78,13 +78,19 @@ static int demo_modal;     // The modal's owner (GUI_Modal)
 
 static void ButtonsWindowContents(GUI_Window *window)
 {
-    (void)window;
     static char label[32];
     GUI_GridForY(30);
     snprintf(label, sizeof(label), "Pressed: %d", buttons_pressed);
     GUI_Text(GUI_MakeBox(GUI_GridNextY()), label);
     if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Open modal", NULL))
         GUI_ModalOpen(&demo_modal);
+    // This window's options (GUI_WindowOpt): fixed for the user, not for the
+    // program; the Window manager still moves and closes it
+    GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_close,  "No close: on",  "No close: off");
+    GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_menu,   "No menu: on",   "No menu: off");
+    GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_move,   "No move: on",   "No move: off");
+    GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_resize, "No resize: on", "No resize: off");
+    GUI_Check(GUI_MakeBox(GUI_GridNextY()), &window->no_title,  "No title: on",  "No title: off");
     for (int i = 0; i < 10; i++)
         if (GUI_Button(GUI_MakeBox(GUI_GridNextY()), "Press me", NULL))
             buttons_pressed++;

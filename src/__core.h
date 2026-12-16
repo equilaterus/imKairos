@@ -571,6 +571,13 @@ typedef struct GUI_Window {
     Texture2D       *icon;
     float           scroll_offset;
     bool            focused_face;
+    // Fixed by the user (GUI_WindowOpt): the program still closes, moves,
+    // resizes and maximizes it
+    bool            no_close;           // No close button
+    bool            no_menu;            // No menu arrow (Minimize, Maximize)
+    bool            no_move;            // A drag on the title does not move nor undock it
+    bool            no_resize;          // No resize from the bottom nor maximize by double click
+    bool            no_title;           // No title bar (nor its buttons): the workspace starts at the top
     Rectangle       workspace;
     // Calc fields
     float           content_height; // Automatically stored by GUI_EndWindowContents. Calculated during grid processing.
@@ -586,6 +593,7 @@ typedef struct {
     Texture2D       *icon;
     Rectangle       shape;          // Initial shape, only when the window is created
     bool            focused_face;
+    bool            no_close, no_menu, no_move, no_resize, no_title;  // As in GUI_Window; false by default
     void (*contents) (GUI_Window*);
 } GUI_WindowOpt;
 

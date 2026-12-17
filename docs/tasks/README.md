@@ -35,7 +35,9 @@ Status: pending
   with every subtask status change.
 - When every subtask of a Task is done or not needed, move its file to `done/` with a pure
   `git mv` commit (see `AGENTS.md`) and update the links below.
-- Low priority tasks live in `low-priority/`, numbered after the others. A new
+- Low priority tasks live in `low-priority/`, numbered after the others. A
+  task keeps no low priority subtasks: move them to a low priority task (new
+  or existing, the old id noted in it), so the task can close. A new
   task takes the number of its place in the priority list; renumbering the
   ones after it is a pure `git mv` commit followed by the text changes.
 
@@ -85,11 +87,11 @@ In order of priority (the task number):
 - [05 — Focus and input routing](done/05-focus-routing.md) (done): input
   precedence and the wheel (05-A), focus of controls no longer drawn
   (05-B), a full-screen modal on the overlay's blocking (05-C).
-- [06 — Immediate-mode tabs](06-tabs.md): 06-A to 06-D done before 05 at the
-  user's request; 06-E (icon animation) is optional.
+- [06 — Immediate-mode tabs](06-tabs.md) (done): 06-A to 06-D done before
+  05 at the user's request; the icon animation moved to 22.
 - [07 — Docking](07-docking.md): slot layouts as in `simpler` (the user's
-  choice); 07-A done before 05 at the user's request; dock tab groups (07-F)
-  also need tabs (06).
+  choice); 07-A done before 05 at the user's request; the menus and the dock tab
+  groups moved to 23.
 - [08 — Demo, verification and documentation](08-demo-verification-docs.md)
 - [09 — Theme construction](09-theme-construction.md): palettes from a
   description, runtime themes and style values.
@@ -98,7 +100,7 @@ In order of priority (the task number):
   ([`docs/themes.md`](../themes.md)).
 - [11 — Font rendering](11-font-rendering.md): one glyph path, sharp text at
   any scale, kerning and wider coverage. 11-D (pixel fonts) done before 05 at
-  the user's request; 11-E (gamma) and 11-F (FreeType) are optional.
+  the user's request; the optional gamma and FreeType moved to 24.
 - [12 — Multi-monitor and fullscreen](12-monitors.md): monitor regions,
   fullscreen modes and one window over several monitors, as `simpler`.
 - [13 — Built-in workspace persistence](13-workspace-persistence.md): save
@@ -130,8 +132,12 @@ them):
   dropdowns and the rest of the GUI without the mouse.
 - [19 — Avoid redraws](low-priority/19-redraw-performance.md): skip idle
   frames and cache windows; not a bottleneck yet.
-- 06-E — Tab icon animation (optional), inside task 06.
-- 07-C — Dock and undock from the menus, inside task 07.
+- [22 — Tab icon animation](low-priority/22-tab-icon-animation.md) (optional):
+  was 06-E.
+- [23 — Dock menus and dock tab groups](low-priority/23-dock-menus-and-tab-groups.md):
+  were 07-C and 07-F.
+- [24 — Optional font rendering](low-priority/24-font-rendering-optional.md):
+  gamma-correct coverage and FreeType, were 11-E and 11-F.
 
 The "Depends on" lines of each subtask decide what can start. Later tasks
 assume the APIs accepted in earlier reviews.

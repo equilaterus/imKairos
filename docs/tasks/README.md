@@ -87,7 +87,7 @@ In order of priority (the task number):
 - [05 — Focus and input routing](done/05-focus-routing.md) (done): input
   precedence and the wheel (05-A), focus of controls no longer drawn
   (05-B), a full-screen modal on the overlay's blocking (05-C).
-- [06 — Immediate-mode tabs](06-tabs.md) (done): 06-A to 06-D done before
+- [06 — Immediate-mode tabs](done/06-tabs.md) (done): 06-A to 06-D done before
   05 at the user's request; the icon animation moved to 22.
 - [07 — Docking](07-docking.md): slot layouts as in `simpler` (the user's
   choice); 07-A done before 05 at the user's request; the menus and the dock tab

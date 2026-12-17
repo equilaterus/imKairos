@@ -3,7 +3,7 @@
 Status: done
 
 The optional icon animation (06-E) moved to low priority task
-[22](low-priority/22-tab-icon-animation.md) at the user's request.
+[22](../low-priority/22-tab-icon-animation.md) at the user's request.
 
 At the user's request, 06-A to 06-D ship in one pull request before 05-A
 (focus routing), on the input routing that exists today (#49).

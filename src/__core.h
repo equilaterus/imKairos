@@ -841,6 +841,11 @@ void            GUI_BeginInnerControlScissor(Rectangle shape, float border, floa
 // > FORWARD DECLARATIONS
 bool            GUI_OverlayIsDrawing(void);
 GUI_Window*     GUI_GetWindow(int id);
+int             GUI_GetWindowZ(int id);
+void            GUI_SetWindowZ(int id, int pos);
+void            GUI_MinimizeWindow(int id);
+void            GUI_MaximizeWindow(int id);
+void            GUI_UnmaximizeWindow(int id);
 // < FROM _SUBMODULES
 
 // > CONTROL HELPERS

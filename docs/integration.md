@@ -249,6 +249,66 @@ docked window in its slot.
 - `GUI_GetDockSlotShape(slot, limits)` is a slot's rectangle,
   `GUI_GetDockedWindow(slot)` the window in it.
 
+### Saving and restoring a layout
+
+`GUI_SaveDockLayout(&ini, limits)` writes the layout and every open window's
+place into an INI (`src/_ini.h`); `GUI_LoadDockLayout(&ini, limits)` puts
+them back. Open the windows first: a window is found by its id. The
+application owns the file:
+
+```c
+// Save
+GUI_Ini ini;
+char error[256];
+if (GUI_IniLoadOrEmpty(&ini, "layout.ini", error, sizeof(error))) {
+    GUI_SaveDockLayout(&ini, limits);
+    GUI_IniSave(&ini, "layout.ini");
+    GUI_IniFree(&ini);
+}
+
+// Restore, after opening the windows
+if (GUI_IniLoad(&ini, "layout.ini", error, sizeof(error))) {
+    GUI_LoadDockLayout(&ini, limits);
+    GUI_IniFree(&ini);
+}
+```
+
+The file (rectangles normalized to the limits, 0..1, as `simpler`'s):
+
+```ini
+[dock]
+version=1
+layout=two_columns      ; a built-in layout's name in lower case, spaces as _; custom: the application's
+
+[dock.slot.left]        ; each slot as resized
+x=0
+y=0
+width=0.625
+height=1
+
+[window.1]              ; by the window's id
+docked=true
+slot=left               ; by the slot's id
+minimized=false
+maximized=false
+order=0                 ; in the z-order, 0 = front
+x=0.05                  ; its floating rectangle (when undocked or unmaximized)
+y=0.054
+width=0.4125
+height=0.676
+```
+
+- Saving keeps comments, unknown keys and the sections of windows that are
+  not open.
+- Every key is optional and checked before it is used: an unknown layout
+  keeps the current one (`custom` only loads once the application set its
+  own with `GUI_SetDockLayoutCustom`), a missing or invalid slot rectangle
+  keeps the layout's cells, a window with an unknown slot floats, an invalid
+  rectangle keeps the window's shape, and open windows without a section do
+  not change.
+- A file of a newer version changes nothing: `GUI_LoadDockLayout` returns
+  false.
+
 ## Settings
 
 The GUI's settings have compile-time defaults (`GUI_SHADOWS`, `GUI_BORDERS`,

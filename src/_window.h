@@ -51,6 +51,7 @@ typedef enum {
 } EGUI_WindowButton;
 Rectangle       GUI_GetWindowButton(Rectangle shape, EGUI_WindowButton button);
 Rectangle       GUI_GetWindowBottom(Rectangle shape);
+Rectangle       GUI_GetWindowScrollbar(Rectangle workspace, float border);
 void            GUI_WindowUpdateShapeForContent(GUI_Window *window);
 
 // > IMPLEMENTATION
@@ -279,27 +280,11 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
         GUI_Face(GUI_MakePin((Vector2) { shape_title.x + border * scale, shape_title.y + border * scale }, icon_w));
     }
 
-    // Vertical scroll
-    // Scrollbar
+    // Vertical scrollbar, right of the workspace
     Rectangle workspace = window->workspace;
-    if (workspace.height < window->content_height) {
-        float ratio = workspace.height / window->content_height;
-        float bar_h = ratio * workspace.height;
-        float bar_y = workspace.y + (window->scroll_offset / window->content_height) * workspace.height;
-
-        DrawRectangleRec((Rectangle){
-            workspace.x + workspace.width,
-            workspace.y,
-            border * scale * 3,
-            workspace.height
-        }, colors.bg_color_2);
-        DrawRectangleRec((Rectangle){
-            workspace.x + workspace.width + border * scale,
-            bar_y,
-            border * scale,
-            bar_h
-        }, colors.tx_color_0);
-    }
+    if (workspace.height < window->content_height)
+        GUI_DrawScrollbar(GUI_GetWindowScrollbar(workspace, border * scale), window->scroll_offset,
+            window->content_height, workspace.height, true, colors, border * scale);
 
     #if DEV_DEBUG_GUI == 1
     DrawDebugRect(shape_bottom, ColorAlpha(YELLOW, 0.85f));
@@ -431,6 +416,9 @@ void GUI_UpdateAndDrawWindow(GUI_Window *window, Rectangle limits)
         window->scroll_offset = 0;
     } else {
         workspace.width -= border * scale * 3; // Reserve some space
+        // Its scrollbar drags (GUI_ScrollbarDrag)
+        GUI_ScrollbarDrag(window, GUI_GetWindowScrollbar(workspace, border * scale), &window->scroll_offset,
+            window->content_height, workspace.height, true, is_focusable);
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - workspace.height);
     }
     window->workspace = workspace;
@@ -892,6 +880,13 @@ Rectangle GUI_GetWindowPanel(Rectangle shape)
     Rectangle menu          = GUI_GetWindowButton(shape, EGUI_WindowButton_Menu);
     float x                 = menu.x - GUI_GetFontSetup(GUI_CTX.setup->font)->border * GUI_CTX.state->scale;
     return (Rectangle){ x, shape_title.y, shape_title.x + shape_title.width - x, shape_title.height };
+}
+
+// The vertical scrollbar of a window: right of its `workspace` (the
+// workspace less the scrollbar), three borders wide
+Rectangle GUI_GetWindowScrollbar(Rectangle workspace, float border)
+{
+    return (Rectangle){ workspace.x + workspace.width, workspace.y, border * 3, workspace.height };
 }
 
 Rectangle GUI_GetWindowBottom(Rectangle shape)

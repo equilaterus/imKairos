@@ -1,10 +1,10 @@
 // Scrolling with the gamepad (16-E, user request: the Steam Deck's left pad or
-// a gamepad's left stick): the left stick scrolls as the wheel what is under
-// the mouse (a window, a multiline input, which it focuses as the wheel
-// does); with the mouse over no scroll, the focused one: a focused multiline
-// input or file editor, else the front window. Pushed down scrolls down; a
-// dead zone ignores a stick at rest; no gamepad or a speed of 0 scrolls
-// nothing; the mouse wheel keeps working.
+// a gamepad's left stick): the left stick adds to the wheel, so it scrolls
+// what the wheel scrolls, by the same rules: the window under the mouse, a
+// multiline input under it before its window (which it focuses, as the
+// wheel), a file editor under it; over no scroll, nothing. Pushed down
+// scrolls down; a dead zone ignores a stick at rest; no gamepad or a speed
+// of 0 scrolls nothing; the mouse wheel keeps working.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -122,35 +122,24 @@ int main(void)
     TEST_Expect("over an input: it scrolls", lines_scroll > 0);
     TEST_Expect("over an input: its window does not", front->scroll_offset == 0);
 
-    // The mouse over no scroll: the focused input
+    // Over no scroll: nothing, as the wheel (the input keeps its focus)
     Stick(1.0f, outside, 10);
-    TEST_Expect("outside: the focused input scrolls", gui_temp.focus_status.scroll_y > lines_scroll);
+    TEST_Expect("outside: the focused input does not scroll", gui_temp.focus_status.scroll_y == lines_scroll);
     TEST_Expect("outside: the windows do not", front->scroll_offset == 0 && back->scroll_offset == 0);
 
-    // No focused scroll: the front window
-    GUI_SetFocus(NULL);
-    Frame();
-    Stick(1.0f, outside, 10);
-    TEST_Expect("outside, nothing focused: the front window scrolls", front->scroll_offset > 0);
-    TEST_Expect("outside, nothing focused: the back window does not", back->scroll_offset == 0);
-    front->scroll_offset = 0;
-
-    // A focused file editor
+    // A file editor under the mouse
     char error[256];
     SaveFileText(DOC_PATH, (char *)TextFormat("%s%s%s", lines, lines, lines));
     TEST_Expect("open", GUI_DocOpen(&doc, DOC_PATH, error, sizeof(error)));
     opt                 = GUI_MakeWindowOpt(WIN_EDITOR, EditorContents);
     opt.shape           = (Rectangle){ 200, 200, 300, 200 };
-    GUI_OpenWindowOpt(opt);
+    GUI_Window *editor  = GUI_OpenWindowOpt(opt);
     Frame();
-    GUI_SetFocus(&doc);
-    Frame();
-    Stick(1.0f, outside, 10);
-    TEST_Expect("outside: the focused file editor scrolls", doc.scroll_y > 0);
-    TEST_Expect("outside: the windows do not", front->scroll_offset == 0 && back->scroll_offset == 0);
+    Stick(1.0f, (Vector2){ editor->shape.x + 150, editor->shape.y + 100 }, 10);
+    TEST_Expect("over a file editor: it scrolls", doc.scroll_y > 0);
+    TEST_Expect("over a file editor: its window does not", editor->scroll_offset == 0);
     GUI_DocClose(&doc);
     GUI_RemoveWindow(WIN_EDITOR);
-    GUI_SetFocus(NULL);
     Frame();
 
     // Off: a speed of 0, or no gamepad

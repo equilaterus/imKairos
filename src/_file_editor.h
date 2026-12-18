@@ -316,9 +316,6 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
         if (shift)  doc->scroll_x -= wheel * cell.x * 8;
         else        doc->scroll_y -= wheel * cell.y * 3;
         if (CheckCollisionPointRec(mouse, text)) GUI_CTX.temp->cursor = EGUI_Cursor_Text;
-    } else if (is_focused) {
-        // Focused, the mouse elsewhere: the gamepad's stick
-        doc->scroll_y -= GUI_TakeStickScroll() * cell.y * 3;
     }
     if (is_focused) GUI_FileEditorKeys(doc, page_lines);
     if (doc->ensure_visible) {

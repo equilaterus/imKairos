@@ -1282,8 +1282,7 @@ static void GUI_InputEdit(
         // (only when the text is taller than the input)
         bool  scrolls   = type == EGUI_Input_Multi && is_cursor_over &&
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
-        float wheel     = scrolls ? GUI_GetWheel() :
-                          type == EGUI_Input_Multi && GUI_InputScrollbarW(shape, buffer, font) > 0 ? GUI_TakeStickScroll() : 0.0f;
+        float wheel     = scrolls ? GUI_GetWheel() : 0.0f;
         focus_status->scroll_y = type == EGUI_Input_Multi ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_CTX.setup->scroll_speed, changed || just_focused, font) : 0.0f;
         // Kept for when the focus moves away

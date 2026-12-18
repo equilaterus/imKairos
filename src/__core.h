@@ -767,14 +767,6 @@ typedef struct {
     Vector2         cursor_last;
     Vector2         cursor_current;
     bool            cursor_over_gui;                // True if the pointer is over any of the elements in the GUI
-    // Scroll (GUI_GetWheel): this frame's wheel and gamepad left stick, in
-    // wheel steps; the stick's part goes to a focused scroll
-    // (GUI_TakeStickScroll) when the mouse was over no scroll last frame
-    float           wheel;
-    float           stick;
-    bool            stick_taken;                    // A focused scroll took the stick this frame
-    bool            scroll_over;                    // The mouse is over a scroll this frame
-    bool            scroll_over_last;               // ... and last frame
     bool            cursor_double_click;            // The left button was double-clicked this frame
     double          click_time;                     // GetTime() of the last single click, 0 after a double click
     Vector2         click_position;                 // Cursor position of the last click
@@ -853,7 +845,6 @@ bool            GUI_IsCurrentWindowTarget(int window_id);
 bool            GUI_IsCursorOverOverlay(void);
 bool            GUI_IsDoubleClick(void);
 float           GUI_GetWheel(void);
-float           GUI_TakeStickScroll(void);
 bool            GUI_IsFocused(const void *owner);
 void            GUI_SetFocus(void *owner);
 // > FRAME PIPELINE

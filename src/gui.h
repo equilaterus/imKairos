@@ -166,18 +166,11 @@ void GUI_AfterWindowContents(GUI_Window* window)
     bool is_cursor_over     = CheckCollisionPointRec(GUI_CTX.temp->cursor_current, window->shape) &&
                               GUI_IsCurrentWindowTarget(window->id) && // Not under another window
                               !GUI_IsCursorOverOverlay();              // Nor under an open overlay
-    // The front window takes the stick when the mouse is over no scroll
-    if (vertical_scroll) {
-        float wheel = 0.0f;
-        if (is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
-            GUI_CTX.temp->scroll_over = true;
-            wheel = GUI_GetWheel();
-        } else if (!is_cursor_over && window->id == GUI_CTX.state->z_index[0])
-            wheel = GUI_TakeStickScroll();
-        window->scroll_offset -= wheel * GUI_CTX.setup->scroll_speed;
+    if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
+        float wheel = GUI_GetWheel();
+        if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_CTX.setup->scroll_speed;
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - window->workspace.height);
     }
-    if (GUI_CTX.temp->window_wheel_child) GUI_CTX.temp->scroll_over = true;
 
     //rlPopMatrix();
     GUI_CTX.temp->window_current_id = GUI_NO_WIN;
@@ -223,23 +216,13 @@ bool GUI_IsDoubleClick(void)
 }
 
 // This frame's scroll in wheel steps (positive is up, as raylib's wheel):
-// the mouse wheel and the gamepad's left stick, for the scroll under the
-// mouse. A scroll under the mouse sets GUI_Temp.scroll_over.
+// the mouse wheel plus the gamepad's left stick (pushed down scrolls down,
+// past a dead zone). Everything that took the wheel takes it, the same way.
 float GUI_GetWheel(void)
 {
-    return GUI_CTX.temp->wheel;
-}
-
-// The stick's scroll for a focused scroll (a focused multiline input or file
-// editor, then the front window), when the mouse is over no scroll (this
-// frame so far, nor last frame): the first one that asks this frame takes
-// it, the rest get 0.
-float GUI_TakeStickScroll(void)
-{
-    GUI_Temp *temp = GUI_CTX.temp;
-    if (temp->stick == 0.0f || temp->stick_taken || temp->scroll_over || temp->scroll_over_last) return 0.0f;
-    temp->stick_taken = true;
-    return temp->stick;
+    float stick_y = IsGamepadAvailable(0) ? GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y) : 0.0f;
+    float stick   = fabsf(stick_y) > GUI_GAMEPAD_DEADZONE ? -stick_y * GUI_CTX.setup->gamepad_scroll * GetFrameTime() : 0.0f;
+    return GetMouseWheelMove() + stick;
 }
 
 // Whether the control of `owner` (an input's owner, a GUI_FileEditor's
@@ -274,15 +257,6 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->cursor_over_gui   = false;
     GUI_CTX.temp->cursor_current    = LimitVector2Rect(GetMousePosition(), GetScreenRect());
 
-    // The wheel and the gamepad's left stick (pushed down scrolls down)
-    GUI_Temp *temp          = GUI_CTX.temp;
-    float stick_y           = IsGamepadAvailable(0) ? GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y) : 0.0f;
-    temp->stick             = fabsf(stick_y) > GUI_GAMEPAD_DEADZONE ? -stick_y * GUI_CTX.setup->gamepad_scroll * GetFrameTime() : 0.0f;
-    temp->wheel             = GetMouseWheelMove() + temp->stick;
-    temp->stick_taken       = false;
-    temp->scroll_over_last  = temp->scroll_over;
-    temp->scroll_over       = false;
-
     // Update last focused ptr
     GUI_CTX.temp->control_focus_last = GUI_CTX.temp->control_focus_ptr;
 
@@ -301,6 +275,7 @@ void GUI_BeginDraw(EGUI_Cursor cursor_style)
     GUI_CTX.temp->inspector.cursor_over.found = false;
 
     // Double click (GUI_IsDoubleClick)
+    GUI_Temp *temp              = GUI_CTX.temp;
     Vector2 cursor              = temp->cursor_current;
     temp->cursor_double_click   = false;
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {

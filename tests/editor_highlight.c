@@ -32,7 +32,7 @@ static Image Draw(void)
             GUI_Box box         = GUI_MakeBox(shape);
             box.opt.font        = EGUI_Font_Default;
             box.opt.colors      = EGUI_ThemeColor_KairosEditor;
-            GUI_Editor(box, text, text, sizeof(text), EGUI_Lang_C);
+            GUI_Editor(box, text, text, sizeof(text), EGUI_Input_Multi, EGUI_Lang_C);
         GUI_EndDraw();
         EndTextureMode();
         BeginDrawing();

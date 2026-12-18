@@ -1,6 +1,6 @@
 # Task 16 — Enhance scrolls
 
-Status: in progress (1/4 done; low priority: internal cleanup)
+Status: in progress (2/5 done; low priority: internal cleanup)
 
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
@@ -79,3 +79,20 @@ Status: pending
   horizontal.
 - Verify: `tests/file_editor.c` and the window and input scroll tests pass;
   drag the File window's and a window's scrollbar in the smoke demo.
+
+## Subtask 16-E — Scroll with the gamepad
+
+Status: done (#108, `tests/gamepad_scroll.c`)
+
+- Added at the user's request (December 2026): scrolling works with the
+  Steam Deck's left pad and with a gamepad's left stick.
+- Done: `GUI_GetWheel()` is the mouse wheel plus the left stick (dead zone
+  0.2, `GUI_Setup.gamepad_scroll`, `[scroll] gamepad`; 0 turns it off). It
+  replaces `GetMouseWheelMove()` where the GUI scrolled with the wheel, so
+  the stick scrolls exactly what the wheel scrolls, by the same rules (what
+  is under the mouse; the child before its window). The Deck's left
+  trackpad already arrives as the wheel.
+- At the user's request the stick adds nothing else: a first version also
+  scrolled the focused control with the mouse elsewhere, with new state to
+  decide who took it; the user rejected it as bloat (see
+  `docs/conventions.md`, "Reuse before adding").

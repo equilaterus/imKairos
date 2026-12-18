@@ -174,7 +174,7 @@ Status: done (#43, `EGUI_Input_Multi`, `tests/input_multiline.c`)
   and the selection (one rectangle per line) on their lines
   (`GUI_InputCaretY`, `GUI_FocusStatus.type`).
 - Note: at the user's request #43 also ships parts of 15-A and 15-B; see
-  their notes in [Multiline wrapping](../low-priority/15-multiline-wrap.md).
+  their notes in [Multiline wrapping](15-multiline-wrap.md).
 
 - Depends on: 02-C, 02-M.
 - Scope: add an input option or additive control that accepts newline insertion

@@ -121,7 +121,7 @@ them):
 - [14 — Scrolling](low-priority/14-scrolling.md): scroll regions, wheel,
   scrollbar drag, horizontal and nested scrolling. Windows and multiline
   inputs already scroll with the wheel.
-- [15 — Multiline wrapping](low-priority/15-multiline-wrap.md), at the user's
+- [15 — Multiline wrapping](done/15-multiline-wrap.md) (done), at the user's
   request.
 - [16 — Enhance scrolls](low-priority/16-enhance-scrolls.md): move the window
   and multiline input scrolls onto the scroll region of 14; 16-D makes

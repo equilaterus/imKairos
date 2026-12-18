@@ -236,6 +236,7 @@ static float value_float     = 3.5f;
 static char  text_raylib[64] = "WiWm raylib font";
 static char  text_share[64]  = "WiWm ShareTech";
 static char  text_lines[128] = "first line\nsecond line\n\nfourth";
+static char  text_wrap[512]  = "Long lines wrap by the width of the input: resize the window to see them wrap again.\nA newline still starts a new line.";
 
 // A row: label on the left, the input on the right
 static Rectangle InputRow(const char *label, int rows)
@@ -266,6 +267,8 @@ static void InputsWindowContents(GUI_Window *window)
 
     // Enter inserts a newline
     GUI_Input(GUI_MakeBox(InputRow("Multiline", 3)), text_lines, text_lines, sizeof(text_lines), EGUI_Input_Multi);
+    // The same, its lines wrapped by the width (EGUI_Input_Wrap)
+    GUI_Input(GUI_MakeBox(InputRow("Wrapped", 4)), text_wrap, text_wrap, sizeof(text_wrap), EGUI_Input_Wrap);
 }
 
 static GUI_WindowOpt InputsWindowOpt(void)
@@ -446,7 +449,7 @@ static void EditorWindowContents(GUI_Window *window)
     GUI_GridForXY(0, 0, 0);
     GUI_Box box         = GUI_MakeBox(GUI_GridNextY());
     box.opt.font        = EGUI_Font_Default;     // Unifont: monospaced, the columns line up
-    GUI_Editor(box, editor_text, editor_text, sizeof(editor_text), EGUI_Lang_C);
+    GUI_Editor(box, editor_text, editor_text, sizeof(editor_text), EGUI_Input_Wrap, EGUI_Lang_C);
 }
 
 static GUI_WindowOpt EditorWindowOpt(void)

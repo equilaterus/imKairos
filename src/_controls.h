@@ -59,13 +59,14 @@ float GUI_InputScrollX(Rectangle shape, const char *buffer, int caret, float scr
 float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scroll_y, bool show_caret, EGUI_Font font);
 float GUI_InputScrollbarW(Rectangle shape, const char *buffer, EGUI_Font font);
 int  GUI_InputHitTest(const char *buffer, float x, EGUI_Font font);
-int  GUI_InputLineAt(const char *buffer, int line);
+int  GUI_InputLineAt(const char *buffer, int line, EGUI_Font font);
 int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, float scroll_y, EGUI_Font font);
 bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 // A multiline input of code: its text highlighted as `lang`, line by line
-// (_highlight.h). Edits as an EGUI_Input_Multi input.
-void GUI_Editor(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_Lang lang);
+// (_highlight.h). `type` is EGUI_Input_Multi, or EGUI_Input_Wrap to wrap
+// its lines by its width.
+void GUI_Editor(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type, EGUI_Lang lang);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
 void GUI_DrawCheck(GUI_Box box, bool value, const char *on_txt, const char *off_txt, EGUI_ControlStatus status);
@@ -662,29 +663,77 @@ void GUI_Text(GUI_Box box, const char* text)
 // < END TEXT
 
 // > INPUTS
-// X of the caret at byte `offset`, relative to the inner left edge of the
-// input (shape.x + border * scale). Drawing and hit testing both use it.
-// It is measured from the start of the caret's line.
-float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
+// The rows of a multiline input are its lines; with a wrap width
+// (GUI_Temp.current_input_wrap_w, set by GUI_Input for EGUI_Input_Wrap) a
+// line is cut after its last space that fits (spaces may hang past the
+// width), or after its last character that fits when a word does not; a row
+// keeps at least one character. A byte where a row is cut starts the next row.
+// Drawing, hit testing and the caret moves use the same rows.
+
+// X of byte `offset` in the row that starts at `row_start`, relative to the
+// inner left edge of the input
+static float GUI_InputRowX(const char *buffer, int row_start, int offset, EGUI_Font font)
 {
-    GUI_FontSetup *font_setup = GUI_GetFontSetup(font);
-    float scale = GUI_CTX.state->scale;
-    int line_start = offset;
-    while (line_start > 0 && buffer[line_start - 1] != '\n') line_start--;
-    return font_setup->blink_delta.x * scale
-        + GUI_MeasureAdjustedText(TextSubtext(buffer, line_start, offset - line_start), font).x;
+    return GUI_GetFontSetup(font)->blink_delta.x * GUI_CTX.state->scale
+        + GUI_MeasureAdjustedText(TextSubtext(buffer, row_start, offset - row_start), font).x;
 }
 
-// Y of the caret at byte `offset`, relative to its first line: one line
-// height (as the text is drawn) per newline before it.
+// Start of the row after the one that starts at `start`, or -1 if it is the last
+static int GUI_InputRowNext(const char *buffer, int start, EGUI_Font font)
+{
+    float wrap_w    = GUI_CTX.temp->current_input_wrap_w;
+    int   size      = StringSize(buffer);
+    int   cut       = -1;       // After the last space
+    int   i         = start;
+    while (i < size && buffer[i] != '\n') {
+        int next = GUI_Utf8Next(buffer, size, i);
+        if (wrap_w > 0 && i > start && buffer[i] != ' ' && GUI_InputRowX(buffer, start, next, font) > wrap_w)
+            return cut > start ? cut : i;
+        if (buffer[i] == ' ') cut = next;
+        i = next;
+    }
+    return i < size ? i + 1 : -1;
+}
+
+// The last caret of the row that starts at `start`: before its newline, the
+// end of the text, or before the character a wrapped row is cut after
+static int GUI_InputRowEnd(const char *buffer, int start, EGUI_Font font)
+{
+    int size = StringSize(buffer);
+    int next = GUI_InputRowNext(buffer, start, font);
+    return next < 0 ? size : buffer[next - 1] == '\n' ? next - 1 : GUI_Utf8Prev(buffer, size, next);
+}
+
+// Row of byte `offset` (0 is the first); where it starts in `row_start`
+static int GUI_InputRowOf(const char *buffer, int offset, int *row_start, EGUI_Font font)
+{
+    int row = 0, start = 0;
+    for (int next = GUI_InputRowNext(buffer, 0, font); next >= 0 && next <= offset; next = GUI_InputRowNext(buffer, start, font)) {
+        start = next;
+        row++;
+    }
+    if (row_start != NULL) *row_start = start;
+    return row;
+}
+
+// X of the caret at byte `offset`, relative to the inner left edge of the
+// input (shape.x + border * scale). Drawing and hit testing both use it.
+// It is measured from the start of the caret's row.
+float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
+{
+    int row_start = offset;
+    if (GUI_CTX.temp->current_input_wrap_w > 0) GUI_InputRowOf(buffer, offset, &row_start, font);
+    else while (row_start > 0 && buffer[row_start - 1] != '\n') row_start--;
+    return GUI_InputRowX(buffer, row_start, offset, font);
+}
+
+// Y of the caret at byte `offset`, relative to its first row: one line
+// height (as the text is drawn) per row before it.
 float GUI_InputCaretY(const char *buffer, int offset, EGUI_Font font)
 {
     float scale  = GUI_CTX.state->scale;
     float line_h = GUI_MeasureText("a\na", font, scale).y - GUI_MeasureText("a", font, scale).y;
-    int   lines  = 0;
-    for (int i = 0; i < offset && buffer[i] != '\0'; i++)
-        if (buffer[i] == '\n') lines++;
-    return lines * line_h;
+    return GUI_InputRowOf(buffer, offset, NULL, font) * line_h;
 }
 
 // Horizontal scroll of a focused input with the caret at byte `caret`; the
@@ -756,15 +805,16 @@ float GUI_InputScrollbarW(Rectangle shape, const char *buffer, EGUI_Font font)
     return end_y > 0 && end_y + text_h > visible_h ? setup->border * scale * 3 : 0.0f;
 }
 
-// Codepoint boundary of the first line of `buffer` whose caret is nearest to
+// Codepoint boundary of the first row of `buffer` whose caret is nearest to
 // `x` (relative like GUI_InputCaretX). On a tie it keeps the left one.
 int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
 {
     int   size      = StringSize(buffer);
+    int   end       = GUI_InputRowEnd(buffer, 0, font);
     int   best      = 0;
     float best_dist = fabsf(GUI_InputCaretX(buffer, 0, font) - x);
     int   offset    = 0;
-    while (offset < size && buffer[offset] != '\n') {
+    while (offset < end) {
         offset = GUI_Utf8Next(buffer, size, offset);
         float dist = fabsf(GUI_InputCaretX(buffer, offset, font) - x);
         if (dist >= best_dist) break;   // Carets only move right
@@ -774,16 +824,14 @@ int GUI_InputHitTest(const char *buffer, float x, EGUI_Font font)
     return best;
 }
 
-// Start of line `line` (0 is the first), or of the last line if there are
+// Start of row `line` (0 is the first), or of the last row if there are
 // fewer.
-int GUI_InputLineAt(const char *buffer, int line)
+int GUI_InputLineAt(const char *buffer, int line, EGUI_Font font)
 {
     int start = 0;
-    for (int i = 0; buffer[i] != '\0' && line > 0; i++) {
-        if (buffer[i] == '\n') {
-            start = i + 1;
-            line--;
-        }
+    for (int next = GUI_InputRowNext(buffer, 0, font); line > 0 && next >= 0; next = GUI_InputRowNext(buffer, start, font)) {
+        start = next;
+        line--;
     }
     return start;
 }
@@ -796,7 +844,7 @@ int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, f
     float scale     = GUI_CTX.state->scale;
     float mouse_x   = GUI_CTX.temp->cursor_current.x - (shape.x + setup->border * scale);
     float mouse_y   = GUI_CTX.temp->cursor_current.y - (shape.y + (setup->border + setup->delta.y) * scale);
-    int   start     = GUI_InputLineAt(buffer, (int)fmaxf(0.0f, floorf((mouse_y + scroll_y) / GUI_InputCaretY("\n", 1, font))));
+    int   start     = GUI_InputLineAt(buffer, (int)fmaxf(0.0f, floorf((mouse_y + scroll_y) / GUI_InputCaretY("\n", 1, font))), font);
     return start + GUI_InputHitTest(buffer + start, mouse_x + scroll_x, font);
 }
 
@@ -809,10 +857,12 @@ int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, f
 static void GUI_DrawInputText(char *text, Vector2 position, Color tint, EGUI_Font font, EGUI_Lang lang)
 {
     float scale = GUI_CTX.state->scale;
-    if (lang == EGUI_Lang_Text) {
+    if (lang == EGUI_Lang_Text && GUI_CTX.temp->current_input_wrap_w <= 0) {
         GUI_DrawAdjustedTextEx(text, position, tint, scale, font);
         return;
     }
+    // Highlighted or wrapped: line by line, span by span; a span also ends
+    // where its row is cut, and the next row starts one line lower
     static unsigned char classes[GUI_EDITOR_MAX_LINE];
     float line_h    = GUI_InputCaretY("\n", 1, font);
     float y         = 0;
@@ -822,15 +872,22 @@ static void GUI_DrawInputText(char *text, Vector2 position, Color tint, EGUI_Fon
         while (text[line + length] != '\0' && text[line + length] != '\n') length++;
         int colored = IntMin(length, GUI_EDITOR_MAX_LINE);
         state = GUI_HighlightLine(lang, text + line, colored, state, classes);
+        int row = line, cut = GUI_InputRowNext(text, line, font);
         for (int at = line; at < line + length; ) {
+            if (cut >= 0 && cut <= line + length && at >= cut) {
+                row = cut;
+                cut = GUI_InputRowNext(text, row, font);
+                y  += line_h;
+            }
             int first = 0;      // Bytes of the first character
             GetCodepointNext(text + at, &first);
+            int   limit     = cut >= 0 && cut <= line + length ? cut : line + length;
             int   syntax    = at - line < colored ? classes[at - line] : EGUI_Syntax_Text;
             int   end       = at + first;
-            while (end < line + length && (end - line < colored ? classes[end - line] : EGUI_Syntax_Text) == syntax) end++;
+            while (end < limit && (end - line < colored ? classes[end - line] : EGUI_Syntax_Text) == syntax) end++;
             char  keep      = text[at + first];
             text[at + first] = '\0';
-            float x         = GUI_MeasureText(text + line, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
+            float x         = GUI_MeasureText(text + row, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
             text[at + first] = keep;
             keep            = text[end];
             text[end]       = '\0';
@@ -900,7 +957,7 @@ void GUI_DrawInput(
     float scroll_y          = 0.0f;
     float caret_x           = 0.0f;
     // A multiline caret or selection covers one line of text, as drawn
-    bool  multiline         = GUI_CTX.temp->focus_status.type == EGUI_Input_Multi;
+    bool  multiline         = GUI_InputIsMulti(GUI_CTX.temp->focus_status.type);
     float line_h            = multiline ? GUI_MeasureText("a", font, scale).y : font_setup->blink_size.y * scale;
     float line_top          = shape.y + (border + (multiline ? font_setup->delta.y : font_setup->blink_delta.y)) * scale;
     if (status == EGUI_ControlStatus_Focused) {
@@ -920,26 +977,27 @@ void GUI_DrawInput(
 
     GUI_BeginInnerControlScissor(shape, border, scale);
         // Selection of the focused input, behind the text: one rectangle per
-        // line, with the width of a space for a selected newline
+        // row, with the width of a space for a selected newline
         if (status == EGUI_ControlStatus_Focused) {
             int text_size   = StringSize(buffer);
             int anchor      = Clamp(GUI_CTX.temp->focus_status.select_anchor, 0, text_size);
             int cursor_idx  = Clamp(blink_cursor, 0, text_size);
+            int start       = IntMin(anchor, cursor_idx);
             int end         = IntMax(anchor, cursor_idx);
-            for (int start = IntMin(anchor, cursor_idx); start < end; ) {
-                int   line_end  = start;
-                while (line_end < end && buffer[line_end] != '\n') line_end++;
-                float start_x   = GUI_InputCaretX(buffer, start, font);
-                float end_x     = GUI_InputCaretX(buffer, line_end, font);
-                if (line_end < end)
+            int row         = 0;
+            float y         = line_top + GUI_InputRowOf(buffer, start, &row, font) * GUI_InputCaretY("\n", 1, font);
+            for (; start < end && row >= 0 && row < end; y += GUI_InputCaretY("\n", 1, font)) {
+                int   next      = GUI_InputRowNext(buffer, row, font);
+                bool  newline   = next >= 0 && buffer[next - 1] == '\n';
+                int   stop      = next < 0 ? text_size : newline ? next - 1 : next;
+                float start_x   = GUI_InputRowX(buffer, row, IntMax(start, row), font);
+                float end_x     = GUI_InputRowX(buffer, row, IntMin(end, stop), font);
+                if (newline && end > stop)
                     end_x += GUI_MeasureText(" ", font, scale).x;
                 DrawRectangleRec((Rectangle){
-                    shape.x + border * scale + start_x - scroll_x,
-                    line_top + GUI_InputCaretY(buffer, start, font),
-                    end_x - start_x,
-                    line_h
+                    shape.x + border * scale + start_x - scroll_x, y, end_x - start_x, line_h
                 }, GUI_SelectionColor(theme_colors));
-                start = line_end + 1;
+                row = next;
             }
         }
 
@@ -993,6 +1051,7 @@ bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot)
     case EGUI_Input_Float:
         return (codepoint >= '0' && codepoint <= '9') || (codepoint == '.' && !has_dot);
     case EGUI_Input_Multi:
+    case EGUI_Input_Wrap:
         return GUI_Utf8IsLatin1Printable(codepoint) || codepoint == '\n';
     }
     return false;
@@ -1035,10 +1094,15 @@ static void GUI_InputEdit(
         font = GUI_GetFont();
     }
 
+    // Wrapped rows: the inner width less the scrollbar and the caret
+    GUI_FontSetup *font_setup = GUI_GetFontSetup(font);
+    GUI_CTX.temp->current_input_wrap_w = type != EGUI_Input_Wrap ? 0.0f : fmaxf(1.0f,
+        shape.width - (5.0f * font_setup->border + font_setup->blink_size.x) * GUI_CTX.state->scale);
+
     // A multiline input whose text is taller than it takes the wheel before
     // its window. Without focus, the wheel gives it the focus as a click
     // there does, and scrolls it this frame
-    bool wheel_child = type == EGUI_Input_Multi && is_cursor_over &&
+    bool wheel_child = GUI_InputIsMulti(type) && is_cursor_over &&
                        GUI_InputScrollbarW(shape, buffer, font) > 0;
     if (wheel_child)
         GUI_CTX.temp->window_wheel_child = true;
@@ -1146,7 +1210,7 @@ static void GUI_InputEdit(
         }
 
         // Enter starts a new line, over the selection
-        if (type == EGUI_Input_Multi && IsKeyEnterPressed()) {
+        if (GUI_InputIsMulti(type) && IsKeyEnterPressed()) {
             blink_cursor  = GUI_TextReplace(buffer, buffer_size,
                 IntMin(select_anchor, blink_cursor), IntMax(select_anchor, blink_cursor), "\n", 1);
             select_anchor = blink_cursor;
@@ -1231,30 +1295,31 @@ static void GUI_InputEdit(
         // end of the text past the first or last line
         bool up       = IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_PAGE_UP);
         bool down     = IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_PAGE_DOWN);
-        bool vertical = type == EGUI_Input_Multi && (up || down);
+        bool vertical = GUI_InputIsMulti(type) && (up || down);
         if (vertical) {
             if (focus_status->multi_goal_x <= 0)
                 focus_status->multi_goal_x = GUI_InputCaretX(buffer, blink_cursor, font);
             float line_h    = GUI_InputCaretY("\n", 1, font);
             float inner_h   = shape.height - 2.0f * GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
             int   steps     = IsKeyPressed(KEY_PAGE_UP) || IsKeyPressed(KEY_PAGE_DOWN) ? IntMax(1, (int)(inner_h / line_h)) : 1;
-            int   line      = 0, last_line = 0;
-            for (int i = 0; i < text_size; i++)
-                if (buffer[i] == '\n') { last_line++; if (i < blink_cursor) line++; }
+            int   line      = GUI_InputRowOf(buffer, blink_cursor, NULL, font);
+            int   last_line = GUI_InputRowOf(buffer, text_size, NULL, font);
             line += up ? -steps : steps;
-            int next = GUI_InputLineAt(buffer, line);
+            int next = GUI_InputLineAt(buffer, line, font);
             blink_cursor = line < 0         ? 0 :
                            line > last_line ? text_size :
                            next + GUI_InputHitTest(buffer + next, focus_status->multi_goal_x, font);
             moved = true;
         }
-        // Home/End: start/end of the caret's line, or of the text with Ctrl
+        // Home/End: start/end of the caret's row, or of the text with Ctrl
+        int row_start = 0;
+        if (IsKeyPressed(KEY_HOME) || IsKeyPressed(KEY_END)) GUI_InputRowOf(buffer, blink_cursor, &row_start, font);
         if (IsKeyPressed(KEY_HOME)) {
-            while (blink_cursor > 0 && !(buffer[blink_cursor - 1] == '\n' && !ctrl)) blink_cursor--;
+            blink_cursor = ctrl ? 0 : row_start;
             moved = true;
         }
         if (IsKeyPressed(KEY_END)) {
-            while (blink_cursor < text_size && !(buffer[blink_cursor] == '\n' && !ctrl)) blink_cursor++;
+            blink_cursor = ctrl ? text_size : GUI_InputRowEnd(buffer, row_start, font);
             moved = true;
         }
         // Editing or moving without Shift clears the selection
@@ -1276,14 +1341,15 @@ static void GUI_InputEdit(
         bool  changed   = blink_cursor != focus_status->blink_cursor || text_size != size_start;
         float margin    = changed ? 0.1f : 0.0f;
         float target    = changed && just_focused ? 0.3f : margin;
-        focus_status->scroll_x = GUI_InputScrollX(shape, buffer, blink_cursor, focus_status->scroll_x, margin, target, font);
+        focus_status->scroll_x = type == EGUI_Input_Wrap ? 0.0f :
+            GUI_InputScrollX(shape, buffer, blink_cursor, focus_status->scroll_x, margin, target, font);
         // The wheel scrolls a multiline input under the mouse; the caret
         // is kept visible only when it moved or the text changed
         // (only when the text is taller than the input)
-        bool  scrolls   = type == EGUI_Input_Multi && is_cursor_over &&
+        bool  scrolls   = GUI_InputIsMulti(type) && is_cursor_over &&
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GUI_GetWheel() : 0.0f;
-        focus_status->scroll_y = type == EGUI_Input_Multi ?
+        focus_status->scroll_y = GUI_InputIsMulti(type) ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_CTX.setup->scroll_speed, changed || just_focused, font) : 0.0f;
         // Kept for when the focus moves away
         GUI_InputScroll *kept   = GUI_InputScrollOf(buffer, true);
@@ -1323,6 +1389,7 @@ static void GUI_InputEdit(
         focus_status->type                 = type;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state, lang);
+    GUI_CTX.temp->current_input_wrap_w = 0;
 }
 
 void GUI_Input(
@@ -1334,9 +1401,9 @@ void GUI_Input(
 
 void GUI_Editor(
     GUI_Box box, void *owner, char *buffer, int buffer_size,
-    EGUI_Lang lang)
+    EGUI_InputType type, EGUI_Lang lang)
 {
-    GUI_InputEdit(box, owner, buffer, buffer_size, EGUI_Input_Multi, lang, "Editor");
+    GUI_InputEdit(box, owner, buffer, buffer_size, type, lang, "Editor");
 }
 
 void GUI_Float(GUI_Box box, float *value, float min, float max)

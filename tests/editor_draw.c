@@ -30,7 +30,7 @@ static Image Draw(int lang)
             box.opt.font    = EGUI_Font_Default;
             box.opt.colors  = EGUI_ThemeColor_KairosEditor;
             if (lang < 0)   GUI_Input(box, text, text, sizeof(text), EGUI_Input_Multi);
-            else            GUI_Editor(box, text, text, sizeof(text), (EGUI_Lang)lang);
+            else            GUI_Editor(box, text, text, sizeof(text), EGUI_Input_Multi, (EGUI_Lang)lang);
         GUI_EndDraw();
         EndTextureMode();
         BeginDrawing();

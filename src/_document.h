@@ -1,8 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
- #include "_highlight.h"
-#endif
 #include <time.h>
 
 // > SUBMODULE: DOCUMENT

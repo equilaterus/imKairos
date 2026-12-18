@@ -3,11 +3,7 @@
 // an input loses the focus and the keys, and a button outside the windows is
 // not pressed. Its own button is, and it dims what is under it. Once
 // its contents close it (GUI_ModalClose), all of that works again.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

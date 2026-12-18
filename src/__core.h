@@ -1,9 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #define IDE_SYNTAX_HL 1
- #define IMPLEMENT_ALL
- #include "global.h"
-#endif
 #include <stdint.h>
 #include <errno.h>
 

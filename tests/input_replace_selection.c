@@ -1,11 +1,7 @@
 // Editing a focused input with a selection (task 020): typing replaces the
 // selected range, Backspace and Delete erase it, in both directions, with
 // multibyte text and near the buffer capacity.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

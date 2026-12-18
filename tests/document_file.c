@@ -2,11 +2,7 @@
 // missing files refused, and changes on disk: a clean document reloads, a
 // dirty one gets a conflict (Reload keeps the unsaved text one undo away),
 // a change within the same second is found, a deleted file is noticed.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

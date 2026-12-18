@@ -11,19 +11,22 @@ How to use the GUI from your own program. It is enough to rebuild
   and `art/broky` (Broky's default art).
 - A C compiler; the scripts in `run/` use GCC with `-std=c17 -pedantic`.
 
-## One translation unit
+## Including it
 
-The library is a unity build: every function is compiled in the one `.c` file
-that includes it with these macros. Include it in exactly one `.c` file:
+`gui.h` is the only include: it brings in `global.h` (raylib, rlgl, raymath,
+rayext, asset paths), stb_truetype and every module in order. Include it in
+one `.c` file, with `IMPLEMENT_ALL` defined before it for the implementation
+(stb_truetype's too, unless that file included `stb_truetype.h` itself
+before):
 
 ```c
-#define IDE_SYNTAX_HL 0                 // Headers skip their editor-only includes
-#define IMPLEMENT_ALL 1                 // Emit the implementation
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"                     // raylib, rlgl, raymath, rayext, asset paths
+#define IMPLEMENT_ALL                   // Emit the implementation
 #include "gui.h"
 ```
+
+The modules in `src/` are not compiled alone. Only one `.c` file can include
+`gui.h` today: `rayext.h` defines its helpers outside `IMPLEMENT_ALL`, so a
+second one fails to link (multiple definitions).
 
 Include paths: `src/` (for `global.h`, `gui.h`) and the repository root (for
 `3rd/stb_truetype.h`). Link raylib, `-lm` and `-pthread`.

@@ -1,10 +1,6 @@
 // Two text inputs in two windows: click, type and edit each one in turn.
 // Records the current behavior so later text editing tasks keep it.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

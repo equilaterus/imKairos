@@ -6,11 +6,7 @@
 // minimum window keeps a small window small, a faster wheel scrolls further,
 // a narrower tab indents less; the font, the scale and the cursors' size and
 // alpha (factors of each cursor's own) are set.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

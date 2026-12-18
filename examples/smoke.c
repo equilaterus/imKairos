@@ -1,8 +1,4 @@
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "voronoi.h"
 
@@ -425,8 +421,8 @@ static GUI_WindowOpt TabsWindowOpt(void)
 #define EDITOR_WINDOW_ID 8
 static char editor_text[4096] =
     "#pragma once\n"
-    "#ifndef IDE_SYNTAX_HL\n"
-    " #include \"__core.h\"\n"
+    "#ifndef GUI_SHADOWS\n"
+    " #define GUI_SHADOWS 1\n"
     " #include \"_grid.h\"\n"
     "#endif\n"
     "\n"

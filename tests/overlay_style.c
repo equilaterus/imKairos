@@ -1,10 +1,6 @@
 // An overlay (a GUI_ButtonMenu list) draws with the style where it was opened,
 // not with the one the caller set after the button; with or without its grid.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

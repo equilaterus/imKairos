@@ -2,11 +2,7 @@
 // GUI_BORDERS (on by default) set the theme's shadows and borders. With them
 // off, the pixels where the shadow and the outline go keep the background.
 // Shadows on auto: under floating windows and menus, none under docked ones.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

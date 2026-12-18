@@ -5,11 +5,7 @@
 // frame the manager reorders them. A click on a name selects the window
 // shown in Properties, which brings it to the front, minimizes/restores,
 // maximizes and closes it.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

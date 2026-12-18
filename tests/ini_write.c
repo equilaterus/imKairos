@@ -4,11 +4,7 @@
 // adds the key at the end of its section, and the section after a blank line
 // if missing; GUI_IniRemove, GUI_IniClearSection and GUI_IniRemoveSection
 // take lines out; GUI_IniSave replaces the file whole.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

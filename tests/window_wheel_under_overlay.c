@@ -2,11 +2,7 @@
 // open dropdown (GUI_ButtonMenu); over its list, the window that the list
 // covers does not scroll in that frame. Beside the list, over the window, the
 // wheel closes the dropdown and scrolls the window.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

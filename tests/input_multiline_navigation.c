@@ -5,11 +5,7 @@
 // of the line, Ctrl+Home and Ctrl+End to those of the text. PageUp and
 // PageDown move the lines that fit in the input. A single-line input ignores
 // Up/Down and PageUp/PageDown.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

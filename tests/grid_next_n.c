@@ -2,11 +2,7 @@
 // first to the end of the last (also the middle ones), and the next cell
 // starts after them. Drawn as in a window's layout: the rectangles cover
 // exactly those cells.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

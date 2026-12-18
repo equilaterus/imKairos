@@ -1,10 +1,6 @@
 // A window keeps its scroll when the focus moves to another window and back
 // (user report: changing the focused window sent it back to the top).
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

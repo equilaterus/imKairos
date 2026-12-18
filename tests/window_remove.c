@@ -2,11 +2,7 @@
 // bar does not keep the controls inactive, the next window takes the
 // z-priority, a window closed from its own panel does not run its contents and
 // a pending forced z-index is dropped.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

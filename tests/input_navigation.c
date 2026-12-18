@@ -1,11 +1,7 @@
 // Left, Right, Home and End move the caret one codepoint at a time over mixed
 // ASCII and multibyte text, stop at both ends and show the caret right after
 // moving it (task 016).
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

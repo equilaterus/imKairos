@@ -1,7 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
-#endif
 
 // > SUBMODULE: HIGHLIGHT
 // Syntax highlighting of source code, line by line: a class for each byte of

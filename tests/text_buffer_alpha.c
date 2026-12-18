@@ -3,11 +3,7 @@
 // over an opaque panel must leave the buffer opaque: if their blending lowers
 // its alpha, the screen under the buffer shows through the edges and the text
 // looks thin and dirty.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

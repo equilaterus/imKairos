@@ -3,11 +3,7 @@
 // stays still. Where only the back window is under the mouse, it scrolls.
 // Over a control of the window that does not take the wheel (a button, the
 // close button of its frame) the window still scrolls.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

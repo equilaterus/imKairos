@@ -2,11 +2,7 @@
 // selection without changing the text, Ctrl+X cuts it, Ctrl+V replaces it
 // with the characters the input accepts, cut at the buffer capacity. The
 // clipboard is the one of tests/input.h.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -2,11 +2,7 @@
 // "Scroll" window of examples/smoke.c): its list touches its button, above it
 // near the bottom of the screen, stays on the screen, and its items select.
 // The overlay repaints the button, whole even where the workspace cuts it.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

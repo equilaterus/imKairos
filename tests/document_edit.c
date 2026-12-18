@@ -1,11 +1,7 @@
 // GUI_Document (_document.h): typing and undo in steps, selection, moves by
 // characters, words and lines (columns with tabs), UTF-8, indentation with
 // Enter, Tab and Backspace, and find. On real files.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

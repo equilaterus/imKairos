@@ -1,13 +1,5 @@
 #pragma once
 
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
- #include "_setup.h"
- #include "_grid.h"
- #include "_overlay.h"
- #include "_controls.h"
- #include "_window.h"
-#endif
 
 // > SUBMODULE: TABS
 // Immediate-mode tabs: the caller owns every description and the selection;

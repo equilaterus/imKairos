@@ -1,9 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #define STB_TRUETYPE_IMPLEMENTATION
- #include "3rd/stb_truetype.h"
- #include "__core.h"
-#endif
 
 GUI_FontAtlas GUI_LoadFontAtlasASCII(const char *path, int pixel_size);
 void          GUI_UnloadFontAtlas(GUI_FontAtlas *atlas);

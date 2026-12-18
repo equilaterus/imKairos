@@ -1,11 +1,7 @@
 // GUI_Editor of C carries the state from line to line (GUI_HighlightLine): a
 // /* */ comment of several lines is green on every line, and the code after
 // it is not; a "/*" inside a string or a line comment does not open a comment.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

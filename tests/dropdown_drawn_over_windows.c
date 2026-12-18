@@ -3,11 +3,7 @@
 // in front covers it. A dropdown outside the windows, drawn after
 // GUI_UpdateAndDrawWindows as the application should, opens its list over
 // every window: its pixels show the red items, not the gray window under it.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

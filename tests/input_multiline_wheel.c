@@ -6,11 +6,7 @@
 // the caret under the mouse as a click, and scrolls it from where it was left
 // (an input keeps its scroll without focus, task 16-C).
 // A text taller than the input draws a scrollbar like the windows.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -3,11 +3,7 @@
 // with the panel color, open towards the panel; an inactive tab is darker; labels draw text in their tab. As
 // windows, a tab leaves its top corner pixels empty, and the panel its
 // bottom ones too.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

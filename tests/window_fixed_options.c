@@ -4,11 +4,7 @@
 // click on the title. no_title hides the title bar: the workspace starts at
 // the top, with no buttons nor a handle to move it. The program still moves,
 // resizes and maximizes it.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -1,11 +1,7 @@
 // Immediate-mode tabs (GUI_TabView): only the contents callback of the
 // selected tab runs in a frame, laid out on a grid reset to the panel under
 // the strip. A click on a tab selects it; the caller's selection changes.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

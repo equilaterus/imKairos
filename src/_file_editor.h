@@ -1,10 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
- #include "_highlight.h"
- #include "_document.h"
- #include "_controls.h"
-#endif
 
 // > SUBMODULE: FILE EDITOR
 // GUI_FileEditor: a code editor of a GUI_Document (_document.h), from Kairos

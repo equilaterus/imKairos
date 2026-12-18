@@ -1,7 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
-#endif
 
 
 // > SUBMODULE: GRID

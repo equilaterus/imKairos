@@ -5,11 +5,7 @@
 // wheel), a file editor under it; over no scroll, nothing. Pushed down
 // scrolls down; a dead zone ignores a stick at rest; no gamepad or a speed
 // of 0 scrolls nothing; the mouse wheel keeps working.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

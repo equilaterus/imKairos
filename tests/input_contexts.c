@@ -1,11 +1,7 @@
 // Two GUI contexts, each with a focused input, keep separate carets.
 // A context that is not drawn in a frame keeps its focus, so both inputs
 // can be focused at once (task 012).
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

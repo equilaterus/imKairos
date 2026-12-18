@@ -2,11 +2,7 @@
 // request and pressing Enter saves a collected-*.md file with the request and
 // the button, and closes the window. F2 over a window's control names the
 // window; Cancel closes without saving.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

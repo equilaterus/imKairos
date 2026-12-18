@@ -4,11 +4,7 @@
 // outside the list closes the dropdown, not the modal. A modal the
 // application stops drawing closes, as a dropdown whose owner is not drawn
 // (GUI_Modal is its owner).
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

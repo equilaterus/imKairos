@@ -1,11 +1,7 @@
 // A control of a window takes the mouse only inside the window workspace:
 // the part scrolled up under the title bar, or sticking out of the window,
 // is not pressed. The visible part is.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

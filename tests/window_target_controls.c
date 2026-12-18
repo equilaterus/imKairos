@@ -2,11 +2,7 @@
 // target, the top window under the mouse, and the focused one. A control
 // covered by another window is not pressed. A window without focus shows no
 // hover on its controls; the click that focuses it already presses them.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -4,11 +4,7 @@
 // as the same text in one color, on every line. An editor of plain text
 // (EGUI_Lang_Text) draws as a multiline input. (A smooth font such as
 // ShareTech can land a span 1 px off: task 20-C.)
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

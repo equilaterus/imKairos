@@ -5,11 +5,7 @@
 // section without ']', text after a header and a line without '=' with the
 // line's number. GUI_IniLoad reads a file; a missing one is an error for
 // it and an empty document for GUI_IniLoadOrEmpty.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

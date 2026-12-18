@@ -2,11 +2,7 @@
 // from their top to the baseline, leave as many rows above as below (one row
 // of rounding), with every font and at scale 1 and 2. The tab strip is as
 // tall as a line of text, its border and a margin (GUI_LineControlHeight).
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

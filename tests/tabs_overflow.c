@@ -4,11 +4,7 @@
 // a selected tab scrolls into view. Drawing the
 // tab view leaves the caller's grid and style as they were, also after a
 // switch, so the controls after it keep their place.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

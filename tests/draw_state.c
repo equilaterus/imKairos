@@ -1,10 +1,6 @@
 // GUI_GetDrawState returns the style and grid the next controls draw with, and
 // GUI_SetDrawState brings them back after a caller changed them.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

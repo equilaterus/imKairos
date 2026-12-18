@@ -18,7 +18,7 @@ That is the idea behind immediate mode: every frame is its own present. The inte
 
 The name also reflects the timing of its creation. ImKairos was built at a particular moment: late enough that the technology was no longer the obstacle, yet early enough that its core components still had to be written by hand, before AI made that work largely automatable. It was the right moment to understand the problem from the ground up.
 
-## Built by hand
+## Simple by design
 
 ImKairos reached its simplicity through experimentation and implementation, not by starting with an elaborate framework.
 
@@ -29,7 +29,7 @@ Programming starts with instructions, memory, sequence, selection and iteration.
 ## Design principles
 
 - **Immediate mode:** describe the interface directly in C code as part of your frame loop.
-- **Handmade C99:** explicit state, simple control flow and minimal abstraction.
+- **Plain C99:** explicit state, simple control flow and minimal abstraction.
 - **Customizable:** build your own controls, layouts, themes and cursors.
 - **Reusable:** integrate the GUI into existing raylib projects without adopting an entire engine.
 
@@ -104,7 +104,7 @@ docs    documentation and conventions
 
 ```
 src/global.h           shared includes and asset paths
-src/gui.h              public entry point and unity implementation
+src/gui.h              the only include, with IMPLEMENT_ALL before it
 src/__core.h           core types and context
 src/_controls.h        controls
 src/_grid.h            responsive grid
@@ -249,20 +249,16 @@ the windows (see [docs/integration.md](docs/integration.md#a-modal)).
 
 Read [docs/conventions.md](docs/conventions.md) before adding controls or changing library code.
 
-## Unity build integration
+## Integration
 
-Include the implementation in exactly one translation unit, as in [examples/smoke.c](examples/smoke.c):
+`src/gui.h` is the only include: it brings in raylib, the GUI's modules and stb_truetype. Include it in one `.c` file, with `IMPLEMENT_ALL` defined before it for the implementation, as in [examples/smoke.c](examples/smoke.c):
 
 ```c
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 ```
 
-The public entry point is `src/gui.h`; it includes the core and the GUI submodules. `IMPLEMENT_ALL` enables the implementation sections. `IDE_SYNTAX_HL` disables the editor-only include path when explicitly defined as above.
+The modules in `src/` are not meant to be compiled alone: `gui.h` includes them in order.
 
 Add the repository root and `src/` to your include paths, link raylib, libm and pthread. See [docs/integration.md](docs/integration.md) for the complete initialization, frame loop, asset setup and cleanup.
 

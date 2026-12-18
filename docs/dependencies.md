@@ -38,7 +38,7 @@ All kept (subtask 01-D).
 | `SnapFloat` | `_controls.h`, `_font.h` |
 | `DrawDebugRect` | `__core.h`, `_controls.h`, `_overlay.h`, `_window.h`, only inside `DEV_DEBUG_GUI*` blocks |
 
-## `3rd/stb_truetype.h`
+## `lib/stb_truetype.h`
 
 `stbtt_*` in `_font.h` (ASCII font atlas). Kept; `gui.h` includes it, with
 its implementation where `IMPLEMENT_ALL` is defined (unless the caller
@@ -79,7 +79,7 @@ lines at the top of `gui.h`):
 ```
 
 ```sh
-gcc -fsyntax-only -std=c17 -I3rd/raylib/src -Isrc -I. check.c
+gcc -fsyntax-only -std=c17 -Ilib/raylib/src -Isrc -I. check.c
 ```
 
 Every undeclared symbol reported is in the tables above: the `rayext.h`

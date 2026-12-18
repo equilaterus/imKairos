@@ -4,11 +4,7 @@
 // mouse, also outside the track; releasing ends it. Dragging a multiline
 // input's scrollbar keeps its caret and selection; dragging a window's does
 // not move the window. Under another window, a press does not start it.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

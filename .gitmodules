@@ -2,6 +2,6 @@
 	path = art/broky
 	url = https://github.com/Broky-s-Toolkit/art.git
 [submodule "lib/3rd/raylib"]
-	path = 3rd/raylib
+	path = lib/raylib
 	url = https://github.com/raysan5/raylib.git
 	ignore = untracked

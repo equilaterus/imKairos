@@ -5,9 +5,9 @@ How to use the GUI from your own program. It is enough to rebuild
 
 ## Requirements
 
-- raylib 5.5 (`3rd/raylib` is pinned to the `5.5` tag; see
+- raylib 5.5 (`lib/raylib` is pinned to the `5.5` tag; see
   [install/steamos.md](install/steamos.md) to build it).
-- This repository with its submodules: `src/` (the library), `3rd/stb_truetype.h`
+- This repository with its submodules: `src/` (the library), `lib/stb_truetype.h`
   and `art/broky` (Broky's default art).
 - A C compiler; the scripts in `run/` use GCC with `-std=c17 -pedantic`.
 
@@ -29,17 +29,17 @@ The modules in `src/` are not compiled alone. Only one `.c` file can include
 second one fails to link (multiple definitions).
 
 Include paths: `src/` (for `global.h`, `gui.h`) and the repository root (for
-`3rd/stb_truetype.h`). Link raylib, `-lm` and `-pthread`.
+`lib/stb_truetype.h`). Link raylib, `-lm` and `-pthread`.
 
 ```sh
 GUI=/path/to/gui
 gcc main.c -o main -std=c17 \
-    -I"$GUI/3rd/raylib/src" -I"$GUI/src" -I"$GUI" \
-    -L"$GUI/3rd/raylib/src" -Wl,-rpath,"$GUI/3rd/raylib/src" -lraylib -lm -pthread
+    -I"$GUI/lib/raylib/src" -I"$GUI/src" -I"$GUI" \
+    -L"$GUI/lib/raylib/src" -Wl,-rpath,"$GUI/lib/raylib/src" -lraylib -lm -pthread
 ```
 
 With a system raylib, use `pkg-config --cflags --libs raylib` instead of the
-`3rd/raylib/src` paths.
+`lib/raylib/src` paths.
 
 ## Assets
 
@@ -394,7 +394,7 @@ instead.
   (`git -C <path> checkout <commit>`). A hand-made copy of `src/` falls
   behind without anyone noticing: fixes such as the centered text of buttons
   and tabs never arrive.
-- Fetch the art too; `3rd/raylib` is only needed if you build raylib from it:
+- Fetch the art too; `lib/raylib` is only needed if you build raylib from it:
 
   ```sh
   git submodule add https://github.com/equilaterus/imKairos.git lib/gui

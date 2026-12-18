@@ -64,8 +64,9 @@ int  GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, 
 bool GUI_InputAccepts(EGUI_InputType type, int codepoint, bool has_dot);
 void GUI_Input(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type);
 // A multiline input of code: its text highlighted as `lang`, line by line
-// (_highlight.h). Edits as an EGUI_Input_Multi input.
-void GUI_Editor(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_Lang lang);
+// (_highlight.h). `type` is EGUI_Input_Multi, or EGUI_Input_Wrap to wrap
+// its lines by its width.
+void GUI_Editor(GUI_Box box, void *owner, char *buffer, int buffer_size, EGUI_InputType type, EGUI_Lang lang);
 void GUI_Float(GUI_Box box, float *value, float min, float max);
 // > CHECK
 void GUI_DrawCheck(GUI_Box box, bool value, const char *on_txt, const char *off_txt, EGUI_ControlStatus status);
@@ -856,24 +857,12 @@ int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, f
 static void GUI_DrawInputText(char *text, Vector2 position, Color tint, EGUI_Font font, EGUI_Lang lang)
 {
     float scale = GUI_CTX.state->scale;
-    if (lang == EGUI_Lang_Text && GUI_CTX.temp->input_wrap_w > 0) {
-        // Wrapped: row by row
-        float y = 0;
-        for (int row = 0; row >= 0; y += GUI_InputCaretY("\n", 1, font)) {
-            int  next   = GUI_InputRowNext(text, row, font);
-            int  stop   = next < 0 ? StringSize(text) : text[next - 1] == '\n' ? next - 1 : next;
-            char keep   = text[stop];
-            text[stop]  = '\0';
-            GUI_DrawAdjustedTextEx(text + row, (Vector2){ position.x, position.y + y }, tint, scale, font);
-            text[stop]  = keep;
-            row         = next;
-        }
-        return;
-    }
-    if (lang == EGUI_Lang_Text) {
+    if (lang == EGUI_Lang_Text && GUI_CTX.temp->input_wrap_w <= 0) {
         GUI_DrawAdjustedTextEx(text, position, tint, scale, font);
         return;
     }
+    // Highlighted or wrapped: line by line, span by span; a span also ends
+    // where its row is cut, and the next row starts one line lower
     static unsigned char classes[GUI_EDITOR_MAX_LINE];
     float line_h    = GUI_InputCaretY("\n", 1, font);
     float y         = 0;
@@ -883,15 +872,22 @@ static void GUI_DrawInputText(char *text, Vector2 position, Color tint, EGUI_Fon
         while (text[line + length] != '\0' && text[line + length] != '\n') length++;
         int colored = IntMin(length, GUI_EDITOR_MAX_LINE);
         state = GUI_HighlightLine(lang, text + line, colored, state, classes);
+        int row = line, cut = GUI_InputRowNext(text, line, font);
         for (int at = line; at < line + length; ) {
+            if (cut >= 0 && cut <= line + length && at >= cut) {
+                row = cut;
+                cut = GUI_InputRowNext(text, row, font);
+                y  += line_h;
+            }
             int first = 0;      // Bytes of the first character
             GetCodepointNext(text + at, &first);
+            int   limit     = cut >= 0 && cut <= line + length ? cut : line + length;
             int   syntax    = at - line < colored ? classes[at - line] : EGUI_Syntax_Text;
             int   end       = at + first;
-            while (end < line + length && (end - line < colored ? classes[end - line] : EGUI_Syntax_Text) == syntax) end++;
+            while (end < limit && (end - line < colored ? classes[end - line] : EGUI_Syntax_Text) == syntax) end++;
             char  keep      = text[at + first];
             text[at + first] = '\0';
-            float x         = GUI_MeasureText(text + line, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
+            float x         = GUI_MeasureText(text + row, font, scale).x - GUI_MeasureText(text + at, font, scale).x;
             text[at + first] = keep;
             keep            = text[end];
             text[end]       = '\0';
@@ -1405,9 +1401,9 @@ void GUI_Input(
 
 void GUI_Editor(
     GUI_Box box, void *owner, char *buffer, int buffer_size,
-    EGUI_Lang lang)
+    EGUI_InputType type, EGUI_Lang lang)
 {
-    GUI_InputEdit(box, owner, buffer, buffer_size, EGUI_Input_Multi, lang, "Editor");
+    GUI_InputEdit(box, owner, buffer, buffer_size, type, lang, "Editor");
 }
 
 void GUI_Float(GUI_Box box, float *value, float min, float max)

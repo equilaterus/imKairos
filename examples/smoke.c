@@ -449,7 +449,7 @@ static void EditorWindowContents(GUI_Window *window)
     GUI_GridForXY(0, 0, 0);
     GUI_Box box         = GUI_MakeBox(GUI_GridNextY());
     box.opt.font        = EGUI_Font_Default;     // Unifont: monospaced, the columns line up
-    GUI_Editor(box, editor_text, editor_text, sizeof(editor_text), EGUI_Lang_C);
+    GUI_Editor(box, editor_text, editor_text, sizeof(editor_text), EGUI_Input_Wrap, EGUI_Lang_C);
 }
 
 static GUI_WindowOpt EditorWindowOpt(void)

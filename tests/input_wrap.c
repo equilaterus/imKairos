@@ -3,7 +3,8 @@
 // the last character that fits when a word does not. Drawing, clicks,
 // Up/Down, Home/End and the selection use the same rows; there is no
 // horizontal scroll; a wider input wraps again. UTF-8 characters are never
-// split.
+// split. GUI_Editor takes EGUI_Input_Wrap too: its highlighted text wraps on
+// the same rows.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -24,13 +25,15 @@ static Rectangle    shape           = { 40, 40, 0, 200 };     // Width: 11 chara
 static GUI_State    gui_state;
 static GUI_Temp     gui_temp;
 static float        wrap_w;                                   // The width rows wrap at
+static bool         editor;                                   // Draw GUI_Editor (C) instead of GUI_Input
 
 static void Frame(void)
 {
     BeginTextureMode(gui_state.buffer);
     ClearBackground(BLACK);
     GUI_BeginDraw(EGUI_Cursor_Default);
-        GUI_Input(GUI_MakeBox(shape), text, text, sizeof(text), EGUI_Input_Wrap);
+        if (editor) GUI_Editor(GUI_MakeBox(shape), text, text, sizeof(text), EGUI_Input_Wrap, EGUI_Lang_C);
+        else        GUI_Input(GUI_MakeBox(shape), text, text, sizeof(text), EGUI_Input_Wrap);
     GUI_EndDraw();
     EndTextureMode();
     BeginDrawing();
@@ -136,6 +139,16 @@ int main(void)
     float left = shape.x + setup->border * scale;
     TEST_Expect("drawn: row 1 has text at its start", Ink((Rectangle){ left, At(11).y - 4, At(13).x - left, 8 }) > 0);
     TEST_Expect("drawn: nothing past row 0's width", Ink((Rectangle){ At(10).x + 2, At(0).y - 4, shape.x + shape.width - At(10).x - 6, 8 }) == 0);
+
+    // GUI_Editor, highlighted, on the same rows
+    editor = true;
+    Frame();
+    TEST_Expect("editor: row 1 has text at its start", Ink((Rectangle){ left, At(11).y - 4, At(13).x - left, 8 }) > 0);
+    TEST_Expect("editor: nothing past row 0's width", Ink((Rectangle){ At(10).x + 2, At(0).y - 4, shape.x + shape.width - At(10).x - 6, 8 }) == 0);
+    Click(At(38));
+    Expect("editor: click at the start of row 4", 38, 38);
+    editor = false;
+    Frame();
 
     // 15-B: Up/Down keep the x where they started, across wrapped and explicit lines
     SetCaret(2);

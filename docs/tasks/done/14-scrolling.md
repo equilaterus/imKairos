@@ -66,7 +66,7 @@ Status: not needed (user decision: no scroll region; see the task's status)
 
 - Note: #49 adds `GUI_Temp.window_wheel_child`: a child of the window
   under the mouse that takes the wheel (today only a multiline input whose
-  text is taller than it, see [15](../done/15-multiline-wrap.md)) makes the
+  text is taller than it, see [15](15-multiline-wrap.md)) makes the
   window skip it, set before the window reads the wheel. Set it from the
   regions too. Pending: hand the wheel to the parent when the child is at
   its end (today the child keeps it).

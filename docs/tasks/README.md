@@ -118,11 +118,11 @@ In order of priority (the task number):
 Low priority (`low-priority/`: technical or optional; no other task waits for
 them):
 
-- [14 — Scrolling](low-priority/14-scrolling.md) (not needed, at the user's
+- [14 — Scrolling](done/14-scrolling.md) (not needed, at the user's
   request): no reusable scroll region.
 - [15 — Multiline wrapping](done/15-multiline-wrap.md) (done), at the user's
   request.
-- [16 — Enhance scrolls](low-priority/16-enhance-scrolls.md) (done): one
+- [16 — Enhance scrolls](done/16-enhance-scrolls.md) (done): one
   draggable scrollbar for windows, multiline inputs and `GUI_FileEditor`
   (16-D); the gamepad's stick scrolls (16-E).
 - [17 — Dropdown scroll](low-priority/17-dropdown-scroll.md): long dropdown

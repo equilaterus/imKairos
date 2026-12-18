@@ -101,7 +101,7 @@ bool GUI_TabStrip(GUI_Box box, GUI_Tabs *tabs)
         total += w;
     }
     float max_scroll    = FloatMax(0, total - strip.width);
-    float wheel         = GetMouseWheelMove();
+    float wheel         = GUI_GetWheel();
     if (max_scroll > 0 && wheel != 0 && GUI_CheckCollisionCursorControlWin(clip)) {
         tabs->scroll -= wheel * GUI_CTX.setup->scroll_speed;
         GUI_CTX.temp->window_wheel_child = true;

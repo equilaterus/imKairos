@@ -586,6 +586,7 @@ GUI_Setup GUI_LoadSetupDefault(void)
         .docked_behind = GUI_DOCKED_BEHIND,
         .modal_dim  = GUI_MODAL_DIM,
         .scroll_speed = GUI_SCROLL_SPEED,
+        .gamepad_scroll = GUI_GAMEPAD_SCROLL,
         .window_min = { GUI_MIN_WIN_RECT.width, GUI_MIN_WIN_RECT.height },
         .editor     = GUI_MakeEditorSettingsDefault()
     };
@@ -684,6 +685,7 @@ bool GUI_LoadSettings(GUI_Setup *setup, GUI_State *state, const char *path)
     GUI_SettingBool(&ini, "dock", "docked_behind", &setup->docked_behind);
     GUI_SettingFloat(&ini, "modal", "dim", 0, 1, &setup->modal_dim);
     GUI_SettingFloat(&ini, "scroll", "speed", 1, 1000, &setup->scroll_speed);
+    GUI_SettingFloat(&ini, "scroll", "gamepad", 0, 1000, &setup->gamepad_scroll);
     GUI_SettingFloat(&ini, "window", "min_width", 1, 10000, &setup->window_min.x);
     GUI_SettingFloat(&ini, "window", "min_height", 1, 10000, &setup->window_min.y);
 

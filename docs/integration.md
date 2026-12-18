@@ -340,6 +340,7 @@ stays.
 ## Settings
 
 The GUI's settings have compile-time defaults (`GUI_SHADOWS`, `GUI_BORDERS`,
+`GUI_GAMEPAD_SCROLL`,
 `GUI_DOCKED_BEHIND`, `GUI_MODAL_DIM`, `GUI_SCROLL_SPEED`, `GUI_MIN_WIN_RECT`,
 `GUI_DOC_*`: define them before including the GUI). A settings file, read
 once after `GUI_LoadSetupDefault` and the application's own choices, changes
@@ -361,7 +362,7 @@ demo reads it:
 | `[window]` | `min_width`, `min_height`                                   |
 | `[dock]`   | `docked_behind`                                             |
 | `[modal]`  | `dim`                                                       |
-| `[scroll]` | `speed`                                                     |
+| `[scroll]` | `speed`, `gamepad` (wheel steps per second of the left stick; 0: off) |
 | `[cursor]` | `scale`, `alpha`: factors of each cursor's own              |
 | `[editor]` | `tab_width`, `undo_coalesce`, `disk_poll`, `max_file_mib`   |
 

@@ -23,12 +23,16 @@ typedef struct {
     char    clipboard[64];      // Replaces the system clipboard
     bool    clipboard_empty;    // GetClipboardText returns NULL
     float   wheel;              // Mouse wheel move this frame
+    bool    gamepad;            // A gamepad is connected, until changed
+    float   stick_y;            // Its left stick, -1 (up) to 1 (down), until changed
 } TEST_Input;
 
 static TEST_Input TEST_IN = { 0 };
 
 Vector2 __wrap_GetMousePosition(void)   { return TEST_IN.mouse; }
 float   __wrap_GetMouseWheelMove(void)  { return TEST_IN.wheel; }
+bool    __wrap_IsGamepadAvailable(int gamepad)                  { return gamepad == 0 && TEST_IN.gamepad; }
+float   __wrap_GetGamepadAxisMovement(int gamepad, int axis)    { return gamepad == 0 && axis == GAMEPAD_AXIS_LEFT_Y ? TEST_IN.stick_y : 0.0f; }
 // Tests draw frames as fast as they can (no wait for 60 FPS) on a clock of
 // their own: each TEST_EndFrame is 1/60 s, so timing (double clicks, the
 // caret's blink) is the same on any machine

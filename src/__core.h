@@ -13,6 +13,12 @@
 #define GUI_MAX_OPEN_WINS   256
 #define GUI_MAX_TEXTBOXES   256
 #define GUI_SCROLL_SPEED    16
+// The gamepad's left stick scrolls as the wheel: wheel steps per second fully
+// tilted (0: off), past a dead zone
+#ifndef GUI_GAMEPAD_SCROLL
+ #define GUI_GAMEPAD_SCROLL 12.0f
+#endif
+#define GUI_GAMEPAD_DEADZONE 0.2f
 #define GUI_NO_WIN          (-1)
 
 // Shadows (windows, menus) and the outline around windows: on unless the
@@ -277,6 +283,7 @@ typedef struct {
     bool                docked_behind;  // Docked windows behind the floating ones (GUI_DOCKED_BEHIND)
     float               modal_dim;      // Alpha of GUI_Modal's backdrop (GUI_MODAL_DIM)
     float               scroll_speed;   // Pixels a wheel step scrolls (GUI_SCROLL_SPEED)
+    float               gamepad_scroll; // Wheel steps per second of the left stick (GUI_GAMEPAD_SCROLL)
     Vector2             window_min;     // The smallest window (GUI_MIN_WIN_RECT's size)
     GUI_EditorSettings  editor;
 } GUI_Setup;
@@ -760,6 +767,14 @@ typedef struct {
     Vector2         cursor_last;
     Vector2         cursor_current;
     bool            cursor_over_gui;                // True if the pointer is over any of the elements in the GUI
+    // Scroll (GUI_GetWheel): this frame's wheel and gamepad left stick, in
+    // wheel steps; the stick's part goes to a focused scroll
+    // (GUI_TakeStickScroll) when the mouse was over no scroll last frame
+    float           wheel;
+    float           stick;
+    bool            stick_taken;                    // A focused scroll took the stick this frame
+    bool            scroll_over;                    // The mouse is over a scroll this frame
+    bool            scroll_over_last;               // ... and last frame
     bool            cursor_double_click;            // The left button was double-clicked this frame
     double          click_time;                     // GetTime() of the last single click, 0 after a double click
     Vector2         click_position;                 // Cursor position of the last click
@@ -837,6 +852,8 @@ bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
 bool            GUI_IsCursorOverOverlay(void);
 bool            GUI_IsDoubleClick(void);
+float           GUI_GetWheel(void);
+float           GUI_TakeStickScroll(void);
 bool            GUI_IsFocused(const void *owner);
 void            GUI_SetFocus(void *owner);
 // > FRAME PIPELINE

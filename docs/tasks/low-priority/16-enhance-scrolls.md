@@ -1,6 +1,6 @@
 # Task 16 — Enhance scrolls
 
-Status: in progress (1/5 done; low priority: internal cleanup)
+Status: in progress (2/5 done; low priority: internal cleanup)
 
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
@@ -82,19 +82,17 @@ Status: pending
 
 ## Subtask 16-E — Scroll with the gamepad
 
-Status: pending
+Status: done (#108, `tests/gamepad_scroll.c`)
 
-- Added at the user's request (December 2026): scrolling must work with the
-  Steam Deck's left pad and with a gamepad's left stick, over the scroll
-  under the mouse or the focused one (windows, multiline inputs, scroll
-  regions, `GUI_FileEditor`).
-- Scope: read the gamepad's left stick (and the Deck's left pad, as Steam
-  Input sends it) once per frame as a scroll amount, given to the same
-  owner the mouse wheel goes to (the child under the mouse first, then its
-  window), or to the focused scroll when the mouse is not over one.
-- Accept: the pad and the stick scroll exactly what the wheel would; the
-  mouse keeps working. Task 18's navigation stays on the d-pad (see its
-  note).
-- Verify: a GUI test drives the gamepad axis through `tests/input.h` (wrap
-  the gamepad functions in `run/test-linux.sh`) over a window, a multiline
-  input and a focused input with the mouse outside.
+- Added at the user's request (December 2026): scrolling works with the
+  Steam Deck's left pad and with a gamepad's left stick.
+- Done: `GUI_GetWheel()` is the mouse wheel plus the left stick (dead zone
+  0.2, `GUI_Setup.gamepad_scroll`, `[scroll] gamepad`; 0 turns it off). It
+  replaces `GetMouseWheelMove()` where the GUI scrolled with the wheel, so
+  the stick scrolls exactly what the wheel scrolls, by the same rules (what
+  is under the mouse; the child before its window). The Deck's left
+  trackpad already arrives as the wheel.
+- At the user's request the stick adds nothing else: a first version also
+  scrolled the focused control with the mouse elsewhere, with new state to
+  decide who took it; the user rejected it as bloat (see
+  `docs/conventions.md`, "Reuse before adding").

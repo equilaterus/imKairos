@@ -89,7 +89,7 @@ In order of priority (the task number):
   (05-B), a full-screen modal on the overlay's blocking (05-C).
 - [06 — Immediate-mode tabs](done/06-tabs.md) (done): 06-A to 06-D done before
   05 at the user's request; the icon animation moved to 22.
-- [07 — Docking](07-docking.md): slot layouts as in `simpler` (the user's
+- [07 — Docking](done/07-docking.md) (done): slot layouts as in `simpler` (the user's
   choice); 07-A done before 05 at the user's request; the menus and the dock tab
   groups moved to 23.
 - [08 — Demo, verification and documentation](08-demo-verification-docs.md)

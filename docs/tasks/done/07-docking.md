@@ -3,9 +3,9 @@
 Status: done (7/7)
 
 The menus (07-C) and the tab groups (07-F) moved to low priority task
-[23](low-priority/23-dock-menus-and-tab-groups.md) at the user's request.
+[23](../low-priority/23-dock-menus-and-tab-groups.md) at the user's request.
 
-See [the docking reference from `simpler`](../references/simpler-docking.md)
+See [the docking reference from `simpler`](../../references/simpler-docking.md)
 before starting these tasks.
 
 Model (decided by the user in December 2026, before 05 at their request):
@@ -115,7 +115,7 @@ demo, `tmp/layout.ini`)
 
 - Depends on: 07-E.
 - Reference: the `.ini` workspace format in `simpler`
-  (see [the simpler reference](../references/simpler-docking.md)):
+  (see [the simpler reference](../../references/simpler-docking.md)):
   `[window] docked`, `slot` by id, floating rectangle normalized to the
   monitor, and custom layouts as `layouts/<id>.ini`.
 - Scope: serialize the layout, each window's slot by id,
@@ -124,7 +124,7 @@ demo, `tmp/layout.ini`)
 - Accept: unknown/missing IDs or slots degrade to floating windows.
 - Verify: round-trip a mixed layout and load malformed/older-version samples.
 - Note: at the user's request, task
-  [13](13-workspace-persistence.md) builds the rest of the workspace (windows,
+  [13](../13-workspace-persistence.md) builds the rest of the workspace (windows,
   monitors, theme) on this format.
 
 ## Subtask 07-H — Resize docked slots
@@ -160,7 +160,7 @@ Status: done (pull request of branch `dock-layout-custom-save`,
 
 - Depends on: 07-G.
 - Reference: `simpler`'s `layouts/<id>.ini`
-  (see [the simpler reference](../references/simpler-docking.md)).
+  (see [the simpler reference](../../references/simpler-docking.md)).
 - Scope: write and read an application's custom layout (`GUI_DockLayout`:
   name, columns, rows, slots and their cells) as an INI, keeping the slot
   ids in the state (the layout's names must outlive it today), so that

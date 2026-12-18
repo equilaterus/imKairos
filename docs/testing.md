@@ -45,6 +45,10 @@ replacements: the GUI code, raylib window and rendering stay real, but each
 frame reads only the input that the test sets. Moving the real mouse during a
 run does not affect it.
 
+The gamepad (`IsGamepadAvailable`, `GetGamepadAxisMovement`) is wrapped:
+`TEST_IN.gamepad` connects one and `TEST_IN.stick_y` tilts its left stick;
+both stay until changed, so a test that sets them puts them back.
+
 The clipboard (`GetClipboardText`, `SetClipboardText`) is wrapped too: tests
 never touch the system clipboard. `TEST_SetClipboard(text)` fills it (`NULL`
 makes `GetClipboardText` fail) and `TEST_IN.clipboard` holds what the GUI

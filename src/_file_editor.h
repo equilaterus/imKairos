@@ -312,7 +312,7 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
     if (is_cursor_over) {
         // The wheel scrolls the text, not the window; Shift: sideways
         GUI_CTX.temp->window_wheel_child = true;
-        float wheel = GetMouseWheelMove();
+        float wheel = GUI_GetWheel();
         if (shift)  doc->scroll_x -= wheel * cell.x * 8;
         else        doc->scroll_y -= wheel * cell.y * 3;
         if (CheckCollisionPointRec(mouse, text)) GUI_CTX.temp->cursor = EGUI_Cursor_Text;

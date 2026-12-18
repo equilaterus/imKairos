@@ -114,6 +114,8 @@ int main(void)
     TEST_Expect("color_change", gui_setup.theme.color_change == 0.2f);
     TEST_Expect("docked_behind", !gui_setup.docked_behind);
     TEST_Expect("shadows=false draws no shadow", !ShadowDrawn());
+    TEST_Expect("shadows=auto", Load(&gui_setup, "[theme]\nshadows=auto\n") && gui_setup.theme.shadows == EGUI_Shadows_Auto);
+    TEST_Expect("shadows=auto draws the floating window's shadow", ShadowDrawn());
 
     // 21-C: the runtime constants
     gui_setup = defaults;

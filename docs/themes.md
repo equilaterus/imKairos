@@ -58,5 +58,10 @@ compiler (`-DGUI_SHADOWS=0 -DGUI_BORDERS=0`):
 
 They are the defaults of the theme's `shadows` and `borders`
 (`GUI_GenerateTheme`), which can also change while running
-(`gui_setup.theme.shadows = false`). The bevels of controls and title bars
+(`gui_setup.theme.shadows = EGUI_Shadows_Off`).
+
+Shadows have a third mode, Auto (`EGUI_Shadows_Auto`, `GUI_SHADOWS 2`,
+`shadows=auto` in the settings file, at the user's request): floating windows
+and menus keep their shadow, docked windows have none. The smoke demo's
+"Shadows" button cycles Off, On and Auto. The bevels of controls and title bars
 (`GUI_DrawBorders`) stay.

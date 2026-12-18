@@ -213,7 +213,7 @@ void GUI_DrawWindow(GUI_Window* window,  EGUI_ControlStatus status, EGUI_Font fo
 
     // Shadow: a soft one down and to the right
     float px = SnapFloat(FloatMax(1, scale));
-    if (theme->shadows) {
+    if (theme->shadows == EGUI_Shadows_On || (theme->shadows == EGUI_Shadows_Auto && !window->docked)) {
         for (int i = 1; i <= 10; i++) {
             DrawRectangleRec(AddRect(shape, px * (i + 1), px * (i + 1), 0, 0), ColorAlpha(BLACK, 0.08f));
         }

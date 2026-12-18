@@ -1,6 +1,7 @@
 // Shadows and the outline around windows can be turned off: GUI_SHADOWS and
 // GUI_BORDERS (on by default) set the theme's shadows and borders. With them
 // off, the pixels where the shadow and the outline go keep the background.
+// Shadows on auto: under floating windows and menus, none under docked ones.
 #define IDE_SYNTAX_HL 0
 #define IMPLEMENT_ALL 1
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -88,6 +89,27 @@ int main(void)
     Frame();
     TEST_Expect("the shadow comes back", !IsBackground(window_shadow));
     TEST_Expect("no outline with the shadow back", IsBackground(window_outline));
+
+    // Auto: shadows under floating windows and menus, none under docked windows
+    gui_setup.theme.shadows = EGUI_Shadows_Auto;
+    Frame();
+    TEST_Expect("auto: the floating window's shadow", !IsBackground(window_shadow));
+    TEST_Expect("auto: the menu's shadow", !IsBackground(menu_shadow));
+    GUI_SetDockLayout(EGUI_DockLayout_TwoColumns);
+    GUI_DockWindow(WIN_ID, 0);
+    Frame();
+    shape = window->shape;      // The left column
+    Vector2 docked_shadow = { shape.x + shape.width + 6, shape.y + shape.height / 2 };
+    TEST_Expect("auto: docked", window->docked);
+    TEST_Expect("auto: no shadow under the docked window", IsBackground(docked_shadow));
+    TEST_Expect("auto: the menu keeps its shadow", !IsBackground(menu_shadow));
+    gui_setup.theme.shadows = EGUI_Shadows_On;
+    Frame();
+    TEST_Expect("on: the docked window's shadow", !IsBackground(docked_shadow));
+    GUI_UndockWindow(WIN_ID);
+    gui_setup.theme.shadows = EGUI_Shadows_Auto;
+    Frame();
+    TEST_Expect("auto: floating again, the shadow comes back", !IsBackground(window_shadow));
 
     GUI_UnloadSetup(&gui_setup);
     GUI_UnloadState(&gui_state);

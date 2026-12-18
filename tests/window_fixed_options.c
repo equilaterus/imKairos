@@ -107,7 +107,7 @@ int main(void)
     TEST_IN.mouse = corner;
     Frame();
     TEST_Expect("no_resize: no resize cursor", gui_temp.cursor != EGUI_Cursor_Resize);
-    WaitTime(0.5);
+    for (int i = 0; i < 30; i++) Frame();      // Past the double-click window (0.4 s of the tests' clock)
     Click(title);
     Frame();        // Released between the clicks
     Click(title);

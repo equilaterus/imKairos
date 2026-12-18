@@ -5,6 +5,9 @@
   sh run/build-linux.sh
   sh run/run-linux.sh
   ```
+- A new worktree has no submodules: the scripts bring `art/broky` (fonts,
+  icons). raylib comes from pkg-config (or a built `3rd/raylib`). Do not edit
+  `3rd/` (raylib, stb_truetype) nor `art/broky` from here.
 - Library code (examples in `docs/conventions.md`):
   - act in the `if` of the control that returned true (immediate mode): no
     index or enum of the pressed item to act on later. An enum of actions is
@@ -18,7 +21,9 @@
     literal request with the smallest change, and ask before adding state,
     a new rule or a second mechanism (no bloat).
 - Every behavior change comes with a test that runs the real GUI
-  (`sh run/test-linux.sh`, see `docs/testing.md`).
+  (`sh run/test-linux.sh`, see `docs/testing.md`). Tests run headless (no
+  window on the desktop, no focus, no sound) and fast, on the tests' clock:
+  count frames, never a fixed wait (`WaitTime`, sleep).
 - Never push to `main`. Every change goes through a pull request that the user
   reviews by hand; no pull request over 200 changed lines of code. Only the
   library code (`src/`) counts: tests (`tests/`), examples (`examples/`) and
@@ -35,7 +40,11 @@
   yours. Work and commit there (a scratch copy only to read another
   version, removed after). When you move to another branch, check it out
   there too, and leave checked out the branch you worked on last; tell the
-  user which branch is checked out.
+  user which branch is checked out. Exception: a Kairos Commander ship works
+  in its own worktree and branch (the user sees it in the cockpit).
+- Kairos Commander's "Integrate" means here: push your branch and open or
+  update its pull request to `main` (the rules above). There is no `dev`;
+  never push to `main`.
 - Never lose file history: move files with pure `git mv` commits (100%
   similarity, check with `git show -M --summary`) and edit them in later
   commits. Never rewrite existing code into a new file.
@@ -53,3 +62,15 @@
   request; small related requests may share one pull request), then set its
   `Status:` to `done (#PR)`, or `not done (reason)` and ask the user when it
   is unclear.
+- Working with the user (their preferences, kept here so every agent and
+  every worktree has them):
+  - reply in Spanish, questions too; everything in the repository stays in
+    English;
+  - customizing looks (themes, colors, the demo's look, small visual fixes):
+    every change in the one open pull request of that topic, no new branch;
+    apply exactly what was asked and check it with screenshots of the real
+    demo first, tests afterwards if needed;
+  - visual options go into the real demo (`examples/smoke.c`) on the branch,
+    never only in scratch builds: the user runs that one;
+  - screenshots go in `tmp/shots/`, linked with relative paths (a `/tmp`
+    link does not open in the editor).

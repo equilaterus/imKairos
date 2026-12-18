@@ -4,11 +4,7 @@
 // collapses it to its side, Ctrl+A selects everything and typing replaces it.
 // Only the selected glyphs are highlighted for forward, backward, empty and
 // full ranges.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

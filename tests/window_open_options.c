@@ -2,11 +2,7 @@
 // fills the defaults, so a caller sets only what it needs, including the
 // initial shape. GUI_OpenWindow opens the same window as before. Opening an
 // id that is already open returns that window unchanged.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -1,13 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
- #include "_grid.h"
- #include "_setup.h"
- #include "_overlay.h"
- #include "_font.h"
- #include "_text.h"
- #include "_highlight.h"
-#endif
 
 // > SUBMODULE: CONTROLS
 // > INDEX

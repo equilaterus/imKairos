@@ -3,11 +3,7 @@
 // a long text is navigated to both ends without jumps. The caret stays
 // visible after keys, mouse drags, typing, pasting and resizing, and clicks
 // land on the glyph drawn under the mouse. Refocused, it keeps its scroll.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

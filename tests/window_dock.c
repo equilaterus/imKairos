@@ -7,11 +7,7 @@
 // Drag and drop (07-B): while a title is dragged the slots are drawn; a drop
 // on a slot's target docks the window, on a taken slot the windows swap (or
 // the other floats), elsewhere or with Shift held the window floats.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

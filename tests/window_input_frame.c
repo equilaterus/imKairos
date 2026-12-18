@@ -4,11 +4,7 @@
 // take it, the window under it does; minimizing or maximizing a window while
 // it is being moved ends the move; a click on another window closes an open
 // dropdown without selecting an item, and raises that window.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

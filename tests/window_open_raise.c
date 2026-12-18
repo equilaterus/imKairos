@@ -2,11 +2,7 @@
 // already open, and opening an id that is already open raises that window
 // (z-priority, so it is the target where windows overlap) without changing
 // its shape or scroll, also when opened again and again from a button.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -5,11 +5,7 @@
 // horizontal scroll; a wider input wraps again. UTF-8 characters are never
 // split. GUI_Editor takes EGUI_Input_Wrap too: its highlighted text wraps on
 // the same rows.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

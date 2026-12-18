@@ -4,11 +4,7 @@
 // (GUI_SetDockLayoutCustom), a window docks in its slots and an edge between
 // them resizes; an invalid one (cells outside the grid, an empty range, too
 // many slots, no columns) is rejected and the current layout stays.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

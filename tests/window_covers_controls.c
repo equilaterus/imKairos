@@ -3,11 +3,7 @@
 // focus, no text cursor). The part of a control the window leaves uncovered
 // still works, and so does the whole control once the window moves away. A
 // window covered by another one does not close from its covered panel.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

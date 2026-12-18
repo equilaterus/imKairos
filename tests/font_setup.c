@@ -1,11 +1,7 @@
 // One font for the whole GUI (GUI_Setup.font, Unifont by default): window
 // contents, window titles and the controls outside the windows draw with it,
 // and changing it changes all of them. A box can still ask for another font.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

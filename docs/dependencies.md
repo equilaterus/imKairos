@@ -40,8 +40,9 @@ All kept (subtask 01-D).
 
 ## `3rd/stb_truetype.h`
 
-`stbtt_*` in `_font.h` (ASCII font atlas). Kept; the caller defines
-`STB_TRUETYPE_IMPLEMENTATION` once and includes it before `gui.h`.
+`stbtt_*` in `_font.h` (ASCII font atlas). Kept; `gui.h` includes it, with
+its implementation where `IMPLEMENT_ALL` is defined (unless the caller
+included `stb_truetype.h` before).
 
 ## Broky game configuration
 
@@ -61,7 +62,9 @@ by `examples/smoke.c` and `tests/`.
 
 ## How to check
 
-Compile the GUI with raylib only, without `global.h` and `rayext.h`:
+Compile the GUI with raylib only, without `global.h` and `rayext.h` (take
+out, for the check, the `#include "global.h"` line and the stb_truetype
+lines at the top of `gui.h`):
 
 ```c
 #include <stdio.h>
@@ -71,8 +74,7 @@ Compile the GUI with raylib only, without `global.h` and `rayext.h`:
 #include <raylib.h>
 #include <rlgl.h>
 #include <raymath.h>
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
+#define IMPLEMENT_ALL
 #include "gui.h"
 ```
 

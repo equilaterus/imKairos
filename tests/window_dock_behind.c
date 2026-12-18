@@ -4,11 +4,7 @@
 // still drawn on top and takes the input where they overlap. Without
 // setup.docked_behind they are in the z-order with the floating ones: a click
 // on a docked window raises it over a floating one, which it then covers.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

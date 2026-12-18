@@ -1,11 +1,7 @@
 // UTF-8 boundary helpers (task 013): stepping, flooring and snapping byte
 // offsets never stops inside a multibyte sequence. Covers ASCII and 2-, 3-
 // and 4-byte codepoints.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

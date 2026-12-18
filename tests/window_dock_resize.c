@@ -3,11 +3,7 @@
 // minimum window size, a press on the edge neither moves nor undocks a window,
 // a floating window over the edge keeps the mouse, and a new layout resets
 // the slots.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

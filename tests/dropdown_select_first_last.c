@@ -1,11 +1,7 @@
 // A dropdown (GUI_ButtonMenu list) selects its last and its first item: the
 // click changes the selected value once (GUI_ButtonMenuContents reports one
 // change) and closes the list. The list leaves out the selected item.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -1,11 +1,7 @@
 // When the application stops drawing the button of an open dropdown, the
 // list closes: it does not stay as an invisible area that covers the button
 // under it, and it does not show up open again when the button comes back.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

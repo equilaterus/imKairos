@@ -4,11 +4,7 @@
 // layout or slot, an invalid rectangle or a window not open degrade (the
 // window floats, keeps its shape or is skipped), a file without version or
 // keys loads what it has, and a newer version changes nothing.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

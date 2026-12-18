@@ -1,11 +1,7 @@
 // The default font (Unifont) loads printable Latin-1 plus € (task 014a):
 // ñ and € have their own glyphs instead of drawing as '?', also after
 // GUI_ReloadFontSetupAsset. Codepoints outside the set still fall back to '?'.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

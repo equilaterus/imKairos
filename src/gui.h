@@ -1,10 +1,13 @@
 #pragma once
 
-#ifndef IDE_SYNTAX_HL
- #define IDE_SYNTAX_HL 1
- #define IMPLEMENT_ALL
- #include "global.h"
+// The GUI: an application includes this file alone. One .c file defines
+// IMPLEMENT_ALL before it, for the implementation (with stb_truetype's,
+// unless the application included stb_truetype.h itself before).
+#include "global.h"
+#if defined(IMPLEMENT_ALL) && !defined(__STB_INCLUDE_STB_TRUETYPE_H__)
+ #define STB_TRUETYPE_IMPLEMENTATION
 #endif
+#include "3rd/stb_truetype.h"
 
 #include "__core.h"
 

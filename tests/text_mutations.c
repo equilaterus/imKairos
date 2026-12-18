@@ -2,11 +2,7 @@
 // and the buffer capacity, and never cut a multibyte codepoint. The second
 // half drives GUI_Input, whose typing, Backspace, Delete and minus sign go
 // through the same helpers.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

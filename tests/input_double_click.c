@@ -3,11 +3,7 @@
 // it selects that run of spaces or signs; between a word and something else,
 // the word wins. Slow clicks, clicks far apart and a third click only place
 // the caret.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

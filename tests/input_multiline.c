@@ -2,11 +2,7 @@
 // selection and not past the capacity; Backspace and Delete join lines; a
 // paste keeps its newlines. A single-line input keeps ignoring Enter and drops
 // pasted newlines. The caret is drawn on its own line.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

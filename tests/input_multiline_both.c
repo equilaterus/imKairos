@@ -1,11 +1,7 @@
 // Horizontal scroll of a multiline input (with and without the vertical
 // scrollbar): End on a line longer than the input shows the caret even when
 // the last line is short, and the caret never hides under the scrollbar.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -1,11 +1,7 @@
 // When the application stops drawing a focused input, the focus is dropped:
 // when the input comes back, it has no focus and the keys do not reach it
 // until it is clicked again.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

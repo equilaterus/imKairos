@@ -2,11 +2,7 @@
 // the focused window sent the Editor back to the top): unfocused it is drawn
 // where it was left, and a click on it lands on the line drawn under the
 // mouse, not on the first one.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

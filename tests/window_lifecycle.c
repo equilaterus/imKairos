@@ -5,11 +5,7 @@
 // restored it comes back in front as it was; maximized it fills the limits;
 // closed or minimized, the focus and the overlay its contents took are
 // cleared. Ids that are not open are ignored.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

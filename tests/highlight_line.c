@@ -1,11 +1,7 @@
 // GUI_HighlightLine: the class of each byte of a line, for every language,
 // and the state a line hands to the next (a C block comment, a Markdown
 // code fence). GUI_LangForPath picks the language by the file's name.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

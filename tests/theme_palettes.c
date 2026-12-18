@@ -2,11 +2,7 @@
 // pastel ones come from the hue generator; every Kairos palette (from the
 // ImKairos art) has readable text on its panel, control and focus colors, and
 // a button drawn in a theme fills with its control color.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

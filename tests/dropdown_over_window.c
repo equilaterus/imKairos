@@ -1,11 +1,7 @@
 // A dropdown (GUI_ButtonMenu list) open over a window: the click on an item
 // selects it and closes the list; the window button under the item is not
 // pressed and the window does not move.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

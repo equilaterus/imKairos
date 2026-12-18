@@ -4,11 +4,7 @@
 // ShareTech (atlas), at GUI scale 1 and 2,
 // clicking before, inside and after the text, also on an input already
 // focused and scrolled to the end of a long text.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

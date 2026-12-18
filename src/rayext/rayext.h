@@ -1,8 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #define IDE_SYNTAX_HL 1
- #include "global.h"
-#endif
 
 #define Assert(cond) \
     do { \

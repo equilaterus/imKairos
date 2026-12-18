@@ -1,11 +1,7 @@
 // Text inputs accept printable Latin-1 and € and store them as UTF-8
 // (task 014b). A codepoint that does not fit is dropped whole; control
 // characters and codepoints outside the set are ignored.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

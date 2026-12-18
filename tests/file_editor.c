@@ -4,11 +4,7 @@
 // repeat while held; Ctrl+End scrolls to the caret; the wheel scrolls;
 // GUI_SetFocus gives it the keyboard; a change on disk reloads the shown
 // document within a second; doc.zoom sizes the text alone.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

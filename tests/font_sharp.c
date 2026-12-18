@@ -2,11 +2,7 @@
 // with the point filter at whole multiples of their size, so a GUI scale like
 // 1.5 keeps their pixels square and solid. ShareTech (a vector font) keeps
 // scaling its atlas until 11-B.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

@@ -2,11 +2,7 @@
 // inside the input after keys, typing and clicks, without moving while it is
 // already visible; a click or drag lands on the line drawn under the mouse;
 // erasing lines scrolls back; a single-line input never scrolls.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

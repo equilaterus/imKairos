@@ -3,11 +3,7 @@
 // a dropdown open in the old tab closes (its list no longer blocks the mouse)
 // and the window scrolls back to the top. Switching by a click or by the
 // caller behave the same.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

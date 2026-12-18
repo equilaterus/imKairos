@@ -3,11 +3,7 @@
 // which is Unmaximize when maximized; the arrow again closes it. A double
 // click on the title maximizes or unmaximizes; a maximized window does not
 // move nor resize.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

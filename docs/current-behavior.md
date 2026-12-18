@@ -6,9 +6,9 @@ backlog still has to add; it is not a bug list.
 
 ## Public calls
 
-`src/gui.h` is the include a program uses; it pulls in every module
-([gui.h:9-17](../src/gui.h#L9-L17)). Functions are only emitted when
-`IMPLEMENT_ALL` is defined ([gui.h:24](../src/gui.h#L24)).
+`src/gui.h` is the only include a program uses; it pulls in `global.h`,
+stb_truetype and every module. Functions are only emitted when
+`IMPLEMENT_ALL` is defined before it.
 
 | Group | Calls | Header |
 |---|---|---|

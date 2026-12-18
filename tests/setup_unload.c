@@ -2,12 +2,8 @@
 // asset it holds: unloading it frees each one exactly once, a handed-over
 // caller asset included, and nothing outside it. raylib logs every
 // UnloadTexture and framebuffer unload; the test reads the ids from there.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
+#define IMPLEMENT_ALL
 #include <stdarg.h>
-#include "3rd/stb_truetype.h"
-#include "global.h"
 #include "gui.h"
 #include "tests/input.h"
 

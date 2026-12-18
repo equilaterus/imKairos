@@ -1,9 +1,4 @@
 #pragma once
-#ifndef IDE_SYNTAX_HL
- #include "__core.h"
- #include "_font.h"
- #include "_ini.h"
-#endif
 
 
 // > SUBMODULE: SETUP

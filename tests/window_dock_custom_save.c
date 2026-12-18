@@ -6,11 +6,7 @@
 // `layout=custom` loads without the application's code. An invalid layout
 // (as GUI_SetDockLayoutCustom rejects it, or with a value missing) is not
 // applied: the current one stays.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

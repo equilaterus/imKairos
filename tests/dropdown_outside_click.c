@@ -1,11 +1,7 @@
 // A click outside an open dropdown (GUI_ButtonMenu list) closes it without
 // changing the selected value. The click also reaches the control under the
 // mouse: a button outside the list is pressed by that same click.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

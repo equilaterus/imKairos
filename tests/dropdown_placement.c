@@ -1,11 +1,7 @@
 // A dropdown (GUI_ButtonMenu list) stays on the screen: near the bottom edge
 // it opens above its button, near the right edge it shifts left, and inside a
 // scrolled window it follows the button. Its items still select on click.
-#define IDE_SYNTAX_HL 0
-#define IMPLEMENT_ALL 1
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "3rd/stb_truetype.h"
-#include "global.h"
+#define IMPLEMENT_ALL
 #include "gui.h"
 #include "tests/input.h"
 

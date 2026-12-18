@@ -25,7 +25,7 @@ Status: done (pull request of branch `input-wrap`, `tests/input_wrap.c`;
   or after its last character that fits when a word does not; a row keeps
   at least one character, and a byte where a row is cut starts the next
   row. The width is the inner width less the scrollbar and the caret
-  (`GUI_Temp.input_wrap_w`, set while `GUI_Input` runs), so the rows follow
+  (`GUI_Temp.current_input_wrap_w`, set while `GUI_Input` runs), so the rows follow
   a resize. `GUI_InputCaretX/Y`, `GUI_InputHitTest`, `GUI_InputLineAt` (now
   with the font) and the drawing and selection use those rows. No
   horizontal scroll.

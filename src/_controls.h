@@ -664,8 +664,8 @@ void GUI_Text(GUI_Box box, const char* text)
 
 // > INPUTS
 // The rows of a multiline input are its lines; with a wrap width
-// (GUI_Temp.input_wrap_w, set by GUI_Input for EGUI_Input_Wrap) a line is
-// cut after its last space that fits (spaces may hang past the width), or
+// (GUI_Temp.current_input_wrap_w, set by GUI_Input for EGUI_Input_Wrap) a
+// line is cut after its last space that fits (spaces may hang past the width), or
 // after its last character that fits when a word does not; a row keeps at
 // least one character. A byte where a row is cut starts the next row.
 // Drawing, hit testing and the caret moves use the same rows.
@@ -681,7 +681,7 @@ static float GUI_InputRowX(const char *buffer, int row_start, int offset, EGUI_F
 // Start of the row after the one that starts at `start`, or -1 if it is the last
 static int GUI_InputRowNext(const char *buffer, int start, EGUI_Font font)
 {
-    float wrap_w    = GUI_CTX.temp->input_wrap_w;
+    float wrap_w    = GUI_CTX.temp->current_input_wrap_w;
     int   size      = StringSize(buffer);
     int   cut       = -1;       // After the last space
     int   i         = start;
@@ -722,7 +722,7 @@ static int GUI_InputRowOf(const char *buffer, int offset, int *row_start, EGUI_F
 float GUI_InputCaretX(const char *buffer, int offset, EGUI_Font font)
 {
     int row_start = offset;
-    if (GUI_CTX.temp->input_wrap_w > 0) GUI_InputRowOf(buffer, offset, &row_start, font);
+    if (GUI_CTX.temp->current_input_wrap_w > 0) GUI_InputRowOf(buffer, offset, &row_start, font);
     else while (row_start > 0 && buffer[row_start - 1] != '\n') row_start--;
     return GUI_InputRowX(buffer, row_start, offset, font);
 }
@@ -857,7 +857,7 @@ int GUI_InputHitTestMouse(Rectangle shape, const char *buffer, float scroll_x, f
 static void GUI_DrawInputText(char *text, Vector2 position, Color tint, EGUI_Font font, EGUI_Lang lang)
 {
     float scale = GUI_CTX.state->scale;
-    if (lang == EGUI_Lang_Text && GUI_CTX.temp->input_wrap_w <= 0) {
+    if (lang == EGUI_Lang_Text && GUI_CTX.temp->current_input_wrap_w <= 0) {
         GUI_DrawAdjustedTextEx(text, position, tint, scale, font);
         return;
     }
@@ -1096,7 +1096,7 @@ static void GUI_InputEdit(
 
     // Wrapped rows: the inner width less the scrollbar and the caret
     GUI_FontSetup *font_setup = GUI_GetFontSetup(font);
-    GUI_CTX.temp->input_wrap_w = type != EGUI_Input_Wrap ? 0.0f : fmaxf(1.0f,
+    GUI_CTX.temp->current_input_wrap_w = type != EGUI_Input_Wrap ? 0.0f : fmaxf(1.0f,
         shape.width - (5.0f * font_setup->border + font_setup->blink_size.x) * GUI_CTX.state->scale);
 
     // A multiline input whose text is taller than it takes the wheel before
@@ -1389,7 +1389,7 @@ static void GUI_InputEdit(
         focus_status->type                 = type;
 
     GUI_DrawInput(box, buffer, blink_cursor, status, blink_state, lang);
-    GUI_CTX.temp->input_wrap_w = 0;
+    GUI_CTX.temp->current_input_wrap_w = 0;
 }
 
 void GUI_Input(

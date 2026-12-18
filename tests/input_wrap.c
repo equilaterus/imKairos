@@ -67,12 +67,12 @@ static Vector2 At(int offset)
     EGUI_Font       font    = GUI_GetFont();
     GUI_FontSetup   *setup  = GUI_GetFontSetup(font);
     float           scale   = gui_state.scale;
-    gui_temp.input_wrap_w   = wrap_w;
+    gui_temp.current_input_wrap_w   = wrap_w;
     Vector2 at = {
         shape.x + setup->border * scale + GUI_InputCaretX(text, offset, font),
         shape.y + (setup->border + setup->delta.y) * scale + GUI_InputCaretY(text, offset, font) + 6
     };
-    gui_temp.input_wrap_w   = 0;
+    gui_temp.current_input_wrap_w   = 0;
     return at;
 }
 

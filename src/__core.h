@@ -776,7 +776,7 @@ typedef struct {
     // Window
     int                 window_current_id;          // ID of the window that is being processed
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
-    float               input_wrap_w;               // Width the rows of the input being processed wrap at (EGUI_Input_Wrap); 0: no wrap
+    float               current_input_wrap_w;       // Calculated by GUI_Input every frame from its box: the width the rows of the input being processed wrap at (EGUI_Input_Wrap); 0: no wrap
     bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
     GUI_Tabs            window_bar_tabs;            // GUI_WindowBar's tabs, kept between frames as any caller's

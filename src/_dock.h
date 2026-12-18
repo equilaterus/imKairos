@@ -25,6 +25,8 @@ void                    GUI_DockDrop(int id, Vector2 point, Rectangle limits);
 void                    GUI_DrawDockPreview(Rectangle limits);
 bool                    GUI_UpdateDockSplit(Rectangle limits);
 void                    GUI_DrawDockSplit(Rectangle limits);
+void                    GUI_SaveDockLayout(GUI_Ini *ini, Rectangle limits);
+bool                    GUI_LoadDockLayout(const GUI_Ini *ini, Rectangle limits);
 
 
 // > IMPLEMENTATION
@@ -431,6 +433,138 @@ void GUI_DrawDockSplit(Rectangle limits)
         ? (Rectangle){ SnapFloat(limits.x + at * limits.width) - px, limits.y, px * 2, limits.height }
         : (Rectangle){ limits.x, SnapFloat(limits.y + at * limits.height) - px, limits.width, px * 2 };
     DrawRectangleRec(line, ColorAlpha(SKYBLUE, GUI_CTX.temp->dock_splitting ? 0.9f : 0.6f));
+}
+
+// > SAVE AND RESTORE
+// The layout, its resized slots and each open window's place in an INI
+// (docs/integration.md); rectangles normalized to the limits, as `simpler`
+#define GUI_DOCK_FILE_VERSION 1
+
+// The id of a layout in the file: its name in lower case, spaces as `_`
+// ("Two columns": two_columns); the application's own is `custom`
+static void GUI_DockLayoutId(EGUI_DockLayout layout, char *id, int size)
+{
+    snprintf(id, (size_t)size, "%s", layout == EGUI_DockLayout_Custom ? "custom" : GUI_GetDockLayout(layout)->name);
+    for (char *c = id; *c; c++) *c = *c == ' ' ? '_' : (char)tolower((unsigned char)*c);
+}
+
+static void GUI_DockSetFloat(GUI_Ini *ini, const char *section, const char *key, float value)
+{
+    GUI_IniSet(ini, section, key, TextFormat("%.6g", value));
+}
+
+static void GUI_DockSetRect(GUI_Ini *ini, const char *section, Rectangle rect)
+{
+    GUI_DockSetFloat(ini, section, "x", rect.x);
+    GUI_DockSetFloat(ini, section, "y", rect.y);
+    GUI_DockSetFloat(ini, section, "width", rect.width);
+    GUI_DockSetFloat(ini, section, "height", rect.height);
+}
+
+// A normalized rectangle of `section`: inside 0..1 and not empty; false if
+// a key is missing or invalid
+static bool GUI_DockGetRect(const GUI_Ini *ini, const char *section, Rectangle *out)
+{
+    Rectangle rect = { -1, -1, -1, -1 };
+    GUI_SettingFloat(ini, section, "x", 0, 1, &rect.x);
+    GUI_SettingFloat(ini, section, "y", 0, 1, &rect.y);
+    GUI_SettingFloat(ini, section, "width", 0.001f, 1, &rect.width);
+    GUI_SettingFloat(ini, section, "height", 0.001f, 1, &rect.height);
+    if (rect.x < 0 || rect.y < 0 || rect.width < 0 || rect.height < 0 ||
+        rect.x + rect.width > 1.0001f || rect.y + rect.height > 1.0001f) return false;
+    *out = rect;
+    return true;
+}
+
+// Writes into `ini`: [dock] the layout and version, [dock.slot.<id>] each
+// slot as resized, [window.<id>] each open window (docked, slot by id,
+// minimized, maximized, order in the z-order and its floating rectangle).
+// Other sections and keys, and windows not open, are kept.
+void GUI_SaveDockLayout(GUI_Ini *ini, Rectangle limits)
+{
+    char id[64], section[96];
+    const GUI_DockLayout *layout = GUI_GetDockLayout(GUI_CTX.state->dock_layout);
+    GUI_DockLayoutId(GUI_CTX.state->dock_layout, id, sizeof(id));
+    GUI_IniSetInt64(ini, "dock", "version", GUI_DOCK_FILE_VERSION);
+    GUI_IniSet(ini, "dock", "layout", id);
+    for (int slot = 0; slot < layout->slot_count; slot++) {
+        snprintf(section, sizeof(section), "dock.slot.%s", layout->slots[slot].id);
+        GUI_DockSetRect(ini, section, GUI_CTX.state->dock_rects[slot]);
+    }
+    for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {
+        GUI_Window *window = &GUI_CTX.state->window_s[i];
+        if (window->id == 0) continue;
+        Rectangle shape = window->docked ? window->float_shape : window->maximized ? window->restore_shape : window->shape;
+        snprintf(section, sizeof(section), "window.%d", window->id);
+        GUI_IniSet(ini, section, "docked", window->docked ? "true" : "false");
+        if (window->docked) GUI_IniSet(ini, section, "slot", layout->slots[window->dock_slot].id);
+        else                GUI_IniRemove(ini, section, "slot");
+        GUI_IniSet(ini, section, "minimized", window->minimized ? "true" : "false");
+        GUI_IniSet(ini, section, "maximized", window->maximized ? "true" : "false");
+        GUI_IniSetInt64(ini, section, "order", GUI_GetWindowZ(window->id));
+        GUI_DockSetRect(ini, section, (Rectangle){ (shape.x - limits.x) / limits.width, (shape.y - limits.y) / limits.height,
+                                                   shape.width / limits.width, shape.height / limits.height });
+    }
+}
+
+// Applies a layout written by GUI_SaveDockLayout to the open windows; open
+// your windows first. Every key is optional and checked before it is used:
+// an unknown layout keeps the current one, a slot not saved or invalid keeps
+// its default, a window with an unknown slot floats, an invalid rectangle
+// keeps the window's shape, and windows not saved are untouched. False, and
+// nothing changes, if the file is of a newer version.
+bool GUI_LoadDockLayout(const GUI_Ini *ini, Rectangle limits)
+{
+    int version = GUI_DOCK_FILE_VERSION;
+    GUI_SettingInt(ini, "dock", "version", 1, 1000000, &version);
+    if (version > GUI_DOCK_FILE_VERSION) {
+        TraceLog(LOG_WARNING, "GUI dock: layout version %d is newer than %d", version, GUI_DOCK_FILE_VERSION);
+        return false;
+    }
+
+    // The layout, then its slots as resized
+    char id[64], section[96];
+    const char *layout_id = GUI_IniGet(ini, "dock", "layout");
+    for (int l = 0; layout_id != NULL && l <= EGUI_DockLayout_Custom; l++) {
+        GUI_DockLayoutId((EGUI_DockLayout)l, id, sizeof(id));
+        bool known = l != EGUI_DockLayout_Count && (l != EGUI_DockLayout_Custom || GUI_GetDockLayout(EGUI_DockLayout_Custom)->columns > 0);
+        if (known && strcmp(id, layout_id) == 0) { GUI_SetDockLayout((EGUI_DockLayout)l); break; }
+    }
+    const GUI_DockLayout *layout = GUI_GetDockLayout(GUI_CTX.state->dock_layout);
+    for (int slot = 0; slot < layout->slot_count; slot++) {
+        snprintf(section, sizeof(section), "dock.slot.%s", layout->slots[slot].id);
+        GUI_DockGetRect(ini, section, &GUI_CTX.state->dock_rects[slot]);
+    }
+
+    // The windows: shape, dock, lifecycle; then the z-order, front first
+    int order[GUI_MAX_OPEN_WINS];
+    for (int i = 0; i < GUI_MAX_OPEN_WINS; i++) {
+        GUI_Window *window  = &GUI_CTX.state->window_s[i];
+        order[i]            = -1;
+        snprintf(section, sizeof(section), "window.%d", window->id);
+        if (window->id == 0 || !GUI_IniHasSection(ini, section)) continue;
+        bool docked = false, minimized = false, maximized = false;
+        Rectangle rect;
+        GUI_SettingBool(ini, section, "docked", &docked);
+        GUI_SettingBool(ini, section, "minimized", &minimized);
+        GUI_SettingBool(ini, section, "maximized", &maximized);
+        GUI_SettingInt(ini, section, "order", 0, GUI_MAX_OPEN_WINS - 1, &order[i]);
+        GUI_UnmaximizeWindow(window->id);
+        GUI_UndockWindow(window->id);
+        if (GUI_DockGetRect(ini, section, &rect))
+            window->shape = (Rectangle){ roundf(limits.x + rect.x * limits.width), roundf(limits.y + rect.y * limits.height),
+                                         roundf(rect.width * limits.width), roundf(rect.height * limits.height) };
+        const char *slot_id = GUI_IniGetOr(ini, section, "slot", "");
+        for (int slot = 0; docked && slot < layout->slot_count; slot++)
+            if (strcmp(slot_id, layout->slots[slot].id) == 0) GUI_DockWindow(window->id, slot);
+        if (maximized && !window->docked)   GUI_MaximizeWindow(window->id);
+        if (minimized)                      GUI_MinimizeWindow(window->id);
+        else                                window->minimized = false;
+    }
+    for (int z = 0; z < GUI_MAX_OPEN_WINS; z++)
+        for (int i = 0; i < GUI_MAX_OPEN_WINS; i++)
+            if (order[i] == z) GUI_SetWindowZ(GUI_CTX.state->window_s[i].id, z);
+    return true;
 }
 
 #endif

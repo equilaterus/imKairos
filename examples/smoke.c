@@ -114,6 +114,7 @@ static void ButtonsWindowContents(GUI_Window *window)
 //
 // The slots are numbered in order (0 side, 1 main, 2 panel): GUI_DockWindow
 // takes that number.
+#define LAYOUT_PATH "tmp/layout.ini"     // "Save layout" and "Load layout"
 static const GUI_DockLayout EditorDockLayout = {
     .name       = "Editor",
     .columns    = 4,
@@ -609,6 +610,10 @@ int main(void)
     GUI_LoadSettings(&gui_setup, &gui_state, "examples/gui.ini");
     gui_temp  = GUI_MakeTempDefault();
     GUI_SetContext(&gui_state, &gui_setup, &gui_temp);
+    // The demo's own layout is known from the start, so a saved layout can
+    // load it ("Load layout"); the windows start floating
+    GUI_SetDockLayoutCustom(&EditorDockLayout);
+    GUI_SetDockLayout(EGUI_DockLayout_Free);
 
     splash_texture = LoadTexture(BROKY_AI_ROOT "/imkairos.png");
     wallpaper = GenerateVoronoiTexture((int)screen_max.x, (int)screen_max.y);
@@ -700,6 +705,25 @@ int main(void)
             }
             if (GUI_Button(GUI_MakeBox((Rectangle){ 1015, 5, 150, 30 }), "Dock windows", NULL))
                 GUI_DockWindows();
+            // The layout and every window's place, saved to and loaded from
+            // an INI (GUI_SaveDockLayout, docs/integration.md)
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 1170, 5, 150, 30 }), "Save layout", NULL)) {
+                GUI_Ini ini;
+                char error[256];
+                if (GUI_IniLoadOrEmpty(&ini, LAYOUT_PATH, error, sizeof(error))) {
+                    GUI_SaveDockLayout(&ini, window_limits);
+                    if (!GUI_IniSave(&ini, LAYOUT_PATH)) TraceLog(LOG_WARNING, "Cannot save %s", LAYOUT_PATH);
+                    GUI_IniFree(&ini);
+                } else TraceLog(LOG_WARNING, "%s", error);
+            }
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 1325, 5, 150, 30 }), "Load layout", NULL)) {
+                GUI_Ini ini;
+                char error[256];
+                if (GUI_IniLoad(&ini, LAYOUT_PATH, error, sizeof(error))) {
+                    GUI_LoadDockLayout(&ini, window_limits);
+                    GUI_IniFree(&ini);
+                } else TraceLog(LOG_WARNING, "%s", error);
+            }
 
             // Bottom bar: the window bar on the left (a right click on a tab
             // opens its menu above), Gray (user feedback)

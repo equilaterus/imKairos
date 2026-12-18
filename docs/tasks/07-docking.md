@@ -1,6 +1,6 @@
 # Task 07 — Docking
 
-Status: in progress (5/8 done)
+Status: in progress (6/9 done)
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
@@ -119,7 +119,17 @@ Status: pending
 
 ## Subtask 07-G — Save and restore layouts
 
-Status: pending
+Status: done (pull request of branch `dock-layout-save`,
+`tests/window_dock_save.c`; "Save layout" and "Load layout" in the smoke
+demo, `tmp/layout.ini`)
+
+- Done: `GUI_SaveDockLayout(GUI_Ini *, limits)` and
+  `GUI_LoadDockLayout(const GUI_Ini *, limits)` in `src/_dock.h`, on the INI
+  of task 21; the format in `docs/integration.md`. One INI with `[dock]`
+  (`version`, `layout` by id), `[dock.slot.<id>]` and `[window.<id>]` (the
+  window's id); the application owns the file. Saving the custom layouts
+  themselves (`layouts/<id>.ini`) is 07-I, split off to keep
+  the pull request under 200 lines of `src/`.
 
 - Depends on: 07-E.
 - Reference: the `.ini` workspace format in `simpler`
@@ -151,3 +161,18 @@ Status: done (#86, at the user's request before 07-C; `tests/window_dock_resize.
   minimum window size. A floating window over the edge keeps the mouse.
   `GUI_DrawDockSplit` draws the edge, over the windows.
 - Save the resized slots with the layout: 07-G.
+
+## Subtask 07-I — Save custom layouts
+
+Status: pending
+
+- Depends on: 07-G.
+- Reference: `simpler`'s `layouts/<id>.ini`
+  (see [the simpler reference](../references/simpler-docking.md)).
+- Scope: write and read an application's custom layout (`GUI_DockLayout`:
+  name, columns, rows, slots and their cells) as an INI, keeping the slot
+  ids in the state (the layout's names must outlive it today), so that
+  `layout=custom` in a saved layout loads without the application's code.
+- Accept: an invalid layout (as `GUI_SetDockLayoutCustom` rejects it) is not
+  applied.
+- Verify: round-trip the smoke demo's Editor layout and load invalid ones.

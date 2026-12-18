@@ -48,6 +48,9 @@ typedef enum {
 bool GUI_MiniButton(GUI_Box box, EGUI_MiniButton kind);
 bool GUI_ButtonMenu(GUI_Box box, const void* owner_id, const char* text, Texture2D* icon, void (*draw_function)(void));
 bool GUI_ButtonMenuContents(int x, int x_end, int start_row, EGUI_ThemeColor colors, GUI_MenuItems *items, Rectangle *final_shape);
+// > SCROLLBAR
+void GUI_DrawScrollbar(Rectangle track, float offset, float content, float visible, bool vertical, GUI_ThemeColors colors, float border);
+bool GUI_ScrollbarDrag(const void *scroll, Rectangle track, float *offset, float content, float visible, bool vertical, bool can_press);
 // > TEXT
 void GUI_DrawText(GUI_Box box, const char* text);
 void GUI_Text(GUI_Box box, const char* text);
@@ -662,6 +665,40 @@ void GUI_Text(GUI_Box box, const char* text)
 }
 // < END TEXT
 
+// > SCROLLBAR
+// One scrollbar for windows, multiline inputs and GUI_FileEditor: `track`
+// is its whole length, `offset` the scroll of `content` of which `visible`
+// is shown. The thumb, in the text color, is at least four borders long.
+void GUI_DrawScrollbar(Rectangle track, float offset, float content, float visible, bool vertical, GUI_ThemeColors colors, float border)
+{
+    DrawRectangleRec(track, colors.bg_color_2);
+    if (content <= visible || content <= 0) return;
+    float length    = vertical ? track.height : track.width;
+    float thumb     = fmaxf(length * visible / content, border * 4);
+    float position  = (length - thumb) * offset / (content - visible);
+    Rectangle shape = vertical ? (Rectangle){ track.x + border, track.y + position, track.width - border * 2, thumb }
+                               : (Rectangle){ track.x + position, track.y + border, thumb, track.height - border * 2 };
+    DrawRectangleRec(shape, ColorAlpha(colors.tx_color_0, 0.6f));
+}
+
+// Dragging the scrollbar of `scroll` (its owner): a press on `track` (when
+// `can_press`: nothing over it takes the mouse) starts it; while the button
+// is held the thumb's middle follows the mouse, setting `offset` (the caller
+// clamps it). True while it drags.
+bool GUI_ScrollbarDrag(const void *scroll, Rectangle track, float *offset, float content, float visible, bool vertical, bool can_press)
+{
+    GUI_Temp *temp  = GUI_CTX.temp;
+    Vector2  mouse  = temp->cursor_current;
+    if (!IsMouseButtonDown(MOUSE_BUTTON_LEFT) && temp->scrollbar_drag == scroll) temp->scrollbar_drag = NULL;
+    if (can_press && content > visible && IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, track))
+        temp->scrollbar_drag = scroll;
+    if (temp->scrollbar_drag != scroll) return false;
+    *offset = vertical ? (mouse.y - track.y) / track.height * content - visible / 2
+                       : (mouse.x - track.x) / track.width * content - visible / 2;
+    return true;
+}
+// < END SCROLLBAR
+
 // > INPUTS
 // The rows of a multiline input are its lines; with a wrap width
 // (GUI_Temp.current_input_wrap_w, set by GUI_Input for EGUI_Input_Wrap) a
@@ -791,6 +828,13 @@ float GUI_InputScrollY(Rectangle shape, const char *buffer, int caret, float scr
         scroll_y = end_y + text_h - visible_h;
     if (scroll_y < 0) scroll_y = 0;
     return scroll_y;
+}
+
+// The scrollbar's track of a multiline input: inside its right border
+static Rectangle GUI_InputScrollbarTrack(Rectangle shape, EGUI_Font font)
+{
+    float border = GUI_GetFontSetup(font)->border * GUI_CTX.state->scale;
+    return (Rectangle){ shape.x + shape.width - border * 4, shape.y + border, border * 3, shape.height - border * 2 };
 }
 
 // Width of the scrollbar of a multiline text taller than the input (drawn
@@ -1015,26 +1059,13 @@ void GUI_DrawInput(
         }
     EndScissorMode();
 
-    // Scrollbar of a multiline text taller than the input, like the one of
-    // the windows
+    // Scrollbar of a multiline text taller than the input (GUI_DrawScrollbar)
     float text_h    = GUI_MeasureText("a", font, scale).y;
     float end_y     = GUI_InputCaretY(buffer, StringSize(buffer), font);
     float visible_h = shape.height - (2.0f * border + font_setup->delta.y) * scale;
     if (GUI_InputScrollbarW(shape, buffer, font) > 0) {
-        Rectangle track = {
-            shape.x + shape.width - border * scale * 4,
-            shape.y + border * scale,
-            border * scale * 3,
-            shape.height - border * scale * 2
-        };
         GUI_BeginControlScissor();
-            DrawRectangleRec(track, theme_colors.bg_color_2);
-            DrawRectangleRec((Rectangle){
-                track.x + border * scale,
-                track.y + scroll_y / (end_y + text_h) * track.height,
-                border * scale,
-                visible_h / (end_y + text_h) * track.height
-            }, theme_colors.tx_color_0);
+            GUI_DrawScrollbar(GUI_InputScrollbarTrack(shape, font), scroll_y, end_y + text_h, visible_h, true, theme_colors, border * scale);
         EndScissorMode();
     }
 }
@@ -1099,6 +1130,12 @@ static void GUI_InputEdit(
     GUI_CTX.temp->current_input_wrap_w = type != EGUI_Input_Wrap ? 0.0f : fmaxf(1.0f,
         shape.width - (5.0f * font_setup->border + font_setup->blink_size.x) * GUI_CTX.state->scale);
 
+    // A press on the scrollbar of a multiline input drags it, not the caret
+    float drag_y = 0;
+    bool  on_bar = GUI_InputIsMulti(type) && GUI_ScrollbarDrag(buffer, GUI_InputScrollbarTrack(shape, font), &drag_y,
+        GUI_InputCaretY(buffer, StringSize(buffer), font) + GUI_MeasureText("a", font, GUI_CTX.state->scale).y,
+        shape.height - (2.0f * font_setup->border + font_setup->delta.y) * GUI_CTX.state->scale, true, is_cursor_over);
+
     // A multiline input whose text is taller than it takes the wheel before
     // its window. Without focus, the wheel gives it the focus as a click
     // there does, and scrolls it this frame
@@ -1132,17 +1169,18 @@ static void GUI_InputEdit(
             focus_status->scroll_x  = kept != NULL ? kept->scroll_x : 0;
             focus_status->scroll_y  = kept != NULL ? GUI_InputScrollY(shape, buffer, 0, kept->scroll_y, false, font) : 0;
         }
-        blink_cursor    = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, focus_status->scroll_y, font);
+        if (!on_bar)
+            blink_cursor = GUI_InputHitTestMouse(shape, buffer, focus_status->scroll_x, focus_status->scroll_y, font);
 
         // A double click selects the word
-        bool double_click = was_focused && GUI_IsDoubleClick();
+        bool double_click = was_focused && GUI_IsDoubleClick() && !on_bar;
         if (double_click) {
             GUI_TextWordAt(buffer, StringSize(buffer), blink_cursor, &select_anchor, &blink_cursor);
-        // Shift+click extends the selection of the focused input
-        } else if (!(was_focused && shift)) {
+        // Shift+click extends the selection of the focused input; the scrollbar keeps it
+        } else if (!(was_focused && (shift || on_bar))) {
             select_anchor = blink_cursor;
         }
-        select_dragging = !double_click;
+        select_dragging = !double_click && !on_bar;
     }
 
     // Focused
@@ -1350,7 +1388,8 @@ static void GUI_InputEdit(
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
         float wheel     = scrolls ? GUI_GetWheel() : 0.0f;
         focus_status->scroll_y = GUI_InputIsMulti(type) ?
-            GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_CTX.setup->scroll_speed, changed || just_focused, font) : 0.0f;
+            GUI_InputScrollY(shape, buffer, blink_cursor, on_bar ? drag_y : focus_status->scroll_y - wheel * GUI_CTX.setup->scroll_speed,
+                !on_bar && (changed || just_focused), font) : 0.0f;
         // Kept for when the focus moves away
         GUI_InputScroll *kept   = GUI_InputScrollOf(buffer, true);
         kept->scroll_x          = focus_status->scroll_x;

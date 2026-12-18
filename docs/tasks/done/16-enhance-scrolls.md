@@ -1,6 +1,6 @@
 # Task 16 — Enhance scrolls
 
-Status: in progress (2/5 done; low priority: internal cleanup)
+Status: done (16-C, 16-D and 16-E done; 16-A and 16-B not needed: task 14 is not needed)
 
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
@@ -20,7 +20,8 @@ four implementations draw their own scrollbar:
 
 ## Subtask 16-A — Scroll windows through the scroll region
 
-Status: pending
+Status: not needed (task 14 is not needed; the windows share the scrollbar
+of 16-D)
 
 - Depends on: 14-E.
 - Scope: make the window wheel, clamping and scrollbar (drawing and drag)
@@ -35,7 +36,7 @@ Status: pending
 
 ## Subtask 16-B — Share the scrollbar with the multiline input
 
-Status: pending
+Status: not needed (done by 16-D without the scroll region)
 
 - Depends on: 16-A.
 - Scope: draw the multiline input scrollbar with the region's scrollbar
@@ -64,7 +65,19 @@ Status: done (#87, at the user's request before 05; `tests/input_scroll_kept.c`,
 
 ## Subtask 16-D — One scrollbar for GUI_FileEditor and the rest
 
-Status: pending
+Status: done (pull request of branch `shared-scrollbar`,
+`tests/scrollbar_drag.c`)
+
+- Done: the file editor's scrollbar, moved to `src/_controls.h`, is the one
+  scrollbar: `GUI_DrawScrollbar` (track, thumb in the text color at 60%, at
+  least four borders long) and `GUI_ScrollbarDrag` (a press on the track
+  starts it, `GUI_Temp.scrollbar_drag` keeps whose; while held the thumb's
+  middle follows the mouse; the caller clamps). Windows
+  (`GUI_GetWindowScrollbar`) and multiline inputs gain the drag; a press on
+  an input's scrollbar keeps its caret and selection. `EGUI_DocDrag_VBar`
+  and `HBar` are gone. The windows' and inputs' thumb now looks like the
+  editor's (60% and a minimum length).
+
 
 - Added at the user's request (after #91): the scrollbars of
   `GUI_FileEditor` can be clicked and dragged (from Kairos Commander's

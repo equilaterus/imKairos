@@ -223,19 +223,6 @@ static void GUI_FileEditorDrawLine(
     }
 }
 
-// A scrollbar as the inputs': the thumb in the text color
-static void GUI_FileEditorScrollbar(Rectangle track, float offset, float content, float visible, bool vertical, GUI_ThemeColors colors, float border)
-{
-    DrawRectangleRec(track, colors.bg_color_2);
-    if (content <= visible || content <= 0) return;
-    float length    = vertical ? track.height : track.width;
-    float thumb     = fmaxf(length * visible / content, border * 4);
-    float position  = (length - thumb) * offset / (content - visible);
-    Rectangle shape = vertical ? (Rectangle){ track.x + border, track.y + position, track.width - border * 2, thumb }
-                               : (Rectangle){ track.x + position, track.y + border, thumb, track.height - border * 2 };
-    DrawRectangleRec(shape, ColorAlpha(colors.tx_color_0, 0.6f));
-}
-
 // Edits `doc` in `box`; checks the disk once every setup.editor.disk_poll and
 // returns what it found (EGUI_DocDisk_Same otherwise)
 EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
@@ -280,11 +267,12 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
 
     // Mouse
     bool shift = IsKeyDown(KEY_LEFT_SHIFT) || IsKeyDown(KEY_RIGHT_SHIFT);
+    // The scrollbars (GUI_ScrollbarDrag)
+    bool on_bars = GUI_ScrollbarDrag(&doc->scroll_y, vbar, &doc->scroll_y, content_h, text.height, true, is_cursor_over) |
+                   GUI_ScrollbarDrag(&doc->scroll_x, hbar, &doc->scroll_x, content_w, text.width, false, is_cursor_over);
     if (just_focused) {
-        if (CheckCollisionPointRec(mouse, vbar)) {
-            doc->drag = EGUI_DocDrag_VBar;
-        } else if (CheckCollisionPointRec(mouse, hbar)) {
-            doc->drag = EGUI_DocDrag_HBar;
+        if (on_bars) {
+            doc->drag = EGUI_DocDrag_None;
         } else if (mouse.x < text.x) {
             // The gutter selects the line
             GUI_DocSelectLine(doc, GUI_FileEditorPosAt(doc, text, cell, (Vector2){ text.x, mouse.y }));
@@ -307,10 +295,6 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
         if (mouse.x < text.x)                   doc->scroll_x -= cell.x;
         GUI_DocSetCursor(doc, GUI_FileEditorPosAt(doc, text, cell, mouse), true);
     }
-    if (is_focused && doc->drag == EGUI_DocDrag_VBar)
-        doc->scroll_y = (mouse.y - vbar.y) / vbar.height * content_h - text.height / 2;
-    if (is_focused && doc->drag == EGUI_DocDrag_HBar)
-        doc->scroll_x = (mouse.x - hbar.x) / hbar.width * content_w - text.width / 2;
     if (is_cursor_over) {
         // The wheel scrolls the text, not the window; Shift: sideways
         GUI_CTX.temp->window_wheel_child = true;
@@ -362,8 +346,8 @@ EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc)
         }
     EndScissorMode();
     GUI_BeginControlScissor();
-        GUI_FileEditorScrollbar(vbar, doc->scroll_y, content_h, text.height, true, colors, border);
-        GUI_FileEditorScrollbar(hbar, doc->scroll_x, content_w, text.width, false, colors, border);
+        GUI_DrawScrollbar(vbar, doc->scroll_y, content_h, text.height, true, colors, border);
+        GUI_DrawScrollbar(hbar, doc->scroll_x, content_w, text.width, false, colors, border);
         DrawRectangleRec((Rectangle){ vbar.x, hbar.y, bar, bar }, colors.bg_color_2);
     EndScissorMode();
     return disk;

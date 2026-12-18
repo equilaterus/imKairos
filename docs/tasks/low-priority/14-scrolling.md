@@ -1,12 +1,14 @@
 # Task 14 — Scrolling
 
-Status: pending (low priority, at the user's request)
+Status: done (not needed, at the user's request after #107: the windows, the
+multiline inputs and `GUI_FileEditor` already scroll, and they share one
+draggable scrollbar since 16-D; no reusable scroll region)
 
 ---
 
 ## Subtask 14-A — Define explicit scroll-region state
 
-Status: pending
+Status: not needed (user decision: no scroll region; see the task's status)
 
 - Note: at the user's request, the region does not replace the window and
   multiline input scrolls; moving them onto it is
@@ -20,7 +22,7 @@ Status: pending
 
 ## Subtask 14-B — Implement vertical wheel scrolling and clamping
 
-Status: pending
+Status: not needed (user decision: no scroll region; see the task's status)
 
 - Note: at the user's request, #49 makes the wheel scroll only the target
   window (the top one under the mouse), not a window covered by another
@@ -36,7 +38,7 @@ Status: pending
 
 ## Subtask 14-C — Implement vertical scrollbar interaction
 
-Status: pending
+Status: not needed (user decision: no scroll region; see the task's status)
 
 - Depends on: 14-B.
 - Scope: derive thumb size/position, drag the thumb and support track clicks.
@@ -50,7 +52,7 @@ Status: pending
 
 ## Subtask 14-D — Add horizontal scrolling
 
-Status: pending
+Status: not needed (user decision: no scroll region; see the task's status)
 
 - Depends on: 14-A, 14-C.
 - Scope: mirror the vertical calculations and interaction on the x axis,
@@ -60,7 +62,7 @@ Status: pending
 
 ## Subtask 14-E — Support nested scroll clipping and input
 
-Status: pending
+Status: not needed (user decision: no scroll region; see the task's status)
 
 - Note: #49 adds `GUI_Temp.window_wheel_child`: a child of the window
   under the mouse that takes the wheel (today only a multiline input whose

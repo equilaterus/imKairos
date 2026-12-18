@@ -224,7 +224,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   program still sets `shape`, maximizes and closes it (`window_fixed_options.c`;
   the checks of the demo's Buttons window).
 - Vertical wheel scrolling inside a window when content is taller than
-  the workspace, with a drawn (not draggable) scrollbar
+  the workspace, with a scrollbar that drags (`GUI_DrawScrollbar`,
+  `GUI_ScrollbarDrag`: the same for windows, multiline inputs and
+  `GUI_FileEditor`, `scrollbar_drag.c`)
   ([_window.h:268-281](../src/_window.h#L268-L281),
   [_window.h:161-181](../src/_window.h#L161-L181)). Only the target
   window scrolls, also over its buttons
@@ -257,8 +259,9 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   (`EGUI_Input_Wrap`, also for `GUI_Editor`: it takes the input type;
   `EGUI_Input_Multi` does not wrap). `GUI_FileEditor` does not wrap, at the
   user's choice: it scrolls sideways.
-- No reusable scroll region, horizontal scroll, scrollbar drag or nested
-  scroll regions; scrolling exists per window and per text input. Task 14.
+- No reusable scroll region or nested scroll regions (task 14, not needed
+  at the user's request); scrolling exists per window, per text input and
+  in `GUI_FileEditor`, with one shared scrollbar.
 - Dropdowns have no keyboard navigation (task 18) nor scroll for lists
   taller than the screen (task 17).
 - Moving the focus with the keyboard or a gamepad is task 18.

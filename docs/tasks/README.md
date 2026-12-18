@@ -118,16 +118,15 @@ In order of priority (the task number):
 Low priority (`low-priority/`: technical or optional; no other task waits for
 them):
 
-- [14 — Scrolling](low-priority/14-scrolling.md): scroll regions, wheel,
-  scrollbar drag, horizontal and nested scrolling. Windows and multiline
-  inputs already scroll with the wheel.
+- [14 — Scrolling](low-priority/14-scrolling.md) (not needed, at the user's
+  request): no reusable scroll region.
 - [15 — Multiline wrapping](done/15-multiline-wrap.md) (done), at the user's
   request.
-- [16 — Enhance scrolls](low-priority/16-enhance-scrolls.md): move the window
-  and multiline input scrolls onto the scroll region of 14; 16-D makes
-  `GUI_FileEditor`'s draggable scrollbars and the rest standard.
+- [16 — Enhance scrolls](low-priority/16-enhance-scrolls.md) (done): one
+  draggable scrollbar for windows, multiline inputs and `GUI_FileEditor`
+  (16-D); the gamepad's stick scrolls (16-E).
 - [17 — Dropdown scroll](low-priority/17-dropdown-scroll.md): long dropdown
-  lists scroll inside the screen, on the scroll region of 14.
+  lists scroll inside the screen, with the shared scrollbar of 16-D.
 - [18 — Keyboard and gamepad navigation](low-priority/18-keyboard-gamepad.md):
   dropdowns and the rest of the GUI without the mouse.
 - [19 — Avoid redraws](low-priority/19-redraw-performance.md): skip idle

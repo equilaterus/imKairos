@@ -232,7 +232,8 @@ GUI_SetDockLayout(EGUI_DockLayout_LeftMain);
 Nothing changes in the frame: `GUI_UpdateAndDrawWindows(limits)` puts each
 docked window in its slot.
 
-- The layout is copied; its names must outlive it.
+- The layout is copied with its name and slot ids (at most
+  `GUI_DOCK_NAME_LEN - 1` characters; ids of letters, digits, `_` and `-`).
   `GUI_GetDockLayout(EGUI_DockLayout_Custom)` returns the copy, and
   `GUI_GetDockLayout(state.dock_layout)->name` the current layout's name.
 - It is rejected without columns or rows, with more than
@@ -301,13 +302,40 @@ height=0.676
 - Saving keeps comments, unknown keys and the sections of windows that are
   not open.
 - Every key is optional and checked before it is used: an unknown layout
-  keeps the current one (`custom` only loads once the application set its
-  own with `GUI_SetDockLayoutCustom`), a missing or invalid slot rectangle
+  keeps the current one (`custom` loads the saved `[dock.custom]`, below,
+  or else the application's own from `GUI_SetDockLayoutCustom`), a missing or invalid slot rectangle
   keeps the layout's cells, a window with an unknown slot floats, an invalid
   rectangle keeps the window's shape, and open windows without a section do
   not change.
 - A file of a newer version changes nothing: `GUI_LoadDockLayout` returns
   false.
+
+### Saving a custom layout
+
+When the current layout is the application's own, `GUI_SaveDockLayout` also
+writes it, so `layout=custom` loads without the application's code.
+`GUI_SaveDockLayoutCustom(&ini, &layout)` and `GUI_LoadDockLayoutCustom(&ini)`
+write and read one on its own, for a file per layout (`simpler`'s
+`layouts/<id>.ini`):
+
+```ini
+[dock.custom]
+name=Editor
+columns=4
+rows=3
+slots=3
+
+[dock.custom.slot.0]    ; slot 0, 1, ... in order: GUI_DockWindow takes the number
+id=side
+x=0                     ; its first cell (column, row) and its last, included
+y=0
+x_end=0
+y_end=2
+```
+
+A layout with a value missing, or one `GUI_SetDockLayoutCustom` rejects, is
+not applied: `GUI_LoadDockLayoutCustom` returns false and the current layout
+stays.
 
 ## Settings
 

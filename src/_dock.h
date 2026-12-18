@@ -27,6 +27,8 @@ bool                    GUI_UpdateDockSplit(Rectangle limits);
 void                    GUI_DrawDockSplit(Rectangle limits);
 void                    GUI_SaveDockLayout(GUI_Ini *ini, Rectangle limits);
 bool                    GUI_LoadDockLayout(const GUI_Ini *ini, Rectangle limits);
+void                    GUI_SaveDockLayoutCustom(GUI_Ini *ini, const GUI_DockLayout *layout);
+bool                    GUI_LoadDockLayoutCustom(const GUI_Ini *ini);
 
 
 // > IMPLEMENTATION
@@ -186,21 +188,38 @@ void GUI_SetDockLayout(EGUI_DockLayout layout)
     }
 }
 
-// Sets the application's own layout (EGUI_DockLayout_Custom), copied; its
-// names must outlive it. False, and the layout stays, if it is not valid:
-// no columns or rows, more than GUI_DOCK_MAX_SLOTS slots, or a slot whose
-// cells are an empty range or out of the grid.
+// A slot id: letters, digits, `_` and `-`, shorter than GUI_DOCK_NAME_LEN
+// (it names a section of the saved layout)
+static bool GUI_DockIdValid(const char *id)
+{
+    if (id == NULL || id[0] == '\0' || strlen(id) >= GUI_DOCK_NAME_LEN) return false;
+    for (const char *c = id; *c; c++)
+        if (!isalnum((unsigned char)*c) && *c != '_' && *c != '-') return false;
+    return true;
+}
+
+// Sets the application's own layout (EGUI_DockLayout_Custom), copied with
+// its name and slot ids. False, and the layout stays, if it is not valid:
+// no columns or rows, more than GUI_DOCK_MAX_SLOTS slots, a slot whose
+// cells are an empty range or out of the grid, or an invalid slot id.
 bool GUI_SetDockLayoutCustom(const GUI_DockLayout *layout)
 {
+    GUI_State *state = GUI_CTX.state;
     bool valid = layout->columns > 0 && layout->rows > 0 &&
                  layout->slot_count >= 0 && layout->slot_count <= GUI_DOCK_MAX_SLOTS;
     for (int slot = 0; valid && slot < layout->slot_count; slot++) {
         const GUI_DockSlot *s = &layout->slots[slot];
         valid = s->x >= 0 && s->y >= 0 && s->x <= s->x_end && s->y <= s->y_end &&
-                s->x_end < layout->columns && s->y_end < layout->rows;
+                s->x_end < layout->columns && s->y_end < layout->rows && GUI_DockIdValid(s->id);
     }
     if (!valid) return false;
-    GUI_CTX.state->dock_custom = *layout;
+    state->dock_custom = *layout;
+    snprintf(state->dock_custom_name, GUI_DOCK_NAME_LEN, "%s", layout->name != NULL ? layout->name : "Custom");
+    state->dock_custom.name = state->dock_custom_name;
+    for (int slot = 0; slot < layout->slot_count; slot++) {
+        snprintf(state->dock_custom_ids[slot], GUI_DOCK_NAME_LEN, "%s", layout->slots[slot].id);
+        state->dock_custom.slots[slot].id = state->dock_custom_ids[slot];
+    }
     GUI_SetDockLayout(EGUI_DockLayout_Custom);
     return true;
 }
@@ -487,6 +506,7 @@ void GUI_SaveDockLayout(GUI_Ini *ini, Rectangle limits)
     GUI_DockLayoutId(GUI_CTX.state->dock_layout, id, sizeof(id));
     GUI_IniSetInt64(ini, "dock", "version", GUI_DOCK_FILE_VERSION);
     GUI_IniSet(ini, "dock", "layout", id);
+    if (GUI_CTX.state->dock_layout == EGUI_DockLayout_Custom) GUI_SaveDockLayoutCustom(ini, layout);
     for (int slot = 0; slot < layout->slot_count; slot++) {
         snprintf(section, sizeof(section), "dock.slot.%s", layout->slots[slot].id);
         GUI_DockSetRect(ini, section, GUI_CTX.state->dock_rects[slot]);
@@ -525,6 +545,8 @@ bool GUI_LoadDockLayout(const GUI_Ini *ini, Rectangle limits)
     // The layout, then its slots as resized
     char id[64], section[96];
     const char *layout_id = GUI_IniGet(ini, "dock", "layout");
+    if (layout_id != NULL && strcmp(layout_id, "custom") == 0 && GUI_IniHasSection(ini, "dock.custom"))
+        GUI_LoadDockLayoutCustom(ini);  // Invalid: the application's own stays
     for (int l = 0; layout_id != NULL && l <= EGUI_DockLayout_Custom; l++) {
         GUI_DockLayoutId((EGUI_DockLayout)l, id, sizeof(id));
         bool known = l != EGUI_DockLayout_Count && (l != EGUI_DockLayout_Custom || GUI_GetDockLayout(EGUI_DockLayout_Custom)->columns > 0);
@@ -565,6 +587,54 @@ bool GUI_LoadDockLayout(const GUI_Ini *ini, Rectangle limits)
         for (int i = 0; i < GUI_MAX_OPEN_WINS; i++)
             if (order[i] == z) GUI_SetWindowZ(GUI_CTX.state->window_s[i].id, z);
     return true;
+}
+
+// Writes `layout` into `ini`: [dock.custom] its name and grid,
+// [dock.custom.slot.<n>] each slot's id and cells. GUI_SaveDockLayout calls
+// it when the custom layout is the current one; on its own it saves a
+// layout to a file of its own (`simpler`'s layouts/<id>.ini).
+void GUI_SaveDockLayoutCustom(GUI_Ini *ini, const GUI_DockLayout *layout)
+{
+    char section[64];
+    GUI_IniSet(ini, "dock.custom", "name", layout->name != NULL ? layout->name : "Custom");
+    GUI_IniSetInt64(ini, "dock.custom", "columns", layout->columns);
+    GUI_IniSetInt64(ini, "dock.custom", "rows", layout->rows);
+    GUI_IniSetInt64(ini, "dock.custom", "slots", layout->slot_count);
+    for (int slot = 0; slot < GUI_DOCK_MAX_SLOTS; slot++) {
+        snprintf(section, sizeof(section), "dock.custom.slot.%d", slot);
+        if (slot >= layout->slot_count) { GUI_IniRemoveSection(ini, section); continue; }
+        const GUI_DockSlot *s = &layout->slots[slot];
+        GUI_IniSet(ini, section, "id", s->id);
+        GUI_IniSetInt64(ini, section, "x", s->x);
+        GUI_IniSetInt64(ini, section, "y", s->y);
+        GUI_IniSetInt64(ini, section, "x_end", s->x_end);
+        GUI_IniSetInt64(ini, section, "y_end", s->y_end);
+    }
+}
+
+// Reads the layout GUI_SaveDockLayoutCustom wrote and sets it
+// (GUI_SetDockLayoutCustom). False, and nothing changes, if a value is
+// missing or the layout is not valid.
+bool GUI_LoadDockLayoutCustom(const GUI_Ini *ini)
+{
+    char section[64];
+    GUI_DockLayout layout = { .name = GUI_IniGetOr(ini, "dock.custom", "name", "Custom"), .slot_count = -1 };
+    GUI_SettingInt(ini, "dock.custom", "columns", 1, 1000, &layout.columns);
+    GUI_SettingInt(ini, "dock.custom", "rows", 1, 1000, &layout.rows);
+    GUI_SettingInt(ini, "dock.custom", "slots", 0, GUI_DOCK_MAX_SLOTS, &layout.slot_count);
+    for (int slot = 0; slot < layout.slot_count; slot++) {
+        GUI_DockSlot *s = &layout.slots[slot];
+        *s = (GUI_DockSlot){ .x = -1, .y = -1, .x_end = -1, .y_end = -1 };
+        snprintf(section, sizeof(section), "dock.custom.slot.%d", slot);
+        s->id = GUI_IniGet(ini, section, "id");
+        GUI_SettingInt(ini, section, "x", 0, 999, &s->x);
+        GUI_SettingInt(ini, section, "y", 0, 999, &s->y);
+        GUI_SettingInt(ini, section, "x_end", 0, 999, &s->x_end);
+        GUI_SettingInt(ini, section, "y_end", 0, 999, &s->y_end);
+    }
+    bool valid = GUI_SetDockLayoutCustom(&layout);
+    if (!valid) TraceLog(LOG_WARNING, "GUI dock: the saved custom layout is not valid");
+    return valid;
 }
 
 #endif

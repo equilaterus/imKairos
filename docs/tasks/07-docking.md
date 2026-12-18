@@ -1,6 +1,6 @@
 # Task 07 — Docking
 
-Status: in progress (6/7 done)
+Status: done (7/7)
 
 The menus (07-C) and the tab groups (07-F) moved to low priority task
 [23](low-priority/23-dock-menus-and-tab-groups.md) at the user's request.
@@ -146,7 +146,17 @@ Status: done (#86, at the user's request before 07-C, now 23-A; `tests/window_do
 
 ## Subtask 07-I — Save custom layouts
 
-Status: pending
+Status: done (pull request of branch `dock-layout-custom-save`,
+`tests/window_dock_custom_save.c`)
+
+- Done: `GUI_SetDockLayoutCustom` copies the name and slot ids into the
+  state (`GUI_DOCK_NAME_LEN`; ids of letters, digits, `_` and `-`, else the
+  layout is rejected). `GUI_SaveDockLayoutCustom(GUI_Ini *, layout)` and
+  `GUI_LoadDockLayoutCustom(const GUI_Ini *)` write and read
+  `[dock.custom]` and `[dock.custom.slot.<n>]`; `GUI_SaveDockLayout`
+  includes them when the custom layout is the current one, and
+  `GUI_LoadDockLayout` loads them for `layout=custom` (invalid: the
+  application's own stays). The format in `docs/integration.md`.
 
 - Depends on: 07-G.
 - Reference: `simpler`'s `layouts/<id>.ini`

@@ -527,6 +527,7 @@ typedef struct {
 // slots on a grid of columns x rows over the windows' limits, each slot a
 // range of its cells
 #define GUI_DOCK_MAX_SLOTS 4
+#define GUI_DOCK_NAME_LEN  32     // The custom layout's name and slot ids, copied into the state
 
 typedef enum {
     EGUI_DockLayout_Free,           // No slots: every window floats
@@ -796,6 +797,9 @@ typedef struct {
     // The slots windows dock in (_dock.h); Free (the default) has none
     EGUI_DockLayout dock_layout;
     GUI_DockLayout  dock_custom;        // EGUI_DockLayout_Custom (GUI_SetDockLayoutCustom)
+    // Its name and slot ids: dock_custom points to these copies
+    char            dock_custom_name[GUI_DOCK_NAME_LEN];
+    char            dock_custom_ids[GUI_DOCK_MAX_SLOTS][GUI_DOCK_NAME_LEN];
     // Its slots as the user resized them (GUI_SetDockLayout resets them)
     Rectangle       dock_rects[GUI_DOCK_MAX_SLOTS];
     // Scroll of the inputs while not focused, by text (GUI_Input); the least

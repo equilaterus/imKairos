@@ -3,7 +3,7 @@
 Status: pending (low priority, at the user's request)
 
 Moved from task 07 (they were 07-C and 07-F) at the user's request, so that
-task 07 can close. See [task 07](../07-docking.md) for the docking model.
+task 07 can close. See [task 07](../done/07-docking.md) for the docking model.
 
 ---
 

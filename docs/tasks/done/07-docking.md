@@ -1,11 +1,11 @@
 # Task 07 — Docking
 
-Status: in progress (6/7 done)
+Status: done (7/7)
 
 The menus (07-C) and the tab groups (07-F) moved to low priority task
-[23](low-priority/23-dock-menus-and-tab-groups.md) at the user's request.
+[23](../low-priority/23-dock-menus-and-tab-groups.md) at the user's request.
 
-See [the docking reference from `simpler`](../references/simpler-docking.md)
+See [the docking reference from `simpler`](../../references/simpler-docking.md)
 before starting these tasks.
 
 Model (decided by the user in December 2026, before 05 at their request):
@@ -115,7 +115,7 @@ demo, `tmp/layout.ini`)
 
 - Depends on: 07-E.
 - Reference: the `.ini` workspace format in `simpler`
-  (see [the simpler reference](../references/simpler-docking.md)):
+  (see [the simpler reference](../../references/simpler-docking.md)):
   `[window] docked`, `slot` by id, floating rectangle normalized to the
   monitor, and custom layouts as `layouts/<id>.ini`.
 - Scope: serialize the layout, each window's slot by id,
@@ -124,7 +124,7 @@ demo, `tmp/layout.ini`)
 - Accept: unknown/missing IDs or slots degrade to floating windows.
 - Verify: round-trip a mixed layout and load malformed/older-version samples.
 - Note: at the user's request, task
-  [13](13-workspace-persistence.md) builds the rest of the workspace (windows,
+  [13](../13-workspace-persistence.md) builds the rest of the workspace (windows,
   monitors, theme) on this format.
 
 ## Subtask 07-H — Resize docked slots
@@ -146,11 +146,21 @@ Status: done (#86, at the user's request before 07-C, now 23-A; `tests/window_do
 
 ## Subtask 07-I — Save custom layouts
 
-Status: pending
+Status: done (pull request of branch `dock-layout-custom-save`,
+`tests/window_dock_custom_save.c`)
+
+- Done: `GUI_SetDockLayoutCustom` copies the name and slot ids into the
+  state (`GUI_DOCK_NAME_LEN`; ids of letters, digits, `_` and `-`, else the
+  layout is rejected). `GUI_SaveDockLayoutCustom(GUI_Ini *, layout)` and
+  `GUI_LoadDockLayoutCustom(const GUI_Ini *)` write and read
+  `[dock.custom]` and `[dock.custom.slot.<n>]`; `GUI_SaveDockLayout`
+  includes them when the custom layout is the current one, and
+  `GUI_LoadDockLayout` loads them for `layout=custom` (invalid: the
+  application's own stays). The format in `docs/integration.md`.
 
 - Depends on: 07-G.
 - Reference: `simpler`'s `layouts/<id>.ini`
-  (see [the simpler reference](../references/simpler-docking.md)).
+  (see [the simpler reference](../../references/simpler-docking.md)).
 - Scope: write and read an application's custom layout (`GUI_DockLayout`:
   name, columns, rows, slots and their cells) as an INI, keeping the slot
   ids in the state (the layout's names must outlive it today), so that

@@ -1,6 +1,9 @@
 # Task 07 — Docking
 
-Status: in progress (6/9 done)
+Status: in progress (6/7 done)
+
+The menus (07-C) and the tab groups (07-F) moved to low priority task
+[23](low-priority/23-dock-menus-and-tab-groups.md) at the user's request.
 
 See [the docking reference from `simpler`](../references/simpler-docking.md)
 before starting these tasks.
@@ -11,7 +14,7 @@ slot layouts as in `simpler`, not a split tree. A dock layout
 over the limits of `GUI_UpdateAndDrawWindows`, and each named slot is a
 range of its cells (07-D, at the user's request: the layouts use the
 library's grid); a docked window fills its slot, and a slot holds one window
-(a group of windows in tabs is 07-F). Per-monitor layouts wait for task 12.
+(a group of windows in tabs is 23-B). Per-monitor layouts wait for task 12.
 
 ---
 
@@ -55,16 +58,6 @@ Status: done (#82, at the user's request in the same pull request as 07-A;
 - Verify: a GUI test drags a window onto a free target, a taken one, outside
   every target, and with Shift.
 
-## Subtask 07-C — Dock and undock from the menus
-
-Status: pending (low priority, at the user's request: the title drag and the
-application's own buttons already dock and undock)
-
-- Depends on: 07-A.
-- Scope: "Dock" (first free slot) and "Undock" in the window's menu and the
-  window bar menu (`EGUI_WindowDo`), and in the window manager.
-- Verify: a GUI test docks and undocks through each menu.
-
 ## Subtask 07-D — Custom layouts
 
 Status: done (#93, `tests/window_dock_custom.c`; the smoke demo's Editor layout)
@@ -106,20 +99,9 @@ Status: done (pull request of branch `docked-behind`,
   bar keeps the z-order; menus and modals are overlays, over every window in
   both modes. Loading the setting from a `.ini` is task 21.
 
-## Subtask 07-F — Dock tab groups
-
-Status: pending
-
-- Depends on: 06-A, 07-B.
-- Scope: several windows in one slot shown as tabs (immediate-mode tab
-  visuals); only the selected window runs its contents; dragging a tab out
-  of the slot undocks that window.
-- Accept: close/minimize/reorder behavior updates the group without stale IDs.
-- Verify: group at least three windows and switch/close the middle one.
-
 ## Subtask 07-G — Save and restore layouts
 
-Status: done (pull request of branch `dock-layout-save`,
+Status: done (#104,
 `tests/window_dock_save.c`; "Save layout" and "Load layout" in the smoke
 demo, `tmp/layout.ini`)
 
@@ -136,9 +118,9 @@ demo, `tmp/layout.ini`)
   (see [the simpler reference](../references/simpler-docking.md)):
   `[window] docked`, `slot` by id, floating rectangle normalized to the
   monitor, and custom layouts as `layouts/<id>.ini`.
-- Scope: serialize the layout, each window's slot by id, tab groups,
+- Scope: serialize the layout, each window's slot by id,
   lifecycle state and floating geometry; validate before applying loaded
-  data.
+  data. Tab groups wait for 23-B (low priority).
 - Accept: unknown/missing IDs or slots degrade to floating windows.
 - Verify: round-trip a mixed layout and load malformed/older-version samples.
 - Note: at the user's request, task
@@ -147,7 +129,7 @@ demo, `tmp/layout.ini`)
 
 ## Subtask 07-H — Resize docked slots
 
-Status: done (#86, at the user's request before 07-C; `tests/window_dock_resize.c`)
+Status: done (#86, at the user's request before 07-C, now 23-A; `tests/window_dock_resize.c`)
 
 - Added at the user's request: resize a docked window by dragging the edge it
   shares with its neighbors, which adjust.

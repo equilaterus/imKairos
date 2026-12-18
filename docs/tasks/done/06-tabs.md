@@ -1,6 +1,9 @@
 # Task 06 — Immediate-mode tabs
 
-Status: in progress (4/5 done)
+Status: done
+
+The optional icon animation (06-E) moved to low priority task
+[22](../low-priority/22-tab-icon-animation.md) at the user's request.
 
 At the user's request, 06-A to 06-D ship in one pull request before 05-A
 (focus routing), on the input routing that exists today (#49).
@@ -90,16 +93,6 @@ Status: done (#57, `tests/tabs_focus.c`)
   independent content scroll offsets where the API promises it.
 - Accept: hidden tab controls cannot receive input or draw overlays.
 - Verify: switch tabs while editing, scrolling and while a dropdown is open.
-
-## Subtask 06-E — Add optional icon animation
-
-Status: pending (low priority: optional)
-
-- Depends on: 06-B.
-- Scope: expose a small time/frame hook in tab descriptions without requiring
-  an animation system or retained tab objects.
-- Accept: static icons pay no behavioral cost and animation is opt-in.
-- Verify: animate one demo tab while other tabs remain static.
 
 ## Follow-up — Get and set the style and grid with one helper
 

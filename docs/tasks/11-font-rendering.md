@@ -1,6 +1,9 @@
 # Task 11 — Font rendering
 
-Status: in progress (1/6 done)
+Status: in progress (1/4 done)
+
+The optional gamma (24-A) and FreeType (24-B) moved to low priority task
+[24](low-priority/24-font-rendering-optional.md) at the user's request.
 
 Added at the user's request: improve how text is drawn. Today there are two
 paths (`_font.h`, `_setup.h`):
@@ -26,11 +29,11 @@ Why text looks soft (review of December 2026):
 - the pixel fonts were stretched with the bilinear filter to sizes that are
   not whole multiples of their pixel size (fixed by 11-D);
 - stb_truetype does no hinting: stems do not land on whole pixels, which
-  softens small sizes (11-F);
+  softens small sizes (24-B);
 - ShareTech's glyph quads have fractional sizes (2x oversampling) and the
   atlas is scaled instead of rasterized at the drawn size (11-B);
 - coverage is blended without gamma correction, so light text on dark
-  backgrounds looks thin (11-E).
+  backgrounds looks thin (24-A).
 
 Discarded: upscalers such as FSR. They rebuild a 3D frame rendered at a lower
 resolution; text can be rasterized at its final size for less cost, and their
@@ -38,7 +41,7 @@ sharpening adds halos around glyphs. SDF/MSDF fonts stay sharp when zoomed
 but are softer than hinted bitmaps at UI sizes (11 to 16 px).
 
 Order: 11-D was done first, before tasks 05 to 10, at the user's request;
-then 11-A, 11-B and 11-C. 11-E and 11-F are optional.
+then 11-A, 11-B and 11-C. The optional 11-E and 11-F are now 24-A and 24-B.
 
 ---
 
@@ -92,28 +95,3 @@ Status: done (#71, `tests/font_sharp.c`)
   (raylib's font, 10 px at 2x, at 30 px); drawn white on black, their pixels
   are only black or white; scale 1 does not change.
 - Verify: `tests/font_sharp.c`, plus the existing text tests.
-
-## Subtask 11-E — Gamma-correct text coverage
-
-Status: pending (low priority: optional)
-
-- Depends on: 11-A.
-- Scope: apply a gamma or contrast curve to glyph coverage when the atlas is
-  built (or blend in linear space), so light text on dark backgrounds keeps
-  its weight. Configurable per font, off for pixel fonts.
-- Accept: a light glyph's stem on a dark background is as wide and as
-  bright as the same glyph's dark stem on a light background.
-- Verify: a test that draws a stem both ways and compares its pixels.
-
-## Subtask 11-F — Hinted rasterizer (FreeType)
-
-Status: pending (low priority: optional, only if 11-B is not sharp enough)
-
-- Depends on: 11-B.
-- Scope: an optional build flag that fills the same atlas with FreeType
-  (light autohinting, stem darkening) instead of stb_truetype; stb_truetype
-  stays the default and the only required dependency. Document the
-  dependency and its license (FTL or GPLv2) in `docs/dependencies.md`.
-- Accept: with the flag, the stems of `H`, `l` and `m` at 12 and 16 px land
-  on whole pixels; without it, nothing changes.
-- Verify: a test built with the flag that checks those stems' pixels.

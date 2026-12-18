@@ -2,7 +2,7 @@
 
 Status: done (2/2, at the user's request; pull request of branch `input-wrap`)
 
-Split from [Text editing](../done/02-text-editing.md) at the user's request:
+Split from [Text editing](02-text-editing.md) at the user's request:
 what is left of the multiline input is wrapping long lines by the available
 width, and moving over the wrapped lines. Everything else these subtasks
 asked for already ships for explicit lines (#43–#47); see the notes.

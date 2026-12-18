@@ -55,8 +55,10 @@ typedef enum {
     EGUI_Input_Text,      // editable ASCII text
     EGUI_Input_Int,       // integer numeric input
     EGUI_Input_Float,     // floating numeric input
-    EGUI_Input_Multi      // editable text with explicit lines: Enter inserts a newline
+    EGUI_Input_Multi,     // editable text with explicit lines: Enter inserts a newline
+    EGUI_Input_Wrap       // EGUI_Input_Multi with its lines wrapped by the input's width (no horizontal scroll)
 } EGUI_InputType;
+#define GUI_InputIsMulti(type) ((type) == EGUI_Input_Multi || (type) == EGUI_Input_Wrap)
 
 /*
 EXAMPLE: Enum order matters
@@ -767,6 +769,7 @@ typedef struct {
     // Window
     int                 window_current_id;          // ID of the window that is being processed
     int                 window_target_id;           // Targeted window. SEE: UPDATE WINDOW TARGET ID inside _window.h
+    float               input_wrap_w;               // Width the rows of the input being processed wrap at (EGUI_Input_Wrap); 0: no wrap
     bool                window_wheel_child;         // A child of the current window under the mouse takes the wheel (a multiline input with scroll): the window skips it
     EGUI_WindowAction   window_current_action;
     GUI_Tabs            window_bar_tabs;            // GUI_WindowBar's tabs, kept between frames as any caller's

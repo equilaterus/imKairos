@@ -1,6 +1,6 @@
 # Task 15 — Multiline wrapping
 
-Status: pending (low priority, at the user's request)
+Status: done (2/2, at the user's request; pull request of branch `input-wrap`)
 
 Split from [Text editing](../done/02-text-editing.md) at the user's request:
 what is left of the multiline input is wrapping long lines by the available
@@ -11,7 +11,20 @@ asked for already ships for explicit lines (#43–#47); see the notes.
 
 ## Subtask 15-A — Add multiline layout and wrapping
 
-Status: pending
+Status: done (pull request of branch `input-wrap`, `tests/input_wrap.c`;
+"Wrapped" in the smoke demo's Inputs window)
+
+- Done: `EGUI_Input_Wrap`, a multiline input whose lines wrap by its width
+  (`EGUI_Input_Multi` and `GUI_Editor` keep explicit lines and the
+  horizontal scroll). Rows (`src/_controls.h`, `GUI_InputRowNext`): a line
+  is cut after its last space that fits (spaces may hang past the width),
+  or after its last character that fits when a word does not; a row keeps
+  at least one character, and a byte where a row is cut starts the next
+  row. The width is the inner width less the scrollbar and the caret
+  (`GUI_Temp.input_wrap_w`, set while `GUI_Input` runs), so the rows follow
+  a resize. `GUI_InputCaretX/Y`, `GUI_InputHitTest`, `GUI_InputLineAt` (now
+  with the font) and the drawing and selection use those rows. No
+  horizontal scroll.
 
 - Note: #43 (at the user's request, with 02-N) draws and hit tests by
   explicit line: a click or drag lands on the line under the mouse
@@ -25,7 +38,11 @@ Status: pending
 
 ## Subtask 15-B — Add vertical navigation and selection
 
-Status: pending
+Status: done (with 15-A, `tests/input_wrap.c`)
+
+- Done: Up/Down, PageUp/PageDown, Home/End and their Shift variants move by
+  rows: Home goes to the row's start; End goes before its newline, or
+  before the space (or character) a wrapped row is cut after.
 
 - Note: #43 (at the user's request, with 02-N) ships Up/Down and
   PageUp/PageDown keeping the x where the vertical move started

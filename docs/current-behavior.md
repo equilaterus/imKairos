@@ -247,7 +247,8 @@ As used by [examples/smoke.c](../examples/smoke.c) and
 - Asset paths are fixed at compile time ([global.h:3-7](../src/global.h#L3-L7)).
   Subtask 01-E (configurable paths) is not needed.
 - Text editing (UTF-8, selection, clipboard, multiline by explicit lines)
-  ships with task 02; wrapping long lines does not. Task 15.
+  ships with task 02; wrapping long lines by the width ships with task 15
+  (`EGUI_Input_Wrap`; `GUI_Editor` and `EGUI_Input_Multi` do not wrap).
 - No reusable scroll region, horizontal scroll, scrollbar drag or nested
   scroll regions; scrolling exists per window and per text input. Task 14.
 - Dropdowns have no keyboard navigation (task 18) nor scroll for lists

@@ -7,6 +7,12 @@ and the navigation of the rest of the GUI with the keyboard or a gamepad.
 Today the focus is only gained by clicking; the keyboard only edits the
 focused input (task 02) and nothing reads a gamepad.
 
+Note (user request, December 2026): the left pad (the Steam Deck's, and a
+gamepad's left stick) keeps working as it does after 16-E: it moves the
+mouse and scrolls. The navigation of this task (focus moves, dropdowns,
+accept and cancel) and its mappings use the d-pad and the buttons; they
+must not take the left pad or stick away from the mouse and the scroll.
+
 Tests drive the input through `tests/input.h`: the gamepad functions the GUI
 starts calling (`IsGamepadAvailable`, `IsGamepadButtonPressed`, ...) must be
 added to `WRAP` in `run/test-linux.sh` and to `tests/input.h`

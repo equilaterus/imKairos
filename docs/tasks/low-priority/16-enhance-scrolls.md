@@ -1,6 +1,6 @@
 # Task 16 — Enhance scrolls
 
-Status: in progress (1/4 done; low priority: internal cleanup)
+Status: in progress (1/5 done; low priority: internal cleanup)
 
 Added at the user's request, out of the scrolling task (14): the
 reusable scroll region (`GUI_ScrollRegion`, 14-A) lands next to the two
@@ -79,3 +79,22 @@ Status: pending
   horizontal.
 - Verify: `tests/file_editor.c` and the window and input scroll tests pass;
   drag the File window's and a window's scrollbar in the smoke demo.
+
+## Subtask 16-E — Scroll with the gamepad
+
+Status: pending
+
+- Added at the user's request (December 2026): scrolling must work with the
+  Steam Deck's left pad and with a gamepad's left stick, over the scroll
+  under the mouse or the focused one (windows, multiline inputs, scroll
+  regions, `GUI_FileEditor`).
+- Scope: read the gamepad's left stick (and the Deck's left pad, as Steam
+  Input sends it) once per frame as a scroll amount, given to the same
+  owner the mouse wheel goes to (the child under the mouse first, then its
+  window), or to the focused scroll when the mouse is not over one.
+- Accept: the pad and the stick scroll exactly what the wheel would; the
+  mouse keeps working. Task 18's navigation stays on the d-pad (see its
+  note).
+- Verify: a GUI test drives the gamepad axis through `tests/input.h` (wrap
+  the gamepad functions in `run/test-linux.sh`) over a window, a multiline
+  input and a focused input with the mouse outside.

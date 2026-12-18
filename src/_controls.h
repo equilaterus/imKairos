@@ -665,9 +665,9 @@ void GUI_Text(GUI_Box box, const char* text)
 // > INPUTS
 // The rows of a multiline input are its lines; with a wrap width
 // (GUI_Temp.current_input_wrap_w, set by GUI_Input for EGUI_Input_Wrap) a
-// line is cut after its last space that fits (spaces may hang past the width), or
-// after its last character that fits when a word does not; a row keeps at
-// least one character. A byte where a row is cut starts the next row.
+// line is cut after its last space that fits (spaces may hang past the
+// width), or after its last character that fits when a word does not; a row
+// keeps at least one character. A byte where a row is cut starts the next row.
 // Drawing, hit testing and the caret moves use the same rows.
 
 // X of byte `offset` in the row that starts at `row_start`, relative to the

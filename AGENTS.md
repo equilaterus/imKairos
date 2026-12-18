@@ -14,6 +14,9 @@
   - lay out with the grid (`src/_grid.h`), not hand-computed rectangles;
   - an overlay draws all its contents from the frame it opens;
   - indent the code between a Begin and its End.
+  - reuse before adding: extend the code that already does it, do the
+    literal request with the smallest change, and ask before adding state,
+    a new rule or a second mechanism (no bloat).
 - Every behavior change comes with a test that runs the real GUI
   (`sh run/test-linux.sh`, see `docs/testing.md`).
 - Never push to `main`. Every change goes through a pull request that the user

@@ -1106,7 +1106,7 @@ static void GUI_InputEdit(
                        GUI_InputScrollbarW(shape, buffer, font) > 0;
     if (wheel_child)
         GUI_CTX.temp->window_wheel_child = true;
-    if (wheel_child && GetMouseWheelMove() != 0.0f && !is_focused) {
+    if (wheel_child && GUI_GetWheel() != 0.0f && !is_focused) {
         GUI_CTX.temp->control_focus_ptr = owner;
         GUI_CTX.temp->control_focus_drawn = true;
         is_focused                      = true;
@@ -1348,7 +1348,7 @@ static void GUI_InputEdit(
         // (only when the text is taller than the input)
         bool  scrolls   = GUI_InputIsMulti(type) && is_cursor_over &&
                           GUI_InputScrollbarW(shape, buffer, font) > 0;
-        float wheel     = scrolls ? GetMouseWheelMove() : 0.0f;
+        float wheel     = scrolls ? GUI_GetWheel() : 0.0f;
         focus_status->scroll_y = GUI_InputIsMulti(type) ?
             GUI_InputScrollY(shape, buffer, blink_cursor, focus_status->scroll_y - wheel * GUI_CTX.setup->scroll_speed, changed || just_focused, font) : 0.0f;
         // Kept for when the focus moves away

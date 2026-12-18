@@ -234,6 +234,12 @@ As used by [examples/smoke.c](../examples/smoke.c) and
   gives it the focus as a click there does
   ([_controls.h:843-857](../src/_controls.h#L843-L857),
   `input_multiline_wheel.c`).
+- The gamepad's left stick scrolls as the wheel (16-E, at the user's
+  request for the Steam Deck; the Deck's left trackpad already arrives as
+  the wheel): `GUI_GetWheel` is the wheel plus the stick, read wherever the
+  wheel was, with the same rules (what is under the mouse).
+  `GUI_Setup.gamepad_scroll` (`GUI_GAMEPAD_SCROLL`, `[scroll] gamepad`):
+  wheel steps per second fully tilted, 0 turns it off (`gamepad_scroll.c`).
 - `GUI_Input`: printable ASCII, integer or float filtering, sign toggle
   with `-`, Backspace, Delete, Left, Right, Home, End, click to place the
   caret ([_controls.h:604-777](../src/_controls.h#L604-L777)).

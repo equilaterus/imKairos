@@ -13,6 +13,12 @@
 #define GUI_MAX_OPEN_WINS   256
 #define GUI_MAX_TEXTBOXES   256
 #define GUI_SCROLL_SPEED    16
+// The gamepad's left stick scrolls as the wheel: wheel steps per second fully
+// tilted (0: off), past a dead zone
+#ifndef GUI_GAMEPAD_SCROLL
+ #define GUI_GAMEPAD_SCROLL 12.0f
+#endif
+#define GUI_GAMEPAD_DEADZONE 0.2f
 #define GUI_NO_WIN          (-1)
 
 // Shadows (windows, menus) and the outline around windows: on unless the
@@ -279,6 +285,7 @@ typedef struct {
     bool                docked_behind;  // Docked windows behind the floating ones (GUI_DOCKED_BEHIND)
     float               modal_dim;      // Alpha of GUI_Modal's backdrop (GUI_MODAL_DIM)
     float               scroll_speed;   // Pixels a wheel step scrolls (GUI_SCROLL_SPEED)
+    float               gamepad_scroll; // Wheel steps per second of the left stick (GUI_GAMEPAD_SCROLL)
     Vector2             window_min;     // The smallest window (GUI_MIN_WIN_RECT's size)
     GUI_EditorSettings  editor;
 } GUI_Setup;
@@ -840,6 +847,7 @@ bool            GUI_IsCursorOverGui(void);
 bool            GUI_IsCurrentWindowTarget(int window_id);
 bool            GUI_IsCursorOverOverlay(void);
 bool            GUI_IsDoubleClick(void);
+float           GUI_GetWheel(void);
 bool            GUI_IsFocused(const void *owner);
 void            GUI_SetFocus(void *owner);
 // > FRAME PIPELINE

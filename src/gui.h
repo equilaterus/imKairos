@@ -167,7 +167,7 @@ void GUI_AfterWindowContents(GUI_Window* window)
                               GUI_IsCurrentWindowTarget(window->id) && // Not under another window
                               !GUI_IsCursorOverOverlay();              // Nor under an open overlay
     if (vertical_scroll && is_cursor_over && !GUI_CTX.temp->window_wheel_child) {
-        float wheel = GetMouseWheelMove();
+        float wheel = GUI_GetWheel();
         if (wheel != 0.0f) window->scroll_offset -= wheel * GUI_CTX.setup->scroll_speed;
         window->scroll_offset = Clamp(window->scroll_offset, 0, window->content_height - window->workspace.height);
     }
@@ -213,6 +213,16 @@ bool GUI_IsCursorOverOverlay(void)
 bool GUI_IsDoubleClick(void)
 {
     return GUI_CTX.temp->cursor_double_click;
+}
+
+// This frame's scroll in wheel steps (positive is up, as raylib's wheel):
+// the mouse wheel plus the gamepad's left stick (pushed down scrolls down,
+// past a dead zone). Everything that took the wheel takes it, the same way.
+float GUI_GetWheel(void)
+{
+    float stick_y = IsGamepadAvailable(0) ? GetGamepadAxisMovement(0, GAMEPAD_AXIS_LEFT_Y) : 0.0f;
+    float stick   = fabsf(stick_y) > GUI_GAMEPAD_DEADZONE ? -stick_y * GUI_CTX.setup->gamepad_scroll * GetFrameTime() : 0.0f;
+    return GetMouseWheelMove() + stick;
 }
 
 // Whether the control of `owner` (an input's owner, a GUI_FileEditor's

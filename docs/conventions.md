@@ -64,3 +64,21 @@ GUI_BeginOverlay(false, false);
     ...
 GUI_EndOverlay(list, true);
 ```
+
+## Reuse before adding
+
+Keep the library small. A request is first a change to what already exists:
+
+- Look for the code that already does it, and extend that. The gamepad
+  scroll (16-E) is the wheel plus the stick, read where the wheel was read
+  (`GUI_GetWheel`); who takes it stays the wheel's own rule
+  (`GUI_Temp.window_wheel_child`). A first version added a second rule and
+  five fields of state to scroll the focused control as well; the user
+  rejected it.
+- Do the literal request, with the smallest change. If a phrase seems to ask
+  for more (a new behavior, a new rule, new state), ask before building it,
+  or ship the small version and offer the rest.
+- New state in `GUI_State` or `GUI_Temp`, a new rule for who takes the input
+  or a new mechanism next to an existing one needs the user's yes.
+- Watch the size of the change: lines in `src/` well above what the request
+  sounds like mean something is being added that was not asked for.

@@ -17,7 +17,8 @@
 
 // Shadows (windows, menus) and the outline around windows: on unless the
 // application defines them as 0 before including the GUI. They are the
-// defaults of the theme's shadows and borders.
+// defaults of the theme's shadows and borders. GUI_SHADOWS can also be 2
+// (EGUI_Shadows_Auto): shadows under floating windows, none under docked ones.
 #ifndef GUI_SHADOWS
  #define GUI_SHADOWS        1
 #endif
@@ -138,11 +139,18 @@ typedef enum {
     EGUI_Pattern_Scanlines,     // Horizontal lines, every other pixel (tab panels)
 } EGUI_Pattern;
 
+// Shadows of windows and menus (GUI_SHADOWS)
+typedef enum {
+    EGUI_Shadows_Off,           // No shadows
+    EGUI_Shadows_On,            // Under every window and menu
+    EGUI_Shadows_Auto,          // Under floating windows and menus, not docked windows
+} EGUI_Shadows;
+
 typedef struct {
     GUI_ThemeColors     colors[EGUI_ThemeColor_Count];
     float               bg_alpha;
     float               color_change;
-    bool                shadows;        // Shadows of windows and menus (GUI_SHADOWS)
+    EGUI_Shadows        shadows;        // Shadows of windows and menus (GUI_SHADOWS)
     bool                borders;        // The outline around windows (GUI_BORDERS)
 } GUI_Theme;
 

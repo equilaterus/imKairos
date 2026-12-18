@@ -329,7 +329,7 @@ demo reads it:
 | Section    | Keys                                                        |
 |------------|-------------------------------------------------------------|
 | `[gui]`    | `font` (by its menu name: Default, GUI, ShareTech), `scale` (into the state; NULL state skips it) |
-| `[theme]`  | `shadows`, `borders`, `bg_alpha`, `color_change`            |
+| `[theme]`  | `shadows` (true, false or auto: none under docked windows), `borders`, `bg_alpha`, `color_change` |
 | `[window]` | `min_width`, `min_height`                                   |
 | `[dock]`   | `docked_behind`                                             |
 | `[modal]`  | `dim`                                                       |

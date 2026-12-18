@@ -724,6 +724,11 @@ int main(void)
                     GUI_IniFree(&ini);
                 } else TraceLog(LOG_WARNING, "%s", error);
             }
+            // Shadows: On, Off, or Auto (floating windows only, user request)
+            static const char *shadows_labels[] = { "Shadows: Off", "Shadows: On", "Shadows: Auto" };
+            EGUI_Shadows *shadows = &GUI_CTX.setup->theme.shadows;
+            if (GUI_Button(GUI_MakeBox((Rectangle){ 1480, 5, 150, 30 }), shadows_labels[*shadows], NULL))
+                *shadows = (EGUI_Shadows)((*shadows + 1) % 3);
 
             // Bottom bar: the window bar on the left (a right click on a tab
             // opens its menu above), Gray (user feedback)

@@ -613,6 +613,17 @@ static void GUI_SettingBool(const GUI_Ini *ini, const char *section, const char 
     else TraceLog(LOG_WARNING, "GUI settings: [%s] %s=%s is not true or false", section, key, value);
 }
 
+// [theme] shadows of a settings file: true, false or auto (EGUI_Shadows)
+static void GUI_SettingShadows(const GUI_Ini *ini, EGUI_Shadows *out)
+{
+    const char *value = GUI_IniGet(ini, "theme", "shadows");
+    if (value == NULL) return;
+    if (strcmp(value, "true") == 0)         *out = EGUI_Shadows_On;
+    else if (strcmp(value, "false") == 0)   *out = EGUI_Shadows_Off;
+    else if (strcmp(value, "auto") == 0)    *out = EGUI_Shadows_Auto;
+    else TraceLog(LOG_WARNING, "GUI settings: [theme] shadows=%s is not true, false or auto", value);
+}
+
 // [section] key of a settings file: a number from `min` to `max`
 static void GUI_SettingFloat(const GUI_Ini *ini, const char *section, const char *key, float min, float max, float *out)
 {
@@ -666,7 +677,7 @@ bool GUI_LoadSettings(GUI_Setup *setup, GUI_State *state, const char *path)
         TraceLog(LOG_WARNING, "GUI settings: %s", error);
         return false;
     }
-    GUI_SettingBool(&ini, "theme", "shadows", &setup->theme.shadows);
+    GUI_SettingShadows(&ini, &setup->theme.shadows);
     GUI_SettingBool(&ini, "theme", "borders", &setup->theme.borders);
     GUI_SettingFloat(&ini, "theme", "bg_alpha", 0, 1, &setup->theme.bg_alpha);
     GUI_SettingFloat(&ini, "theme", "color_change", -1, 1, &setup->theme.color_change);

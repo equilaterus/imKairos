@@ -129,8 +129,9 @@ int main(void)
     Frame();
     TEST_Expect("maximized: no move", SameRect(window->shape, limits));
 
-    // Double click again unmaximizes (after the double-click window)
-    WaitTime(0.5);
+    // Double click again unmaximizes (after the double-click window, 0.4 s:
+    // 30 frames of the tests' clock)
+    for (int i = 0; i < 30; i++) Frame();
     Click(title);
     Frame();        // Released between the clicks
     Click(title);

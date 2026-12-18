@@ -5,6 +5,9 @@ set -e
 ROOT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 cd "${ROOT_DIR}"
 
+# A new worktree has no submodules: the fonts and icons of art/broky
+[ -d art/broky/fnt ] || git submodule update --init art/broky
+
 mkdir -p bin/dbg-linux
 rm -f bin/dbg-linux/run
 

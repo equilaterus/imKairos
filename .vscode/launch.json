@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Smoke (Linux)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/dbg-linux/run",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "build-linux"
+        }
+    ]
+}

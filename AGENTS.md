@@ -6,8 +6,8 @@
   sh run/run-linux.sh
   ```
 - A new worktree has no submodules: the scripts bring `art/broky` (fonts,
-  icons). raylib comes from pkg-config (or a built `3rd/raylib`). Do not edit
-  `3rd/` (raylib, stb_truetype) nor `art/broky` from here.
+  icons). raylib comes from pkg-config (or a built `lib/raylib`). Do not edit
+  `lib/` (raylib, stb_truetype) nor `art/broky` from here.
 - Library code (examples in `docs/conventions.md`):
   - act in the `if` of the control that returned true (immediate mode): no
     index or enum of the pressed item to act on later. An enum of actions is

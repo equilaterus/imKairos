@@ -11,7 +11,7 @@ cd "${ROOT_DIR}"
 mkdir -p bin/dbg-linux
 rm -f bin/dbg-linux/run
 
-RAYLIB_DIR="${RAYLIB_DIR:-${ROOT_DIR}/3rd/raylib}"
+RAYLIB_DIR="${RAYLIB_DIR:-${ROOT_DIR}/lib/raylib}"
 if [ -f "${RAYLIB_DIR}/src/raylib.h" ] && [ -f "${RAYLIB_DIR}/src/libraylib.so" ]; then
     RAYLIB_CFLAGS="-I${RAYLIB_DIR}/src"
     RAYLIB_LIBS="-L${RAYLIB_DIR}/src -Wl,-rpath,${RAYLIB_DIR}/src -lraylib"

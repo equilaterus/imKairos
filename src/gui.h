@@ -7,7 +7,7 @@
 #if defined(IMPLEMENT_ALL) && !defined(__STB_INCLUDE_STB_TRUETYPE_H__)
  #define STB_TRUETYPE_IMPLEMENTATION
 #endif
-#include "3rd/stb_truetype.h"
+#include "lib/stb_truetype.h"
 
 #include "__core.h"
 

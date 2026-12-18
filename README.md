@@ -91,7 +91,7 @@ sh run/test-linux.sh
 ```
 art     assets (includes the art submodule)
 bin     dbg-OS / rel-OS builds (linux/win)
-3rd     external libraries (raylib submodule, stb_truetype)
+lib     external libraries (raylib submodule, stb_truetype)
 src     source code
 run     build, execution and test scripts
 examples interactive demonstrations

@@ -1,7 +1,7 @@
 # Instalación en SteamOS
 
 SteamOS usa un sistema base inmutable. Para no modificarlo, raylib 5.5 está
-instalada como submódulo en `3rd/raylib` y se compila en su propio directorio
+instalada como submódulo en `lib/raylib` y se compila en su propio directorio
 `src`. El script de compilación detecta primero esa copia y, si no existe, intenta
 usar una instalación accesible mediante `pkg-config`.
 
@@ -9,8 +9,8 @@ Estos pasos se probaron desde el entorno de desarrollo de SteamOS con GCC, Git y
 Make disponibles:
 
 ```sh
-git submodule update --init 3rd/raylib
-make -C 3rd/raylib/src -j2 \
+git submodule update --init lib/raylib
+make -C lib/raylib/src -j2 \
   PLATFORM=PLATFORM_DESKTOP \
   GLFW_LINUX_ENABLE_WAYLAND=TRUE \
   RAYLIB_LIBTYPE=SHARED
@@ -24,7 +24,7 @@ sh run/run-linux.sh
 ```
 
 No es necesario cambiar `LD_LIBRARY_PATH`: el ejecutable guarda la ruta absoluta
-de `3rd/raylib/src` mediante RPATH. Los scripts también resuelven la raíz del
+de `lib/raylib/src` mediante RPATH. Los scripts también resuelven la raíz del
 repositorio por su propia ubicación, por lo que pueden invocarse desde cualquier
 directorio.
 

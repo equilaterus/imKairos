@@ -18,6 +18,8 @@
 // come from the box's theme (EGUI_ThemeColor_KairosEditor is made for it).
 // doc->zoom sizes the text alone (an application's text zoom), not the
 // border and scrollbars. Saving, tabs of documents, a find bar and messages are the caller's.
+// Lines do not wrap (at the user's choice; GUI_Editor wraps with
+// EGUI_Input_Wrap): long lines scroll sideways.
 
 // > INDEX
 EGUI_DocDisk GUI_FileEditor(GUI_Box box, GUI_Document *doc);

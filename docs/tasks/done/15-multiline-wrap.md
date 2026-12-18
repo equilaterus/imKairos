@@ -15,8 +15,12 @@ Status: done (pull request of branch `input-wrap`, `tests/input_wrap.c`;
 "Wrapped" in the smoke demo's Inputs window)
 
 - Done: `EGUI_Input_Wrap`, a multiline input whose lines wrap by its width
-  (`EGUI_Input_Multi` and `GUI_Editor` keep explicit lines and the
-  horizontal scroll). Rows (`src/_controls.h`, `GUI_InputRowNext`): a line
+  (`EGUI_Input_Multi` keeps explicit lines and the horizontal scroll).
+  `GUI_Editor` takes the type too (at the user's request: their editors
+  wrap; the smoke demo's Editor does): its highlighted spans also end where
+  a row is cut, in the same drawing loop as wrapped plain text.
+  `GUI_FileEditor` does not wrap, at the user's choice (its own cell model
+  over `GUI_Document` would need a row map and row moves of its own). Rows (`src/_controls.h`, `GUI_InputRowNext`): a line
   is cut after its last space that fits (spaces may hang past the width),
   or after its last character that fits when a word does not; a row keeps
   at least one character, and a byte where a row is cut starts the next
